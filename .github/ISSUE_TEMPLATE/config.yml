@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security reporting
+    url: https://github.com/chathuranga-sudusinghe/.github/blob/dev/SECURITY.md
+    about: Use the documented private route for vulnerabilities, credential exposure, or confidential disclosures.
+  - name: Support and permissions
+    url: https://github.com/chathuranga-sudusinghe/.github/blob/dev/SUPPORT.md
+    about: Find the appropriate route for usage questions, licensing, copyright, and permission requests.

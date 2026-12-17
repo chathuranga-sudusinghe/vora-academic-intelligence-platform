@@ -1,0 +1,68 @@
+name: Project task
+description: Plan one small change to Vora Academic Intelligence Platform.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is for planned project work by the maintainer. To report a problem, use the bug or documentation form.
+        One issue covers one change, with one branch and one pull request.
+        This repository is public. Do not include credentials, personal data or institutional records.
+        Report a vulnerability through the [security policy](https://github.com/chathuranga-sudusinghe/.github/blob/dev/SECURITY.md), never in an issue.
+
+  - type: textarea
+    id: purpose
+    attributes:
+      label: Purpose
+      description: The problem, and why it matters now.
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: What will change. Name any dependency, schema, permission or security change.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_files
+    attributes:
+      label: Expected files
+      description: The files or folders that will be added, changed or deleted.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance criteria
+      description: Results that can be checked.
+      placeholder: "- [ ] "
+    validations:
+      required: true
+
+  - type: textarea
+    id: exclusions
+    attributes:
+      label: Exclusions
+      description: What this issue does not cover.
+    validations:
+      required: true
+
+  - type: textarea
+    id: checks
+    attributes:
+      label: Checks
+      description: The checks to run, the expected results, and any run that needs separate approval.
+    validations:
+      required: true
+
+  - type: input
+    id: engineering_criteria
+    attributes:
+      label: Engineering criteria
+      description: IDs from docs/planning/engineering-requirements.md, or "None" with a reason.
+      placeholder: REQ-1, ARCH-1
+    validations:
+      required: true
