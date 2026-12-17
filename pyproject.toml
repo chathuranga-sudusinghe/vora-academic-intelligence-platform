@@ -1,0 +1,54 @@
+[project]
+name = "vora-aip"
+version = "0.1.0.dev0"
+description = "Vora Academic Intelligence Platform: staff-facing academic records for student success"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license-files = ["LICENSE"]
+authors = [{ name = "Chathuranga Sudusinghe" }]
+classifiers = ["Private :: Do Not Upload"]
+dependencies = [
+    "pydantic>=2.14,<3",
+    "pydantic-settings>=2.16,<3",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.5,<3",
+    "pytest>=9.2,<10",
+    "ruff>=0.17.7,<0.18",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.0,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv]
+required-version = ">=0.13.0,<0.14"
+# Use ready-built packages only, so that no third-party build script runs.
+no-build = true
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+# Ruff can also format code blocks in Markdown. The documents are left alone.
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "ANN", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.mypy]
+files = ["src", "tests"]
+strict = true
+warn_unreachable = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest]
+minversion = "9.2"
+testpaths = ["tests"]
+addopts = ["--import-mode=importlib", "--strict-config", "--strict-markers", "-ra"]
+filterwarnings = ["error"]
+xfail_strict = true

@@ -5,7 +5,7 @@
   Academic Records · Student Success · Human Oversight
 </p>
 
-Vora Academic Intelligence Platform (Vora AIP) is a staff-facing academic records platform for student success by Chathuranga Sudusinghe. It will run on FastAPI and PostgreSQL with a TypeScript user interface. The project is at the planning stage and no application code is in this repository yet. The planned first release, `v1.0.0`, includes an assistant that answers from governed data and approved policy documents, shows its sources, and changes a record only after an authorized member of staff approves the exact change.
+Vora Academic Intelligence Platform (Vora AIP) is a staff-facing academic records platform for student success by Chathuranga Sudusinghe. It will run on FastAPI and PostgreSQL with a TypeScript user interface. The project is at an early stage: the Python project is set up, and no application feature is built yet. The planned first release, `v1.0.0`, includes an assistant that answers from governed data and approved policy documents, shows its sources, and changes a record only after an authorized member of staff approves the exact change.
 
 ## Contents
 
@@ -26,8 +26,8 @@ It addresses a working hypothesis: early signs that a student needs help often s
 
 | State | Scope |
 | --- | --- |
-| In this repository | Requirements, decisions, university profile, workflows, database requirements, system design, roadmap, engineering requirements, standards baseline, governance procedures and license. |
-| Next | Phase 1: Python and TypeScript project setup with CI. |
+| In this repository | Python project setup with a settings module and its first tests. Requirements, decisions, university profile, workflows, database requirements, system design, roadmap, engineering requirements, standards baseline, governance procedures and license. |
+| Next | The rest of Phase 1: a minimal FastAPI service, the TypeScript project setup and CI. |
 | Planned for `v1.0.0` | PostgreSQL database, FastAPI service, TypeScript user interface, read-only assistant, policy answers with citations, one approved write with human review, public demo, and the first AWS deployment. |
 | After `v1.0.0` | At-risk insights and readiness for an institutional pilot. |
 
@@ -86,7 +86,7 @@ Nothing is deployed, and no CI workflow exists yet. CI that installs only from t
 
 ## Testing and evaluation
 
-There are no automated tests yet, because there is no code. Phase 1 adds tests that need no database, and Phase 2 adds integration tests on PostgreSQL with invented data.
+The first unit tests cover the settings module. They need no network, database or project data. Phase 2 adds integration tests on PostgreSQL with invented data.
 
 The planned assistant will be evaluated for retrieval and answer quality on a question set with a sealed held-out part. No assistant evaluation results exist yet. See [retrieval evaluation](docs/rag-plan.md#retrieval-evaluation) and [answer evaluation](docs/rag-plan.md#answer-evaluation).
 
@@ -98,13 +98,42 @@ The planned assistant will be evaluated for retrieval and answer quality on a qu
 | --- | --- |
 | `docs/` | Plans, standards, references and governance procedures |
 | `docs/planning/` | Framework adoption record and engineering requirements |
+| `src/vora_aip/` | The Python package |
+| `tests/unit/` | Tests that need no network, database or project data |
+| `pyproject.toml`, `uv.lock` | Python dependencies, tool settings and the exact locked versions |
 | `data/raw/` | Local folder for the OULAD ZIP, which is not included |
 
-All Python code will live in one package, `vora_aip`, under `src/`, and the user interface in `frontend/`. See the [target layout](docs/project-plan.md#target-repository-layout). Setup steps are added with the first runnable version.
+All Python code will live in one package, `vora_aip`, under `src/`, and the user interface in `frontend/`. See the [target layout](docs/project-plan.md#target-repository-layout).
+
+### Set up the Python project
+
+These steps need Linux or WSL, Python 3.12 and [uv](https://docs.astral.sh/uv/) 0.13. They were run with Python 3.12.3 and uv 0.13.0. The [license](LICENSE) still applies: it does not grant permission to run or modify the project.
+
+```bash
+uv sync --locked
+```
+
+This creates `.venv` from the lock file. Then run the checks:
+
+```bash
+.venv/bin/ruff check .
+.venv/bin/ruff format --check .
+.venv/bin/mypy
+.venv/bin/pytest
+```
+
+Settings come from environment variables:
+
+| Variable | Values | Default |
+| --- | --- | --- |
+| `VORA_ENVIRONMENT` | `local`, `test` or `production` | None: it must be set |
+| `VORA_LOG_LEVEL` | `DEBUG`, `INFO`, `WARNING` or `ERROR` | `INFO` |
+
+There is no service to start yet.
 
 ## Current limitations
 
-- The application, database, user interface, assistant, approval workflow and public demo are planned, not built.
+- The application features, database, user interface, assistant, approval workflow and public demo are planned, not built.
 - There is no CI, container image or cloud deployment.
 - Performance, reliability and security targets are proposed and have not been measured.
 
@@ -149,7 +178,7 @@ Vora is not a registered company or commercial entity. Business environments and
 
 Vora's software systems are designed as real engineering work with production-oriented architecture, security, testing, scalability, maintainability, and cloud deployment practices.
 
-This repository currently holds documents only; no Vora AIP software exists yet. The [current status table](docs/project-plan.md#current-status) separates what is built from what is planned.
+This repository currently holds documents, the Python project setup and a settings module; no Vora AIP feature is built yet. The [current status table](docs/project-plan.md#current-status) separates what is built from what is planned.
 
 ## Contributing
 

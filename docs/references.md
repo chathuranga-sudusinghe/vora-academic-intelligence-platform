@@ -507,6 +507,80 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Purpose:** the claim token in the work-queue example
 - **Used in:** `docs/project-plan.md` (model-call resilience and work queue)
 
+### Python packages of the project
+
+- **Title:** the packages named in `pyproject.toml`, with the versions locked in `uv.lock`
+- **Publisher:** see the table; downloaded from the Python Package Index (https://pypi.org)
+- **Version or date:** as locked on 2026-12-17
+- **Link:** https://pypi.org/project/ followed by the package name
+- **Access date:** 2026-12-17
+- **Verification:** the version and the license of each installed package were read from its metadata. The license of `uv_build` was found on its PyPI page through web search. The license of `colorama` was reported by the independent review of 2026-12-17 and not checked here. The license texts were not read
+- **Purpose:** see the table
+- **Used in:** `pyproject.toml`; `uv.lock`; `src/vora_aip/config.py`; `tests/unit/`
+
+Named in `pyproject.toml`:
+
+| Package | Version | License | Type | Reason |
+| --- | --- | --- | --- | --- |
+| `pydantic` | 2.14.4 | MIT | Runtime | Validates settings now, and API data later |
+| `pydantic-settings` | 2.16.4 | MIT | Runtime | Reads settings from the environment, so that no secret is written in code |
+| `mypy` | 2.5.0 | MIT | Development | Type checks |
+| `pytest` | 9.2.0 | MIT | Development | Tests |
+| `ruff` | 0.17.7 | MIT | Development | Lint and formatting |
+| `uv_build` | 0.13 series; not in the lock file | MIT or Apache-2.0 | Build | Builds the `vora_aip` package |
+
+Needed by those packages:
+
+| Package | Version | License | Type | Needed by |
+| --- | --- | --- | --- | --- |
+| `annotated-types` | 0.8.0 | MIT | Runtime | `pydantic` |
+| `pydantic-core` | 2.50.5 | MIT | Runtime | `pydantic` |
+| `python-dotenv` | 1.2.4 | BSD-3-Clause | Runtime | `pydantic-settings` |
+| `typing-extensions` | 4.16.0 | PSF-2.0 | Runtime | `pydantic`, `pydantic-core`, `pydantic-settings`, `typing-inspection`, `mypy` |
+| `typing-inspection` | 0.4.5 | MIT | Runtime | `pydantic`, `pydantic-settings` |
+| `ast-serialize` | 0.13.1 | MIT | Development | `mypy` |
+| `librt` | 0.17.0 | MIT | Development | `mypy` |
+| `mypy-extensions` | 1.2.0 | MIT | Development | `mypy`, `librt` |
+| `pathspec` | 1.1.1 | MPL-2.0 | Development | `mypy` |
+| `iniconfig` | 2.3.1 | MIT | Development | `pytest` |
+| `packaging` | 26.4 | Apache-2.0 or BSD-2-Clause | Development | `pytest` |
+| `pluggy` | 1.7.0 | MIT | Development | `pytest` |
+| `pygments` | 2.21.0 | BSD-2-Clause | Development | `pytest` |
+| `colorama` | 0.4.6 | BSD-3-Clause | Development, Windows only; not installed here | `pytest` |
+
+### uv: build backend and settings
+
+- **Title:** uv documentation, "Build backend" and "Settings"
+- **Publisher:** Astral
+- **Version or date:** living documentation; the tool used was uv 0.13.0
+- **Link:** https://docs.astral.sh/uv/concepts/build-backend/; https://docs.astral.sh/uv/reference/settings/
+- **Access date:** 2026-12-17, through web search
+- **Verification:** not read in full. Found: `uv_build` with a limit on the next minor version, the `src/` layout as the default, and `no-build`, which refuses to build other projects' source packages while the project itself is still built
+- **Purpose:** building the package, and running no third-party build script during an install
+- **Used in:** `pyproject.toml`
+
+### Pydantic: settings management
+
+- **Title:** Settings Management
+- **Publisher:** Pydantic
+- **Version or date:** living documentation; the package used was pydantic-settings 2.16.4
+- **Link:** https://docs.pydantic.dev/latest/concepts/pydantic_settings/
+- **Access date:** 2026-12-17, through web search
+- **Verification:** not read in full. Found: how a name prefix works, and that a misspelled environment variable is ignored without an error. For this reason `VORA_ENVIRONMENT` has no default. The refusal of bad values is covered by the unit tests. The installed source shows that the library logs raw values in its debug mode, so its logger is turned off and a test checks this
+- **Purpose:** reading settings from the environment
+- **Used in:** `src/vora_aip/config.py`
+
+### pytest: configuration and layout
+
+- **Title:** Configuration; Good Integration Practices
+- **Publisher:** pytest
+- **Version or date:** stable documentation; the package used was pytest 9.2.0
+- **Link:** https://docs.pytest.org/en/stable/reference/customize.html; https://docs.pytest.org/en/stable/explanation/goodpractices.html
+- **Access date:** 2026-12-17, through web search
+- **Verification:** not read in full. Found: the `[tool.pytest]` table from version 9, the `importlib` import mode recommended for new projects, and the `src/` layout
+- **Purpose:** the test configuration
+- **Used in:** `pyproject.toml`
+
 ### uv: locking and syncing
 
 - **Title:** uv documentation, "Locking and syncing" and the command reference for `uv lock` and `uv sync`
