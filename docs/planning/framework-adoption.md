@@ -46,8 +46,9 @@ None of these relaxes a safeguard. Each is resolved through its own issue.
 | Core section | Gap |
 | --- | --- |
 | 12, Python projects | No Python project exists yet. It is added in Phase 1. |
-| 4.3 and 13 | No CI workflow, `CODEOWNERS`, issue templates or pull request template, and no local `SECURITY.md`. |
-| 13 | No branch rules, secret scanning or push protection are confirmed for this repository. |
+| 4.3 and 13 | No CI workflow. There is no local `SECURITY.md`; the account [security policy](https://github.com/chathuranga-sudusinghe/.github/blob/dev/SECURITY.md) applies. |
+| 13 | Branch and tag rules, secret scanning and push protection are configured, but no blocked action has been tested. Required checks and an up-to-date branch before merge are not configured. |
+| 13 | `CODEOWNERS` records ownership only. Code-owner approval is not required, by the Owner's decision of 2026-12-17: the project has one maintainer, and GitHub does not let authors approve their own pull requests. The Owner reviews each pull request before merging it. This is reviewed when a second maintainer joins, and before `v1.0.0`. |
 
 ### Test fixture classification
 
@@ -86,25 +87,40 @@ Local rules are stricter than the core where they differ: issue writes stay with
 | Merge, release and publication authority | Held by the Owner only |
 | Security reports, support and code of conduct | The account defaults apply |
 | Clearance before a push | Secrets, personal data, datasets and unrelated work are checked before every push, because a push publishes. |
-| Branch and tag protection | Open; see [Repository settings](#repository-settings) |
+| Branch and tag protection | Configured, not tested; see [Repository settings](#repository-settings) |
 | Independent human review | Covered by an [exception](#exceptions) |
 
 ### Repository settings
 
-The Owner applies these after the first push, when the branches exist.
+The Owner applied these on 2026-12-17, after the first push. "Read" means that the configuration was seen in the GitHub API output or in a screenshot of the settings page. "Reported" means that the Owner confirmed it. No blocked action has been tested.
 
-- [ ] `dev` is the default branch.
-- [ ] `dev` and `main`: no deletion, no force push, changes only by pull request, conversations resolved. `main` is covered when it is created.
-- [ ] Tags: creation by the Owner only, no move or deletion.
-- [ ] Secret scanning, push protection, Dependabot alerts and private vulnerability reporting are on.
-- [ ] The repository is opted out of the GitHub Archive Program.
-- [ ] The public page, license, links and first commit are checked from a signed-out browser.
+| Setting | State | Evidence |
+| --- | --- | --- |
+| `dev` is the default branch | Applied | Read |
+| `dev` and `main`: no deletion and no force push, with no bypass | Applied | Read (`protected-branch-integrity`) |
+| `dev` and `main`: changes only by pull request, with conversations resolved and no bypass. No approval is required, because the repository has one maintainer | Applied | Read (`protected-branch-integrity`) |
+| `dev` and `main`: squash and merge commit are allowed, and rebase is not. GitHub does not choose between the two: the Owner uses squash for issue and hotfix pull requests, and a merge commit for releases and syncs (core §5.3) | Applied | Read (`protected-branch-integrity`) |
+| `dev` and `main`: only the repository admin role can update them, through a pull request | Applied | Read (`owner-only-branch-updates`) |
+| Tags: only the repository admin role can create them | Applied | Read (`release-tag-protection`) |
+| Tags: no move or deletion, with no bypass | Applied | Read (`release-tag-integrity`) |
+| Release immutability: the files and the tag of a published release are locked. Its title and notes can still be edited | Applied | Read |
+| Secret scanning, push protection and private vulnerability reporting | Applied | Read |
+| Dependabot alerts | Applied | Reported |
+| Merging a linked pull request does not close its issue | Applied | Reported |
+| Closing keywords in commit messages | Open | Not verified; commits use non-closing references |
+| The repository is opted out of the GitHub Archive Program | Applied | Read |
+| Signed-out browser: public page, first commit, README and security policy | Checked | Read |
+| Signed-out browser: license, release diagram, copyright and governance pages | Checked | Reported |
+| Required checks before merge | Open | Added with CI in Phase 1 |
+| Branch up to date with its target before merge | Open | Decided with the required checks |
+
+`main` does not exist yet. Its rules already apply to the name, so how to create the branch under them is checked before `v1.0.0`.
 
 ## Compatibility checks
 
 | Check | Result | Reason |
 | --- | --- | --- |
-| Account policy and this repository | Supported, with an exception and open settings | Ownership, license, workflow and authority agree. Branch and tag protection are open. |
+| Account policy and this repository | Supported, with an exception | Ownership, license, workflow and authority agree. Branch and tag protection are configured but not tested, and code-owner approval is not required. |
 | Account policy and agent governance | Supported, with an exception | Both keep merges, releases and acceptance with the Owner. The local rules are stricter: issue writes also stay with the Owner. |
 | Engineering framework and agent governance | Supported | The framework sets what must be shown; `AGENTS.md` sets who may run each check. Runs on project data, models and evaluations stay Owner-only. |
 | Engineering framework and the project plan | Supported as a design | Every applicable family has a criterion, a design link and a phase. No result exists yet. |
@@ -132,7 +148,7 @@ The exception does not cover the `v1.0.0` release or any use of institutional da
 
 ### Open checks
 
-- The checks marked open above, and the [repository settings](#repository-settings).
+- The checks marked open above, and the settings marked open in [Repository settings](#repository-settings).
 - No CI workflow exists, so no required checks run on pull requests. CI is added in Phase 1.
 - The engineering criteria have no results until their phases run.
 

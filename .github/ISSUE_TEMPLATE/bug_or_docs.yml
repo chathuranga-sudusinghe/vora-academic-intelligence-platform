@@ -1,0 +1,45 @@
+name: Bug or documentation problem
+description: Report unexpected behavior or a problem with the documentation.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [contribution guide](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/blob/dev/CONTRIBUTING.md) before submitting.
+        Report vulnerabilities and confidential disclosures through the [security policy](https://github.com/chathuranga-sudusinghe/.github/blob/dev/SECURITY.md).
+        Remove credentials, personal data, confidential material, and proprietary details. Share only evidence you have permission to disclose.
+
+  - type: textarea
+    id: observed_problem
+    attributes:
+      label: Observed problem
+      description: Describe what happened or what is incorrect in the documentation.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_result
+    attributes:
+      label: Expected result
+      description: Describe what should happen or what the documentation should explain.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction_or_location
+    attributes:
+      label: Steps to reproduce or affected location
+      description: Include the shortest useful steps, or identify the affected page, file, or section.
+    validations:
+      required: true
+
+  - type: input
+    id: version_or_environment
+    attributes:
+      label: Version or environment
+      description: Include the affected version, revision, browser, or environment if relevant.
+
+  - type: textarea
+    id: supporting_evidence
+    attributes:
+      label: Sanitized supporting evidence
+      description: If useful, share a short sanitized excerpt, a synthetic example, or a link you are authorized to share.
