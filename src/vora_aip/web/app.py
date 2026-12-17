@@ -2,11 +2,15 @@
 
 from typing import Literal
 
+import structlog
 from fastapi import FastAPI
 from fastapi.telemetry import TelemetryConfig
 from pydantic import BaseModel
 
 from vora_aip.config import Settings, load_settings
+from vora_aip.log_setup import configure_logging
+
+logger = structlog.stdlib.get_logger(__name__)
 
 # FastAPI collects traces, metrics and logs by default, and an environment variable can make it
 # send them to another service. All of it stays off until a decision says what may be collected.
@@ -46,4 +50,7 @@ def create_app(settings: Settings) -> FastAPI:
 
 def create_app_from_environment() -> FastAPI:
     """Create the application for the server. It fails if a setting is missing or invalid."""
-    return create_app(load_settings())
+    settings = load_settings()
+    configure_logging(settings)
+    logger.info("service_starting", environment=settings.environment, log_level=settings.log_level)
+    return create_app(settings)

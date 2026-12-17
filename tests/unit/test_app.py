@@ -1,5 +1,6 @@
 """Tests for the FastAPI application. They call it in the same process, without a network."""
 
+import json
 import os
 
 import pytest
@@ -53,6 +54,38 @@ def test_the_server_gets_an_application_with_valid_settings(
 
     assert client.get("/health").status_code == 200
     assert client.get("/openapi.json").status_code == 404
+
+
+def test_the_start_is_logged_with_environment_and_level(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("VORA_AIP_ENVIRONMENT", "test")
+    monkeypatch.setenv("VORA_AIP_LOG_LEVEL", "DEBUG")
+
+    create_app_from_environment()
+
+    [line] = capsys.readouterr().out.splitlines()
+    item = json.loads(line)
+    assert item.pop("timestamp")
+    assert item == {
+        "event": "service_starting",
+        "environment": "test",
+        "log_level": "DEBUG",
+        "level": "info",
+        "logger": "vora_aip.web.app",
+    }
+
+
+@pytest.mark.parametrize("log_level", ["WARNING", "ERROR"])
+def test_the_start_is_not_logged_above_info(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], log_level: str
+) -> None:
+    monkeypatch.setenv("VORA_AIP_ENVIRONMENT", "test")
+    monkeypatch.setenv("VORA_AIP_LOG_LEVEL", log_level)
+
+    create_app_from_environment()
+
+    assert capsys.readouterr().out == ""
 
 
 def test_the_server_gets_no_application_without_settings() -> None:

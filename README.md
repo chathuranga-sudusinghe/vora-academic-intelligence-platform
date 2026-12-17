@@ -26,7 +26,7 @@ It addresses a working hypothesis: early signs that a student needs help often s
 
 | State | Scope |
 | --- | --- |
-| In this repository | Python project setup, a settings module, a minimal FastAPI service with a health check, and their tests. Requirements, decisions, university profile, workflows, database requirements, system design, roadmap, engineering requirements, standards baseline, governance procedures and license. |
+| In this repository | Python project setup, a settings module, structured logging, a minimal FastAPI service with a health check, and their tests. Requirements, decisions, university profile, workflows, database requirements, system design, roadmap, engineering requirements, standards baseline, governance procedures and license. |
 | Next | The rest of Phase 1: the TypeScript project setup and CI. |
 | Planned for `v1.0.0` | PostgreSQL database, FastAPI service, TypeScript user interface, read-only assistant, policy answers with citations, one approved write with human review, public demo, and the first AWS deployment. |
 | After `v1.0.0` | At-risk insights and readiness for an institutional pilot. |
@@ -86,7 +86,7 @@ Nothing is deployed, and no CI workflow exists yet. CI that installs only from t
 
 ## Testing and evaluation
 
-The unit tests cover the settings module and the health check. They need no network, database or project data. Phase 2 adds integration tests on PostgreSQL with invented data.
+The unit tests cover the settings module, the logging and the health check. They need no network, database or project data. Phase 2 adds integration tests on PostgreSQL with invented data.
 
 The planned assistant will be evaluated for retrieval and answer quality on a question set with a sealed held-out part. No assistant evaluation results exist yet. See [retrieval evaluation](docs/rag-plan.md#retrieval-evaluation) and [answer evaluation](docs/rag-plan.md#answer-evaluation).
 
@@ -129,7 +129,30 @@ Settings come from environment variables:
 | `VORA_AIP_ENVIRONMENT` | `local`, `test` or `production` | None: it must be set |
 | `VORA_AIP_LOG_LEVEL` | `DEBUG`, `INFO`, `WARNING` or `ERROR` | `INFO` |
 
-`VORA_AIP_LOG_LEVEL` is checked at start-up but does not change any log output yet.
+`VORA_AIP_LOG_LEVEL` sets the lowest level that is logged. `DEBUG` applies to this project's own code only; other libraries never log below `INFO`.
+
+### Logs
+
+Once its settings are read, the service writes one line for each log record to standard output. In the `local` environment the line is readable text. At level `INFO` or `DEBUG` it starts with:
+
+```text
+16:00:00Z  INFO      service_starting  environment=local  log_level=INFO  [vora_aip.web.app]
+```
+
+In `test` and `production` the same record is one line of JSON, for log systems to read:
+
+```json
+{"environment": "production", "log_level": "INFO", "event": "service_starting", "level": "info", "logger": "vora_aip.web.app", "timestamp": "2026-12-17T16:00:00.000000Z"}
+```
+
+- The time is in UTC.
+- Requests are not logged yet. The server's access log is off, because it holds client addresses and query strings.
+- Both formats leave out the same private details.
+- An exception is logged with its type and code locations, without its message or local variables. The readable format shows the last three locations only. When start-up or shutdown fails, the details are withheld.
+- Some messages of `asyncio`, and a record that cannot be turned into a line, are replaced by a fixed text, because the original can hold private values.
+- The service cannot recognise a private value that code puts into a message or a field itself. The rules in [AGENTS.md](AGENTS.md#implementation-and-security) forbid it.
+- A library that adds its own log handler writes in its own format.
+- Messages written before the settings are read, including a start refused for invalid settings, stay in plain text.
 
 ### Start the service
 
