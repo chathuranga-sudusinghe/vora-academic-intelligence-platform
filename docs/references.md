@@ -375,6 +375,50 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Purpose:** asynchronous routes and the thread pool used for synchronous ones (D10)
 - **Used in:** `docs/project-plan.md` (concurrency and stability)
 
+### FastAPI: OpenTelemetry
+
+- **Title:** FastAPI documentation, "OpenTelemetry"; the installed source, `fastapi/telemetry/`
+- **Publisher:** FastAPI
+- **Version or date:** living documentation; the package read was FastAPI 0.168.1
+- **Link:** https://fastapi.tiangolo.com/advanced/opentelemetry/
+- **Access date:** 2026-12-17; the page through web search, the installed source directly
+- **Verification:** traces, metrics and logs are on by default, and `FASTAPI_OTEL_AUTO_CONFIGURE` with an endpoint address can add an export to another service. An explicit value in the code overrides that variable
+- **Purpose:** why the application turns this feature off until a decision says what may be collected
+- **Used in:** `src/vora_aip/web/app.py`
+
+### FastAPI: schema and documentation addresses
+
+- **Title:** FastAPI documentation, "Metadata and Docs URLs"
+- **Publisher:** FastAPI
+- **Version or date:** living documentation; the package used was FastAPI 0.168.1
+- **Link:** https://fastapi.tiangolo.com/tutorial/metadata/
+- **Access date:** 2026-12-17, through web search
+- **Verification:** not read in full. Found: `openapi_url=None` turns off the schema and both documentation pages. The unit tests check this
+- **Purpose:** no public schema in production
+- **Used in:** `src/vora_aip/web/app.py`
+
+### Starlette: test client
+
+- **Title:** Starlette documentation, "Test Client"
+- **Publisher:** Starlette
+- **Version or date:** living documentation; the package used was Starlette 1.10.0
+- **Link:** https://starlette.dev/testclient/
+- **Access date:** 2026-12-17, through web search
+- **Verification:** not read in full. Found: the client needs `httpx2`, and `httpx` is deprecated for it. The installed source shows the same
+- **Purpose:** the choice of `httpx2` for the tests
+- **Used in:** `pyproject.toml`; `tests/unit/test_app.py`
+
+### Uvicorn: settings
+
+- **Title:** Uvicorn documentation, "Settings"
+- **Publisher:** Uvicorn
+- **Version or date:** living documentation; the package used was Uvicorn 0.58.0
+- **Link:** https://uvicorn.dev/settings/
+- **Access date:** 2026-12-17, through web search
+- **Verification:** not read in full. Found: `--factory` calls a function that returns the application, and the default address is `127.0.0.1`
+- **Purpose:** the command that starts the service
+- **Used in:** `AGENTS.md`; `README.md`
+
 ### FastAPI: handling errors
 
 - **Title:** Handling Errors
@@ -514,16 +558,19 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** as locked on 2026-12-17
 - **Link:** https://pypi.org/project/ followed by the package name
 - **Access date:** 2026-12-17
-- **Verification:** the version and the license of each installed package were read from its metadata. The license of `uv_build` was found on its PyPI page through web search. The license of `colorama` was reported by the independent review of 2026-12-17 and not checked here. The license texts were not read
+- **Verification:** the version and the license of each installed package were read from its metadata. The license of `uv_build` was found on its PyPI page through web search. The license of `colorama` was reported by the independent review of 2026-12-17 and not checked here. The license of `httpx2-jsfetch` was found through web search in its source repository (https://github.com/hoodmane/httpx2-jsfetch), and the independent review of 2026-12-17 reported the same from its PyPI metadata; its PyPI page was not opened here. The license texts were not read
 - **Purpose:** see the table
-- **Used in:** `pyproject.toml`; `uv.lock`; `src/vora_aip/config.py`; `tests/unit/`
+- **Used in:** `pyproject.toml`; `uv.lock`; `src/vora_aip/`; `tests/unit/`
 
 Named in `pyproject.toml`:
 
 | Package | Version | License | Type | Reason |
 | --- | --- | --- | --- | --- |
+| `fastapi` | 0.168.1 | MIT | Runtime | The web framework of the JSON API |
+| `uvicorn` | 0.58.0 | BSD-3-Clause | Runtime | The server that runs the application |
 | `pydantic` | 2.14.4 | MIT | Runtime | Validates settings now, and API data later |
 | `pydantic-settings` | 2.16.4 | MIT | Runtime | Reads settings from the environment, so that no secret is written in code |
+| `httpx2` | 2.18.1 | BSD-3-Clause | Development | Needed by the test client, which calls the application without a network |
 | `mypy` | 2.5.0 | MIT | Development | Type checks |
 | `pytest` | 9.2.0 | MIT | Development | Tests |
 | `ruff` | 0.17.7 | MIT | Development | Lint and formatting |
@@ -533,11 +580,21 @@ Needed by those packages:
 
 | Package | Version | License | Type | Needed by |
 | --- | --- | --- | --- | --- |
+| `annotated-doc` | 0.0.7 | MIT | Runtime | `fastapi` |
+| `anyio` | 4.16.0 | MIT | Runtime | `fastapi`, `starlette`, `httpx2` |
+| `click` | 8.5.1 | BSD-3-Clause | Runtime | `uvicorn` |
+| `h11` | 0.16.0 | MIT | Runtime | `uvicorn`, `httpcore2` |
+| `idna` | 3.22 | BSD-3-Clause | Runtime | `anyio`, `httpx2` |
+| `opentelemetry-api` | 1.46.2 | Apache-2.0 | Runtime | `fastapi` |
+| `starlette` | 1.10.0 | BSD-3-Clause | Runtime | `fastapi` |
 | `annotated-types` | 0.8.0 | MIT | Runtime | `pydantic` |
 | `pydantic-core` | 2.50.5 | MIT | Runtime | `pydantic` |
 | `python-dotenv` | 1.2.4 | BSD-3-Clause | Runtime | `pydantic-settings` |
-| `typing-extensions` | 4.16.0 | PSF-2.0 | Runtime | `pydantic`, `pydantic-core`, `pydantic-settings`, `typing-inspection`, `mypy` |
-| `typing-inspection` | 0.4.5 | MIT | Runtime | `pydantic`, `pydantic-settings` |
+| `typing-extensions` | 4.16.0 | PSF-2.0 | Runtime | `fastapi`, `starlette`, `anyio`, `opentelemetry-api`, `pydantic`, `pydantic-core`, `pydantic-settings`, `typing-inspection`, `httpx2`, `mypy` |
+| `typing-inspection` | 0.4.5 | MIT | Runtime | `fastapi`, `pydantic`, `pydantic-settings` |
+| `httpcore2` | 2.18.1 | BSD-3-Clause | Development | `httpx2` |
+| `truststore` | 0.10.5 | MIT | Development | `httpx2`, `httpcore2` |
+| `httpx2-jsfetch` | 1.0 | BSD-3-Clause | Development, for Python in a browser only; not installed here | `httpx2` |
 | `ast-serialize` | 0.13.1 | MIT | Development | `mypy` |
 | `librt` | 0.17.0 | MIT | Development | `mypy` |
 | `mypy-extensions` | 1.2.0 | MIT | Development | `mypy`, `librt` |
@@ -566,7 +623,7 @@ Needed by those packages:
 - **Version or date:** living documentation; the package used was pydantic-settings 2.16.4
 - **Link:** https://docs.pydantic.dev/latest/concepts/pydantic_settings/
 - **Access date:** 2026-12-17, through web search
-- **Verification:** not read in full. Found: how a name prefix works, and that a misspelled environment variable is ignored without an error. For this reason `VORA_ENVIRONMENT` has no default. The refusal of bad values is covered by the unit tests. The installed source shows that the library logs raw values in its debug mode, so its logger is turned off and a test checks this
+- **Verification:** not read in full. Found: how a name prefix works, and that a misspelled environment variable is ignored without an error. For this reason `VORA_AIP_ENVIRONMENT` has no default. The refusal of bad values is covered by the unit tests. The installed source shows that the library logs raw values in its debug mode, so its logger is turned off and a test checks this
 - **Purpose:** reading settings from the environment
 - **Used in:** `src/vora_aip/config.py`
 
@@ -590,7 +647,7 @@ Needed by those packages:
 - **Access date:** 2026-12-02
 - **Sections relied on:** "Locking and syncing", the `--locked` option of `uv sync`, and "Automatic lock and sync"; the command reference, `uv lock --check`
 - **Verification:** checked through search results on 2026-12-02: `--locked` asserts that the lock file is up to date and exits with an error when it is missing or needs updating; `--group` includes a dependency group, and `uv.lock` holds the groups. Reported by the independent review of 2026-12-02, which read the command reference for `uv lock --check` and cited "Automatic lock and sync": `uv run` syncs the environment before running, and `--locked` protects only the lock file
-- **Purpose:** a committed `uv.lock` generated from `pyproject.toml`, and installs with `uv sync --locked` in local setup, CI and container builds (D11); agent checks call the tools in the synced `.venv` directly, because `uv run` can install packages
+- **Purpose:** a committed `uv.lock` generated from `pyproject.toml`, and installs with `uv sync --locked` in local setup, CI and container builds (D11); checks use `uv run --no-sync`, because `uv run` alone can install packages
 - **Used in:** `docs/project-plan.md` (D11, delivery pipelines, target repository layout, Phase 1); `AGENTS.md`
 
 ## User interface and accessibility

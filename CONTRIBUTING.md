@@ -26,10 +26,10 @@ The [license](LICENSE) reserves all rights in the covered material. It does not 
 Set up the environment as described in the [README](README.md#set-up-the-python-project). Then run these from the repository root:
 
 ```bash
-.venv/bin/ruff check .
-.venv/bin/ruff format --check .
-.venv/bin/mypy
-.venv/bin/pytest
+uv run --no-sync ruff check .
+uv run --no-sync ruff format --check .
+uv run --no-sync mypy
+uv run --no-sync pytest
 ```
 
 Document changes are checked for links, formatting, and no secrets or datasets. The TypeScript commands are added with that project's setup.

@@ -1,4 +1,4 @@
-"""Application settings, read from environment variables that start with ``VORA_``."""
+"""Application settings, read from environment variables that start with ``VORA_AIP_``."""
 
 import logging
 from typing import Literal
@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     """
 
     model_config = SettingsConfigDict(
-        env_prefix="VORA_",
+        env_prefix="VORA_AIP_",
         extra="forbid",
         frozen=True,
         hide_input_in_errors=True,
@@ -41,7 +41,7 @@ def load_settings() -> Settings:
 
     # Raised outside the handler, so the original error, which holds the values, is not attached.
     details = "; ".join(
-        f"VORA_{'_'.join(str(part) for part in problem['loc']).upper()}: {problem['msg']}"
+        f"VORA_AIP_{'_'.join(str(part) for part in problem['loc']).upper()}: {problem['msg']}"
         for problem in problems
     )
     raise SettingsError(f"Invalid settings. {details}")
