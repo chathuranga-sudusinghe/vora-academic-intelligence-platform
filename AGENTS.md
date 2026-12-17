@@ -4,7 +4,7 @@ Vora Academic Intelligence Platform (Vora AIP) follows the AI Agent Governance F
 
 ## Purpose and authority
 
-Vora AIP is a staff-facing academic records platform for student success. It is at the planning stage: no application code exists yet. The target is a FastAPI service on PostgreSQL, the only database, with a TypeScript user interface, an assistant with human approval, CI and AWS deployment; see the [production plan](docs/project-plan.md). No institutional data is used before the Phase 9 pilot gate, and data is never made public. The repository itself is public, so every push publishes its content.
+Vora AIP is a staff-facing academic records platform for student success. It is at an early stage: only the Python project setup and a settings module exist. The target is a FastAPI service on PostgreSQL, the only database, with a TypeScript user interface, an assistant with human approval, CI and AWS deployment; see the [production plan](docs/project-plan.md). No institutional data is used before the Phase 9 pilot gate, and data is never made public. The repository itself is public, so every push publishes its content.
 
 Chathuranga Sudusinghe is the Owner and decides scope, acceptance, architecture, security, Git and GitHub operations, releases, deployment, licensing and publication. AI output is a proposal until the Owner accepts it.
 
@@ -93,7 +93,16 @@ For an Owner run or a Tier 2 run, give every run detail listed in core §6.1, in
 
 Before running any script, notebook or test, inspect its execution path and run only the permitted parts. Start with targeted checks that can detect the likely failure, then the full suite, lint and type checks. Routine checks use purpose-built synthetic fixtures, or stubs. Toy models need explicit permission and are limited to interface and output-shape checks, with no fitting and no model evaluation. A check that needs project data, a trained model, network, installs, external services or a loaded database is gated or Owner-only, and a mixed suite takes its strictest tier.
 
-No code, environment or test suite exists yet. The issue that adds each one also adds its exact check commands here. Until then, checks cover documents only: links, formatting and a search for secrets or project data.
+Python checks, run from the repository root in this order. The tests in `tests/unit/` use invented values only and need no network, database or project data:
+
+```bash
+.venv/bin/ruff check .
+.venv/bin/ruff format --check .
+.venv/bin/mypy
+.venv/bin/pytest
+```
+
+Call the tools in `.venv` directly, because `uv run` can change the environment. `uv lock --check` and `uv sync --locked` stay Tier 2. The issue that adds another environment or test suite adds its exact commands here. Document checks cover links, formatting and a search for secrets or project data.
 
 Any test file with dataset-like values is Owner-only until it is classified in the [adoption record](docs/planning/framework-adoption.md#test-fixture-classification). Check a test file and what it imports before each run.
 

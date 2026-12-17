@@ -23,7 +23,16 @@ The [license](LICENSE) reserves all rights in the covered material. It does not 
 
 ## Checks
 
-No application code exists yet, so checks cover documents only: links, formatting, and no secrets or datasets. The exact test, lint and type-check commands are added here with the Python and TypeScript project setup.
+Set up the environment as described in the [README](README.md#set-up-the-python-project). Then run these from the repository root:
+
+```bash
+.venv/bin/ruff check .
+.venv/bin/ruff format --check .
+.venv/bin/mypy
+.venv/bin/pytest
+```
+
+Document changes are checked for links, formatting, and no secrets or datasets. The TypeScript commands are added with that project's setup.
 
 Lock files are regenerated rather than edited. Do not commit datasets, secrets, trained models, generated predictions or environment folders.
 
