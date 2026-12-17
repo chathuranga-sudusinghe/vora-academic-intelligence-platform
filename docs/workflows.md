@@ -1,8 +1,8 @@
 # Workflows
 
-This document describes how people will use Vora Academic Intelligence Platform (Vora AIP), step by step. The setting is [Vora University](university-profile.md), a simulated institution. It is the bridge between the [business requirements](project-plan.md#business-requirements) and the code: a screen, an API route or a table should serve one of these workflows.
+This document describes how people will use Vora Academic Intelligence Platform (Vora AIP), step by step. The setting is [Vora University](university-profile.md), a simulated institution. It is the bridge between the [business requirements](project-plan.md#business-requirements) and the code: a screen, an API route or a table should serve one of these workflows. The routes are listed in the [system design](system-design.md#api-routes).
 
-Status: PROPOSED and not built. Each workflow becomes ACCEPTED in the issue that builds it.
+Status: PROPOSED and not built. A workflow becomes ACCEPTED only when Chathuranga Sudusinghe approves it, which is recorded in the issue that builds it.
 
 ## Contents
 
@@ -29,7 +29,7 @@ Status: PROPOSED and not built. Each workflow becomes ACCEPTED in the issue that
 | Ask the assistant | Yes | Yes | No | Yes, within limits |
 | Approve a change proposed by the assistant | No (see [open questions](#open-questions)) | Yes | No | Simulation only |
 | Answer an escalated policy question | If named as a reviewer | If named as a reviewer | No | No |
-| See the staff list | No | Yes | No | No |
+| See the staff list, manage accounts and give access (W16) | No | With whole-university scope | No | No |
 | Read the audit trail | No | No (see [open questions](#open-questions)) | Yes | No |
 
 **Scope** (decision D35) decides which records a role applies to, for administrators too:
@@ -63,11 +63,15 @@ The server checks the role and scope on every request. A hidden button is never 
 | W13 | Review the audit trail | Auditor | BR6 | 9 |
 | W14 | Try the public demo | Visitor | BR13, BR14, BR23 | v1.0.0 |
 | W15 | Review at-risk insights | Student support | BR11, BR24 | 8 |
+| W16 | Manage staff accounts and access | Administrator | BR6, BR7, D35 | 2 and 3; policy reviewers in 6 |
+| W17 | Browse modules and presentations | Staff | BR7, BR22 | 2 and 3 |
 
 ```mermaid
 flowchart LR
     SI["Sign in<br/>W1"] --> FS["Find a student<br/>W2"]
     SI --> DB["Dashboard<br/>W7"]
+    SI --> MO["Browse modules<br/>W17"]
+    SI --> MA["Manage staff access<br/>W16, administrator"]
     SI --> AS["Assistant<br/>W9, W10"]
     FS --> ED["Add, edit, record results<br/>W3 to W5"]
     FS --> DL["Delete<br/>W6, administrator"]
@@ -77,6 +81,8 @@ flowchart LR
     AP --> CH["Change written once"]
     ED --> AU["Audit trail<br/>W13"]
     DL --> AU
+    MO --> FS
+    MA --> AU
     EX --> AU
     AS --> AU
     CH --> AU
@@ -84,7 +90,7 @@ flowchart LR
 
 ## Rules for every workflow
 
-1. The person, role and institution come from the signed-in session, never from the request body.
+1. After sign-in, the person, role and institution come from the session, never from the request.
 2. Every value is checked on the server. The message names the field and says what is wrong.
 3. A record outside the person's scope gives the same answer as one that does not exist.
 4. Every change is saved completely or not at all, and is audited in the same transaction.
@@ -98,11 +104,11 @@ flowchart LR
 
 ### W1. Sign in and sign out
 
-1. The staff member enters a user name and password.
-2. The server checks them, starts a new session and records the sign-in.
+1. The staff member enters the institution identifier, the user name and the password (decision D36). The identifier is already filled in when the deployment's settings provide it.
+2. The server finds the institution, checks the name and password within it, starts a new session and records the sign-in.
 3. The session ends at sign-out, after 8 hours, or after 30 minutes without use.
 
-**Refused:** a wrong name and a wrong password give the same message. Repeated failures are slowed down. An inactive account cannot sign in, and deactivating an account ends its sessions.
+**Refused:** an unknown institution, a wrong name, a wrong password, a password not set yet and an inactive account all give the same message. Repeated failures are slowed down, whether or not the account exists. An inactive account cannot sign in, and deactivating an account ends its sessions.
 
 ### W2. Find a student
 
@@ -159,7 +165,17 @@ flowchart LR
 1. The staff member exports enrolments or a dashboard table as CSV, with the filters in use.
 2. The server keeps only records in the person's current scope, checks the size, writes fixed columns and records the export in the audit trail.
 
-**Refused:** an export above the row limit. It is refused, not cut short.
+**Refused:** an export of more than 50,000 rows (decision D37). It is refused, not cut short, and the message asks for a narrower filter.
+
+### W17. Browse modules and presentations
+
+1. The staff member opens the list of modules in their scope, grouped by faculty, with the presentations of each.
+2. A presentation page shows its academic session, length, as-of day, assessments with type, due day and weight, and the number of online resources of each type.
+3. From there they open its enrolments (W2) or its dashboard (W7).
+
+These pages are read-only. Modules, presentations, assessments and resources come from the import.
+
+**Refused:** a module outside the person's scope gives the same answer as one that does not exist. A person with no scope sees an empty list that says whom to ask.
 
 ## Assistant workflows
 
@@ -215,6 +231,54 @@ Example: a tutor finds that a score of 58 was entered as 85.
 
 The audit trail is written from Phase 2. Its screen comes with the `auditor` role.
 
+### W16. Manage staff accounts and access
+
+Only an administrator with whole-university scope can do this.
+
+**Create an account**
+
+1. The administrator enters the user name, the full name and the role.
+2. The server creates the account with no password and no access. It shows a single-use set-up code once.
+3. The administrator gives the code to the person, who uses it to choose a password and then signs in. The code works once and expires after a set time.
+
+**Give access**
+
+1. The administrator chooses the whole university or one module, a start date and an end date. Access to a module always has an end date. Whole-university access may have none.
+2. The access starts and ends by itself, by the institution's own date. Both dates are included.
+
+**Change or end access**
+
+1. The administrator changes the end date, ends the access now, cancels access that has not started, changes the role, or makes the account inactive.
+2. The change takes effect on the person's next request. An inactive account and a changed role also end the person's sessions.
+3. Waiting questions and open proposals follow the person's new access ([staff scope](database-requirements.md#staff-scope)).
+4. Ended and cancelled access is kept, with the time it ended, so that a later review can show who had access and when.
+
+**Replace a forgotten password**
+
+1. The administrator issues a new set-up code.
+2. At once, the old password stops working, every older code is cancelled and the person's sessions end.
+
+Making an account inactive also removes its password and cancels its codes. If the account is made active again, the person needs a new code.
+
+**Name a policy reviewer** (from Phase 6): the administrator chooses a policy scope, a start date and an end date (W11). It is changed, ended and cancelled in the same way as access.
+
+Every step is audited in the same transaction. Access that ends on its end date writes no new event, because the date was audited when it was set. The audit record names the account and the changed fields. For access and reviewer appointments it also holds the old and new scope and dates, so that a reviewer can see when access ended. It never holds a password or a code.
+
+**Refused:**
+
+- a change to the administrator's own role, access, account or reviewer appointment
+- a change that would leave the institution without a usable administrator: an active administrator who has set a password and has current whole-university access with no end date
+- an end date before the start date, or a second period that overlaps one for the same module, for the whole university, or for the same reviewer scope. Only the time the access really applied counts, so ended or cancelled access does not block a replacement
+- a user name already used in the institution
+- a change based on an old version of the account
+
+**First administrator and recovery.** A maintenance command, run by Chathuranga Sudusinghe and never through a web page, covers the only two cases where an institution may have no usable administrator for a time:
+
+- **First administrator.** It runs only when the institution has no administrator account. It creates one with whole-university access, no end date and a set-up code.
+- **Recovery.** It runs only when no other usable administrator exists. It issues a new set-up code to an active administrator who has whole-university access with no end date.
+
+Each ends when that person sets a password. The command uses its own database role, takes the same institution lock and writes its own audit event. No web route can skip the rule.
+
 ### W14. Try the public demo
 
 1. A visitor chooses **Demo**, passes a bot check and starts a short session without an account.
@@ -235,14 +299,14 @@ These are the starting points for the data questions in the Phase 5 question set
 
 | # | Question | Data needed |
 |---|---|---|
-| Q1 | How many students passed, failed or withdrew in this presentation? | Enrolments, outcomes |
+| Q1 | How many students passed, failed or withdrew in this presentation? Withdrawals are counted by final outcome | Enrolments, outcomes |
 | Q2 | How does the pass rate compare between presentations of a module? The pass rate is Pass plus Distinction, divided by all enrolments with a known outcome, including withdrawals. The answer also shows how many outcomes are not known yet or missing in the source. With no known outcome, there is no rate | Enrolments, outcomes, presentations |
 | Q3 | What is the average score for each type of assessment? | Results, assessments |
 | Q4 | Which students have not submitted an assessment that is now due? | Enrolments, results, due days, as-of day |
 | Q5 | Which students were active before and have stopped? The rule is stated in the answer: no activity for a set number of days, 10 at first ([source](university-data-practices.md#ideas-for-v100)) | Activity per enrolment, as-of day |
 | Q6 | Which kinds of online resource are used most? | Activity summaries |
 | Q7 | What are this student's results and recent activity? | One enrolment, results, daily activity |
-| Q8 | How many students withdrew, and when? | Enrolments, registration and withdrawal days |
+| Q8 | How many students withdrew, and when? Withdrawals are counted by withdrawal day, up to the as-of day. The total can differ from Q1, and the answer says why. Days after the as-of day are not counted. Separately, a Withdrawn outcome may have no withdrawal day, and a withdrawal day may not match the outcome | Enrolments, registration and withdrawal days |
 | Q9 | How are enrolments spread across regions or earlier education? | Enrolments, reference lists; small groups are hidden |
 
 ## Open questions
@@ -252,4 +316,6 @@ These are the starting points for the data questions in the Phase 5 question set
 | May the person who asked for a change approve it? | No: two people | Phase 7 |
 | Who confirms a provisional mark, and when? | An administrator, for a whole assessment at once. Imported marks stay `not stated in source` | Phase 2 schema |
 | Who approves a result correction? | An administrator first. Add course leads later if needed | Phase 7 |
+| How does a set-up code reach the person? | The administrator gives it in person or through the institution's own channel. The platform sends no email in v1.0.0 | Phase 2 sign-in |
+| Which time zone decides the first and last day of access? | The institution's, stored with the institution | The `staff_access` migration |
 | Who reads the audit trail before the `auditor` role exists? | Chathuranga Sudusinghe, directly in the database through the audit reviewer role | Phase 2 |
