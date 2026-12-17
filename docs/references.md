@@ -1,0 +1,1335 @@
+# References
+
+Sources that the documents in this repository rely on, grouped by topic. Each entry records the version, what was checked, why the source matters and where it is used. An entry is added when a document or code first relies on a source. A new version of a source gets its own entry.
+
+"Independent review" means a separate read-only AI-assisted review. Where an entry says a source was not read, it is read before the phase that depends on it starts. Where an entry has no verification line, the access date and purpose state what was checked.
+
+## Data
+
+### Open University Learning Analytics Dataset (OULAD)
+
+- **Title:** Open University Learning Analytics dataset
+- **Publisher:** *Scientific Data*; authors J. Kuzilek, M. Hlosta and Z. Zdrahal
+- **Version or date:** volume 4, article 170171, 2017
+- **Link:** https://doi.org/10.1038/sdata.2017.171; https://research.stem.open.ac.uk/ouanalyse/dataset/
+- **Access date:** not recorded. The download date and checksum are recorded with the Phase 2 importer (DATA-1)
+- **Verification:** checked through web search on 2026-12-17, not read in full: 22 presentations, 32,593 registered students, 10,655,280 activity rows, the CC BY 4.0 license, days counted from the start of the presentation, and B and J for starts in February and October, and region, highest education and deprivation band described for the time of the presentation
+- **Purpose:** source and license (CC BY 4.0) of the academic records the project will load
+- **Used in:** `docs/university-profile.md`; `docs/database-requirements.md`; the planned dataset importer, the attribution in `README.md`, and the project profile in `docs/planning/framework-adoption.md`
+
+## University data practices
+
+### HESA student record: module instance and module outcome
+
+- **Title:** HESA coding manual (2022/23 collection), ModuleInstance entity and MODULEOUTCOME field; data model 2024/25
+- **Publisher:** HESA (Jisc)
+- **Version or date:** collections 22056 and 2024/25
+- **Link:** https://codingmanual.hesa.ac.uk/22056/entity/ModuleInstance; https://codingmanual.hesa.ac.uk/22056/ModuleInstance/field/MODULEOUTCOME/; https://consultation.hesa.ac.uk/data-innovation/itt-record-2024-25-student-record/supporting_documents/Data_Model_202425_with_ITT.pdf
+- **Access date:** 2026-12-17, through web search
+- **Verification:** not read in full. Found: a module instance records one student's engagement with a module and its outcome, and a code for a result that is not known yet. The current collection year was not checked
+- **Purpose:** module and run separation, and the "not known yet" state (U3)
+- **Used in:** `docs/university-data-practices.md`; `docs/database-requirements.md`
+
+### 1EdTech Edu-API
+
+- **Title:** Edu-API specification, version 1.0
+- **Publisher:** 1EdTech
+- **Version or date:** version 1.0, Candidate Final, March 2025; the current status was not checked
+- **Link:** https://www.1edtech.org/Edu-API; https://www.imsglobal.org/edu-api
+- **Access date:** 2026-12-17, through web search
+- **Verification:** not read in full. Found: courses, course offerings, academic sessions, organizations and enrolments, for exchange from student information systems
+- **Purpose:** academic sessions (U7), name matching and a later integration (U11)
+- **Used in:** `docs/university-data-practices.md`; `docs/database-requirements.md`
+
+### 1EdTech Caliper Analytics 1.2
+
+- **Title:** Caliper Analytics 1.2 Specification
+- **Publisher:** 1EdTech
+- **Version or date:** 1.2, March 2020
+- **Link:** https://www.imsglobal.org/spec/caliper/v1p2
+- **Access date:** 2026-12-17, through web search
+- **Verification:** not read in full. Found: events are modelled as an actor, an action and an object
+- **Purpose:** learning events in a later integration (U12)
+- **Used in:** `docs/university-data-practices.md`; `docs/database-requirements.md`
+
+### Ed-Fi: key structure
+
+- **Title:** Key Structure in the Ed-Fi ODS / API
+- **Publisher:** Ed-Fi Alliance
+- **Version or date:** living documentation
+- **Link:** https://docs.ed-fi.org/reference/ed-fi-api/technical-articles/key-structure-in-the-ed-fi-ods-api
+- **Access date:** 2026-12-17, through web search
+- **Verification:** not read in full. Found: natural keys enforce uniqueness, with separate unique identifiers for people. The standard is mainly for schools
+- **Purpose:** identifier design (U14) and the reason the model is not adopted
+- **Used in:** `docs/university-data-practices.md`; `docs/database-requirements.md`
+
+### Provisional and confirmed marks at UK universities
+
+- **Title:** Provisional marks (Edinburgh); Grades and results (Sheffield Hallam); Recording and notification of results 2025/26 (York St John); Procedure for returning marks (Strathclyde)
+- **Publisher:** the four universities named
+- **Version or date:** living pages and policies; York St John 2025/26
+- **Link:** https://registryservices.ed.ac.uk/student-systems/support-guidance/professional-services/student-admin-colleges-schools/assessment-hub/publishing-provisional-marks; https://shu.ac.uk/myhallam/university-life/university-rules-and-regulations/assessment-policies-and-regulations/principles-and-procedures-for-assessment/13---grades-and-results; https://www.yorksj.ac.uk/media/content-assets/registry/policies/code-of-practice-for-assessment/46.Recording-and-notification-of-results-policy-202526.pdf; https://www.strath.ac.uk/media/ps/cs/gmap/academicaffairs/policies/Procedure_for_Returning_Marks_and_Disseminating_Results.pdf
+- **Access date:** 2026-12-17, through web search
+- **Verification:** not read in full. Found at all four: marks stay provisional until a board confirms them
+- **Purpose:** provisional and confirmed marks (U1)
+- **Used in:** `docs/university-data-practices.md`; `docs/database-requirements.md`
+
+### TASO: Nottingham Trent University learning analytics evaluation
+
+- **Title:** Implementation and process evaluation report, Nottingham Trent University
+- **Publisher:** TASO (Transforming Access and Student Outcomes in Higher Education)
+- **Version or date:** January 2024
+- **Link:** https://cdn.taso.org.uk/wp-content/uploads/2024-01-15_TASO_IPE_Nottm-Trent-Uni_LearnerAnalytics_Report_01_15_2024.pdf
+- **Access date:** 2026-12-17, through web search
+- **Verification:** not read in full. Found: a first alert after 10 consecutive days with no engagement in term time. An independent review reported 14 days for students after their first year; this is not verified. The separate impact report found is marked as a draft that must not be cited, so it is not used
+- **Purpose:** the no-engagement rule (U8) and the Phase 8 baseline
+- **Used in:** `docs/university-data-practices.md`; `docs/database-requirements.md`
+
+### University data governance: dictionaries, stewards and quality limits
+
+- **Title:** Data governance pages of Stony Brook University, Northeastern University and George Washington University
+- **Publisher:** the three universities named
+- **Version or date:** living pages
+- **Link:** https://www.stonybrook.edu/datagovernance/structure-standards/; https://uds.northeastern.edu/data-governance/policy/; https://it.gwu.edu/node/12431
+- **Access date:** 2026-12-17, through web search
+- **Verification:** not read in full. Found: data stewards, dictionaries with clear definitions, quality limits and a way to report data issues
+- **Purpose:** the data dictionary (U4) and quality checks (U5)
+- **Used in:** `docs/university-data-practices.md`; `docs/database-requirements.md`
+
+### Jisc: records retention management
+
+- **Title:** Records retention management
+- **Publisher:** Jisc
+- **Version or date:** living guidance
+- **Link:** https://www.jisc.ac.uk/guides/records-retention-management
+- **Access date:** 2026-12-17, through web search
+- **Verification:** not read in full. Found: retention schedules for universities to adapt. The periods themselves were not seen
+- **Purpose:** retention periods per record type (U9, BR8)
+- **Used in:** `docs/university-data-practices.md`; `docs/database-requirements.md`
+
+### PostgreSQL: temporal tables and constraints
+
+- **Title:** Temporal Tables
+- **Publisher:** PostgreSQL Global Development Group
+- **Version or date:** current documentation; the constraints are available from PostgreSQL 18
+- **Link:** https://www.postgresql.org/docs/current/ddl-temporal-tables.html
+- **Access date:** 2026-12-17, through web search
+- **Verification:** not read in full. Found: keys that stop periods from overlapping (`WITHOUT OVERLAPS`) and foreign keys on periods (`PERIOD`). They may need the `btree_gist` extension, which must be available on the chosen host
+- **Purpose:** staff access periods without overlaps (U6)
+- **Used in:** `docs/university-data-practices.md`; `docs/database-requirements.md`
+
+## Frameworks, internal standards and tools
+
+### Vora Engineering and Cloud Standard (internal)
+
+- **Title:** Engineering and Cloud Standard (`VORA-ENG-STD-001`)
+- **Publisher:** Vora, internal operating documents (private repository)
+- **Version or date:** version 1.3, effective 2026-09-14, last reviewed 2026-09-17
+- **Link:** none; the document is private
+- **Access date:** 2026-11-28
+- **Verification:** read: Parts 0, 2, 4, 5, 6 (6.1 to 6.5), 8, 9, 10 (10.1 to 10.3), 11, 12, 13, 14 and 16.1; Parts 1, 3, 7, 15 and 16.2 were not read
+- **Purpose:** Vora's internal rules for the cloud platform (AWS, M-01, M-02), the recommended stack (R-01 to R-07), separate CI, deployment and Terraform workflows (M-07 to M-33, R-29), the shared state platform and its ownership (M-34 to M-36), domains and certificates (M-38 to M-41, R-49), the GitHub Actions orchestration model (M-50 to M-53), cloud identity and project access boundaries (M-54 to M-65, R-64), the security baseline (M-66 to M-70), environments (M-71 to M-74, R-71), releases (M-75 to M-77, R-25, R-73), observability and cost (M-78 to M-80, R-75, R-80) and deviations (Part 16). Rules are mandatory, recommended or project-specific, and the project records its own choices.
+- **Used in:** `docs/project-plan.md` (decisions D5 and D6, AWS deployment, delivery pipelines, governance, Phase 4), `docs/planning/framework-adoption.md`
+
+### Vora Responsible AI Use Policy (internal)
+
+- **Title:** Responsible AI Use Policy (`policies/responsible-ai-use.md`)
+- **Publisher:** Vora, internal operating documents (private repository)
+- **Version or date:** not recorded
+- **Link:** none; the document is private
+- **Access date:** 2026-11-28, rules AIM-63 and AIM-64 only
+- **Verification:** partly verified: only AIM-63 and AIM-64 were read (a system is approved when an approval scope recorded in the register passes its check; being listed does not make it approved). The rest of the policy was not read.
+- **Purpose:** registering and approving the product's use of the Claude API and LangSmith in the Approved AI Systems Register before use
+- **Used in:** `docs/project-plan.md` (governance, decisions D16 and D26, Phase 5)
+
+### Vora RAG ingestion boundaries (internal)
+
+- **Title:** RAG Ingestion Boundaries (`docs/20-rag-ingestion-boundaries.md`)
+- **Publisher:** Vora, internal operating documents (private repository)
+- **Version or date:** version 1.2, as listed in the repository; content not read
+- **Link:** none; the document is private
+- **Access date:** not read
+- **Verification:** not verified
+- **Purpose:** the boundaries for the policy corpus before Phase 6 ingests anything
+- **Used in:** `docs/project-plan.md` (governance, Phase 6); `docs/rag-plan.md`
+
+### AI Agent Governance Framework v3.2.0
+
+- **Title:** AI Agent Governance Framework: governance core, project adoption procedure and AI tool governance
+- **Publisher:** Chathuranga Sudusinghe (public repository)
+- **Version or date:** v3.2.0; tag `v3.2.0`, commit `409d624d8fefa2fe3a36835530df7f5a558be6d4`
+- **Link:** https://github.com/chathuranga-sudusinghe/ai-agent-governance-framework/tree/v3.2.0
+- **Access date:** 2026-12-17
+- **Verification:** read through the GitHub API at the tagged commit on 2026-12-17; the release was confirmed as the highest published stable version and the tag was resolved to the commit. Read: `docs/governance-core.md`, `docs/project-adoption.md`, `docs/ai-tool-governance.md` and the changelog
+- **Purpose:** the governance this repository's `AGENTS.md` follows
+- **Used in:** `AGENTS.md`; `docs/governance/`; `docs/planning/framework-adoption.md`
+
+### AI/ML Engineering Framework v3.0.0
+
+- **Title:** AI/ML Engineering Framework
+- **Publisher:** Chathuranga Sudusinghe (public repository)
+- **Version or date:** v3.0.0; tag `v3.0.0`, commit `88e7282fa96a0220a0846884f336ae12cbb0afe8`
+- **Link:** https://github.com/chathuranga-sudusinghe/ai-ml-engineering-framework/tree/v3.0.0
+- **Access date:** 2026-12-17
+- **Verification:** read through the GitHub API at the tagged commit on 2026-12-17; the release was confirmed as the highest published stable version and the tag was resolved to the commit. Read: `framework/` (requirements, profiles, lifecycle, evidence, verification and acceptance), `docs/project-adoption.md` and `templates/project-adoption-record.md`
+- **Purpose:** the engineering requirements applied to this project
+- **Used in:** `docs/planning/engineering-requirements.md`; `docs/planning/framework-adoption.md`; `README.md`
+
+### Account repository governance v1.2.0
+
+- **Title:** Account governance, review, rights and publication policies (`.github` repository)
+- **Publisher:** Chathuranga Sudusinghe (public repository)
+- **Version or date:** v1.2.0; tag `v1.2.0`, commit `41ac62fe7359991391c0762fc62d3fc160713f85`
+- **Link:** https://github.com/chathuranga-sudusinghe/.github/tree/v1.2.0
+- **Access date:** 2026-12-17
+- **Verification:** read through the GitHub API at the tagged commit on 2026-12-17; the release was confirmed as the highest published stable version and the tag was resolved to the commit. Read at the tag: `docs/repository-security.md`, the classification, sole-owned, contribution and framework adoption sections of `GOVERNANCE.md`, and the setup and adoption sections of `docs/repository-setup-checklist.md`. `COPYRIGHT.md` was read on `dev`
+- **Purpose:** repository policy, the sole-owned designation and the licensing standard
+- **Used in:** `docs/planning/framework-adoption.md`; `LICENSE`; `README.md`; `CONTRIBUTING.md`
+
+### OpenAI Codex: custom instructions with AGENTS.md
+
+- **Title:** Custom instructions with AGENTS.md
+- **Publisher:** OpenAI
+- **Version or date:** living documentation
+- **Link:** https://developers.openai.com/codex/guides/agents-md
+- **Access date:** 2026-11-30
+- **Verification:** Checked through web search of the official page: one instruction file per directory from the project root to the working directory, `AGENTS.override.md` before `AGENTS.md`, and a combined default limit of 32 KiB (`project_doc_max_bytes`). The advanced configuration page was not read
+- **Purpose:** the size limit that `AGENTS.md` must stay within for Codex
+- **Used in:** `docs/planning/framework-adoption.md`
+
+### Claude Code: AGENTS.md as project instructions
+
+- **Title:** Claude Code documentation, "How Claude remembers your project" (section on `AGENTS.md`)
+- **Publisher:** Anthropic
+- **Version or date:** living documentation; support for `AGENTS.md` from Claude Code 2.1.277
+- **Link:** https://code.claude.com/docs/en/memory#agentsmd
+- **Access date:** 2026-11-30
+- **Verification:** The official page was found through web search on 2026-11-30; its text was not read for this document. The independent reviews of 2026-11-30 and 2026-12-02 report that its "AGENTS.md" section confirms support from 2.1.277, the three ancestor-file conditions (`CLAUDE.md`, `.claude/CLAUDE.md`, `CLAUDE.local.md`), and exceptions through settings and the plugin state; this matches the framework's tool guidance. These are documented defaults; loading in this repository is an open check in the adoption record
+- **Purpose:** the documented conditions under which Claude Code loads `AGENTS.md`
+- **Used in:** `docs/planning/framework-adoption.md`
+
+### Semantic Versioning 2.0.0
+
+- **Title:** Semantic Versioning
+- **Publisher:** Tom Preston-Werner and contributors
+- **Version or date:** 2.0.0
+- **Link:** https://semver.org/
+- **Access date:** not read for this document
+- **Verification:** link reported by the independent review of 2026-12-17; not verified for this document
+- **Purpose:** version numbers from v1.0.0
+- **Used in:** `docs/project-plan.md` (MVP and first release)
+
+### Conventional Commits 1.0.0
+
+- **Title:** Conventional Commits
+- **Publisher:** Conventional Commits contributors
+- **Version or date:** 1.0.0
+- **Link:** https://www.conventionalcommits.org/en/v1.0.0/
+- **Access date:** not read for this document
+- **Verification:** link reported by the independent review of 2026-12-17; not verified for this document
+- **Purpose:** commit message format
+- **Used in:** `AGENTS.md`; `CONTRIBUTING.md`
+
+## Application security
+
+### NIST SP 800-63B: authentication and session management
+
+- **Title:** NIST Special Publication 800-63B, revision 4
+- **Publisher:** National Institute of Standards and Technology (NIST)
+- **Version or date:** revision 4; the online page read was dated 26 August 2025
+- **Link:** https://pages.nist.gov/800-63-4/sp800-63b.html; https://pages.nist.gov/800-63-4/sp800-63b/session/
+- **Access date:** 2026-11-26 and 2026-11-27
+- **Purpose:** session limits and session cookies. At AAL2 the overall reauthentication timeout SHOULD be no more than 24 hours and the inactivity timeout SHOULD be no more than 1 hour (Section 2); the planned limits are 8 hours and 30 minutes. The session secret has at least 64 bits of entropy, the cookie is opaque and SHALL carry `Secure`, `HttpOnly` and `SameSite` SHOULD be set, and a session ends at a timeout or at sign-out (Section 5)
+- **Used in:** `docs/project-plan.md` (application design rules)
+
+### OWASP Application Security Verification Standard (ASVS)
+
+- **Title:** OWASP Application Security Verification Standard
+- **Publisher:** OWASP Foundation
+- **Version or date:** 5.0.0, May 2025
+- **Link:** https://github.com/OWASP/ASVS/tree/v5.0.0; https://asvs.owasp.org/
+- **Access date:** chapter V7 read on 2026-11-26 and 2026-11-27
+- **Purpose:** the Level 2 security target, and the session requirements: V7.1.1 (document the limits), V7.2.4 (a new token at sign-in), V7.3.1 (inactivity timeout), V7.3.2 (absolute lifetime) and V7.4.1 (an ended session cannot be used again)
+- **Verification:** chapter V7 was read; the Level 2 definition and the other chapters were not
+- **Used in:** `docs/project-plan.md` (non-functional requirements, application design rules, Phase 9); `docs/ui-plan.md` (security); `docs/standards-baseline.md`
+
+### OWASP Session Management Cheat Sheet
+
+- **Title:** Session Management Cheat Sheet
+- **Publisher:** OWASP Cheat Sheet Series
+- **Version or date:** no version or date shown on the page
+- **Link:** https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
+- **Access date:** 2026-11-27
+- **Verification:** the session ID and storage passages were read in full; the timeout, logout and expiry passages were read only through a summary
+- **Purpose:** idle timeouts of 15 to 30 minutes for low-risk applications and an absolute timeout example of 4 to 8 hours, random session IDs that carry no user data, storing a hash of the ID, and ending the session on the server
+- **Used in:** `docs/project-plan.md` (application design rules)
+
+### OWASP HTTP Headers Cheat Sheet
+
+- **Title:** HTTP Headers Cheat Sheet
+- **Publisher:** OWASP Cheat Sheet Series
+- **Version or date:** no version or date shown on the page
+- **Link:** https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html
+- **Access date:** 2026-11-27
+- **Purpose:** response security headers: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, CSP `frame-ancestors` where supported, an explicit `Referrer-Policy`, and `Cache-Control: no-store` for sensitive responses. The planned application uses `Referrer-Policy: same-origin`, which is stricter than the sheet's example value.
+- **Used in:** `docs/project-plan.md` (application design rules)
+
+### OWASP cheat sheets for the browser
+
+- **Title:** OWASP Cheat Sheet Series: Session Management, Cross-Site Request Forgery Prevention, Content Security Policy, HTML5 Security
+- **Publisher:** OWASP Foundation
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://cheatsheetseries.owasp.org/
+- **Access date:** not read
+- **Verification:** not verified
+- **Purpose:** keeping sessions in `HttpOnly` cookies rather than browser storage, the CSRF header, the Content Security Policy and safe rendering in the front end
+- **Used in:** `docs/ui-plan.md` (security)
+
+### NIST SP 800-218
+
+- **Title:** Secure Software Development Framework (SSDF) Version 1.1: Recommendations for Mitigating the Risk of Software Vulnerabilities
+- **Publisher:** National Institute of Standards and Technology (US)
+- **Version or date:** Version 1.1, February 2022
+- **Link:** https://csrc.nist.gov/pubs/sp/800/218/final
+- **Access date:** not read
+- **Verification:** not verified; read before the design or gate that depends on it
+- **Purpose:** secure development practices for the codebase
+- **Used in:** `docs/standards-baseline.md`
+
+## Back end and database
+
+### pgvector
+
+- **Title:** pgvector README
+- **Publisher:** pgvector project
+- **Version or date:** not recorded
+- **Link:** https://github.com/pgvector/pgvector
+- **Access date:** not read
+- **Verification:** not verified
+- **Purpose:** vector storage in PostgreSQL; exact and approximate search and filtering
+- **Used in:** `docs/project-plan.md` (decisions, architecture, Phase 6); `docs/rag-plan.md`
+
+### PostgreSQL manual
+
+- **Title:** PostgreSQL documentation: privileges, row security policies, `statement_timeout`, continuous archiving and point-in-time recovery
+- **Publisher:** PostgreSQL Global Development Group
+- **Version or date:** current release; the version to deploy is not yet chosen
+- **Link:** https://www.postgresql.org/docs/current/ddl-priv.html; https://www.postgresql.org/docs/current/ddl-rowsecurity.html; https://www.postgresql.org/docs/current/runtime-config-client.html; https://www.postgresql.org/docs/current/continuous-archiving.html
+- **Access date:** not read
+- **Verification:** not verified
+- **Purpose:** database roles, read-only assistant role, query time limits, connection limits for sizing the connection pools, backup and recovery targets, and row-level security for separating institutions (D29)
+- **Used in:** `docs/project-plan.md` (database roles, non-functional requirements, D29, BR22, Phases 2 and 3)
+
+### Python asyncio
+
+- **Title:** Python documentation, `asyncio`, including "Developing with asyncio"
+- **Publisher:** Python Software Foundation
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://docs.python.org/3/library/asyncio.html; https://docs.python.org/3/library/asyncio-dev.html
+- **Access date:** not read
+- **Verification:** not verified
+- **Purpose:** asynchronous input and output, and keeping blocking work off the event loop (D10)
+- **Used in:** `docs/project-plan.md` (concurrency and stability, Phases 2 and 5)
+
+### FastAPI concurrency
+
+- **Title:** FastAPI documentation, "Concurrency and async / await"
+- **Publisher:** FastAPI project
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://fastapi.tiangolo.com/async/
+- **Access date:** not read
+- **Verification:** not verified
+- **Purpose:** asynchronous routes and the thread pool used for synchronous ones (D10)
+- **Used in:** `docs/project-plan.md` (concurrency and stability)
+
+### OpenAPI Specification
+
+- **Title:** OpenAPI Specification, version 3.1.0
+- **Publisher:** OpenAPI Initiative
+- **Version or date:** 3.1.0
+- **Link:** https://spec.openapis.org/oas/v3.1.0
+- **Access date:** not read
+- **Verification:** not verified
+- **Purpose:** the API description that FastAPI produces, from which the front end's TypeScript types are generated
+- **Used in:** `docs/ui-plan.md` (proposed architecture)
+
+### Pydantic documentation
+
+- **Title:** Pydantic documentation: models and validation
+- **Publisher:** Pydantic
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://docs.pydantic.dev/latest/concepts/models/
+- **Access date:** not read
+- **Verification:** not verified
+- **Purpose:** validating API inputs, tool arguments, tool results, frozen proposals and structured model output
+- **Used in:** `docs/project-plan.md` (non-functional requirements, assistant workflow and approvals)
+
+### PostgreSQL: CREATE VIEW
+
+- **Title:** CREATE VIEW (`security_invoker`)
+- **Publisher:** PostgreSQL Global Development Group
+- **Version or date:** current release
+- **Link:** https://www.postgresql.org/docs/current/sql-createview.html
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** view ownership and row security for institution isolation
+- **Used in:** `docs/project-plan.md` (database roles)
+
+### PostgreSQL: SELECT locking clause (SKIP LOCKED)
+
+- **Title:** PostgreSQL documentation, SELECT, "The Locking Clause" (`FOR UPDATE ... SKIP LOCKED`)
+- **Publisher:** PostgreSQL Global Development Group
+- **Version or date:** current release; `SKIP LOCKED` available since PostgreSQL 9.5
+- **Link:** https://www.postgresql.org/docs/current/sql-select.html#SQL-FOR-UPDATE-SHARE
+- **Access date:** 2026-12-02
+- **Verification:** Checked through web search on 2026-12-02: the syntax (`FOR UPDATE` with `NOWAIT` or `SKIP LOCKED`), that skipped rows give an incomplete view, and that the option suits queue-like tables. The page text was not read in full. The independent review of 2026-12-02 reports checking the official text directly: the current manual's "The Locking Clause" and the PostgreSQL 9.5 release notes confirm queue suitability, skipped rows and the version that introduced the option; the manual does not cover leases or publication
+- **Purpose:** the atomic claim in the durable work queue
+- **Used in:** `docs/project-plan.md` (decision D33, BR25, model-call resilience and work queue)
+
+### PostgreSQL: table partitioning and routine vacuuming
+
+- **Title:** PostgreSQL documentation, "Table Partitioning" and "Routine Vacuuming"
+- **Publisher:** PostgreSQL Global Development Group
+- **Version or date:** current release
+- **Link:** https://www.postgresql.org/docs/current/ddl-partitioning.html; https://www.postgresql.org/docs/current/routine-vacuuming.html
+- **Access date:** not read
+- **Verification:** not verified for this document. The independent review of 2026-12-02 reports that "Partition Maintenance" describes detaching a partition (including without blocking) and the lock an ordinary drop takes, and that "Recovering Disk Space" explains that vacuum makes space reusable rather than returning it to the operating system. Read before the cleanup design is implemented
+- **Purpose:** removing old queue data by dropping time partitions, and how space is reclaimed after deletes
+- **Used in:** `docs/project-plan.md` (model-call resilience and work queue)
+
+### PostgreSQL: UUID generation
+
+- **Title:** PostgreSQL documentation, "UUID Functions" (`gen_random_uuid`)
+- **Publisher:** PostgreSQL Global Development Group
+- **Version or date:** current release; built in from PostgreSQL 13
+- **Link:** https://www.postgresql.org/docs/current/functions-uuid.html
+- **Access date:** not read
+- **Verification:** not verified
+- **Purpose:** the claim token in the work-queue example
+- **Used in:** `docs/project-plan.md` (model-call resilience and work queue)
+
+### uv: locking and syncing
+
+- **Title:** uv documentation, "Locking and syncing" and the command reference for `uv lock` and `uv sync`
+- **Publisher:** Astral
+- **Version or date:** living documentation; the tool used was uv 0.13.0
+- **Link:** https://docs.astral.sh/uv/concepts/projects/sync/; https://docs.astral.sh/uv/reference/cli/#uv-lock
+- **Access date:** 2026-12-02
+- **Sections relied on:** "Locking and syncing", the `--locked` option of `uv sync`, and "Automatic lock and sync"; the command reference, `uv lock --check`
+- **Verification:** checked through search results on 2026-12-02: `--locked` asserts that the lock file is up to date and exits with an error when it is missing or needs updating; `--group` includes a dependency group, and `uv.lock` holds the groups. Reported by the independent review of 2026-12-02, which read the command reference for `uv lock --check` and cited "Automatic lock and sync": `uv run` syncs the environment before running, and `--locked` protects only the lock file
+- **Purpose:** a committed `uv.lock` generated from `pyproject.toml`, and installs with `uv sync --locked` in local setup, CI and container builds (D11); agent checks call the tools in the synced `.venv` directly, because `uv run` can install packages
+- **Used in:** `docs/project-plan.md` (D11, delivery pipelines, target repository layout, Phase 1); `AGENTS.md`
+
+## User interface and accessibility
+
+### TypeScript strict mode
+
+- **Title:** TypeScript documentation, TSConfig `strict`
+- **Publisher:** Microsoft
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://www.typescriptlang.org/tsconfig/#strict
+- **Access date:** not read
+- **Verification:** not verified
+- **Purpose:** the type-checking setting for the front end (D14)
+- **Used in:** `docs/ui-plan.md` (proposed architecture, tooling, testing); `docs/project-plan.md` (decisions)
+
+### Node.js release schedule
+
+- **Title:** Node.js releases
+- **Publisher:** OpenJS Foundation
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://nodejs.org/en/about/previous-releases
+- **Access date:** not read
+- **Verification:** not verified
+- **Purpose:** choosing an active long-term support release (D14)
+- **Used in:** `docs/ui-plan.md` (proposed architecture, tooling, testing); `docs/project-plan.md` (decisions)
+
+### React documentation
+
+- **Title:** React documentation
+- **Publisher:** Meta
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://react.dev/
+- **Access date:** not read
+- **Verification:** not verified
+- **Purpose:** the proposed component framework (D14)
+- **Used in:** `docs/ui-plan.md` (proposed architecture, tooling, testing); `docs/project-plan.md` (decisions)
+
+### Vite documentation
+
+- **Title:** Vite guide
+- **Publisher:** Vite project
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://vite.dev/guide/
+- **Access date:** not read
+- **Verification:** not verified
+- **Purpose:** the proposed build tool (D14)
+- **Used in:** `docs/ui-plan.md` (proposed architecture, tooling, testing); `docs/project-plan.md` (decisions)
+
+### npm ci
+
+- **Title:** npm documentation, `npm ci`
+- **Publisher:** npm, Inc. (GitHub)
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://docs.npmjs.com/cli/commands/npm-ci
+- **Access date:** not read
+- **Verification:** not verified
+- **Purpose:** installs only from the committed lock file (D14)
+- **Used in:** `docs/ui-plan.md` (proposed architecture, tooling, testing); `docs/project-plan.md` (decisions)
+
+### Playwright documentation
+
+- **Title:** Playwright documentation, getting started
+- **Publisher:** Microsoft
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://playwright.dev/docs/intro
+- **Access date:** not read
+- **Verification:** not verified
+- **Purpose:** end-to-end tests (D14)
+- **Used in:** `docs/ui-plan.md` (proposed architecture, tooling, testing); `docs/project-plan.md` (decisions)
+
+### GOV.UK: accessibility requirements for public sector bodies
+
+- **Title:** Understanding accessibility requirements for public sector bodies
+- **Publisher:** Government Digital Service (GOV.UK)
+- **Version or date:** living guidance
+- **Link:** https://www.gov.uk/guidance/accessibility-requirements-for-public-sector-websites-and-apps
+- **Access date:** 2026-11-30
+- **Verification:** Checked through web search: scope including most higher education institutions, WCAG 2.2 AA named, accessibility statement required. Legislation text not read
+- **Purpose:** accessibility target and statement for UK universities
+- **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (BR20); `docs/ui-plan.md` (accessibility)
+
+### Jisc: practical steps to meeting accessibility regulations
+
+- **Title:** Practical steps to meeting accessibility regulations
+- **Publisher:** Jisc
+- **Version or date:** living guidance
+- **Link:** https://jisc.ac.uk/guides/practical-steps-to-meeting-accessibility-regulations
+- **Access date:** 2026-11-30
+- **Verification:** Checked through web search: names WCAG 2.2 AA and advises listing unmet criteria in the statement. Sector guidance, not law
+- **Purpose:** what UK universities expect in an accessibility statement
+- **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (BR20)
+
+### UK accessibility regulations 2018: legislation
+
+- **Title:** The Public Sector Bodies (Websites and Mobile Applications) (No. 2) Accessibility Regulations 2018, SI 2018/852
+- **Publisher:** UK legislation (legislation.gov.uk)
+- **Version or date:** 2018
+- **Link:** https://www.legislation.gov.uk/uksi/2018/852/pdfs/uksi_20180852_en.pdf
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** scope and obligations for UK public-sector institutions
+- **Used in:** `docs/project-plan.md` (BR20); `docs/standards-baseline.md`
+
+### EU Web Accessibility Directive
+
+- **Title:** Directive (EU) 2016/2102 on the accessibility of the websites and mobile applications of public sector bodies
+- **Publisher:** European Union, Official Journal
+- **Version or date:** 26 October 2016
+- **Link:** https://eur-lex.europa.eu/eli/dir/2016/2102/oj
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** accessibility obligations of EU public-sector institutions
+- **Used in:** `docs/project-plan.md` (BR20); `docs/ui-plan.md`; `docs/standards-baseline.md`
+
+### EN 301 549 harmonisation decision
+
+- **Title:** Commission Implementing Decision (EU) 2021/1339, harmonised standard EN 301 549 V3.2.1
+- **Publisher:** European Commission, Official Journal
+- **Version or date:** 2021
+- **Link:** https://eur-lex.europa.eu/eli/dec_impl/2021/1339/oj
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** the EU route to a presumption of conformity for accessibility evidence
+- **Used in:** `docs/project-plan.md` (BR20); `docs/ui-plan.md`; `docs/standards-baseline.md`
+
+### WCAG 2.2
+
+- **Title:** Web Content Accessibility Guidelines (WCAG) 2.2, conformance requirements
+- **Publisher:** W3C
+- **Version or date:** W3C Recommendation
+- **Link:** https://www.w3.org/TR/WCAG22/
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** the accessibility target and what conformance covers
+- **Used in:** `docs/project-plan.md` (BR20); `docs/ui-plan.md`; `docs/standards-baseline.md`
+
+### DfE: accessibility regulations
+
+- **Title:** Accessibility regulations (Public Sector Bodies Accessibility Regulations 2018)
+- **Publisher:** Department for Education (UK)
+- **Version or date:** living guidance
+- **Link:** https://accessibility.education.gov.uk/standards/accessibility-regulations
+- **Access date:** 2026-11-30
+- **Verification:** Found through web search on 2026-11-30 among the official pages on the 2018 regulations; summary only (application dates for websites and mobile applications). Guidance, not law
+- **Purpose:** when the regulations applied to websites and mobile applications
+- **Used in:** `docs/standards-baseline.md`
+
+## Assistant, retrieval and evaluation
+
+### LangGraph documentation: interrupts and persistence
+
+- **Title:** LangGraph documentation, "Interrupts" and "Persistence"
+- **Publisher:** LangChain
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://docs.langchain.com/oss/python/langgraph/interrupts; https://docs.langchain.com/oss/python/langgraph/persistence
+- **Access date:** not read
+- **Verification:** the "Interrupts" page is reported by the independent review of 2026-11-30; neither page was read for this document. Both are read before Phase 5, including the statement that a resumed node may re-run code that came before the pause
+- **Purpose:** pause and resume for human approval, PostgreSQL checkpoints, idempotency of side effects
+- **Used in:** `docs/project-plan.md` (decisions, assistant workflow and approvals, Phases 5 and 7)
+
+### Anthropic documentation: tool use, pricing and data retention
+
+- **Title:** Claude documentation ("Define tools", "Pricing") and Anthropic privacy guidance on data retention
+- **Publisher:** Anthropic
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools; https://platform.claude.com/docs/en/about-claude/pricing; https://platform.claude.com/docs/en/about-claude/models/overview; https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data
+- **Access date:** not read
+- **Verification:** not verified
+- **Purpose:** tool definitions for the assistant, cost limits, what the provider keeps, and the current model list for confirming the model ID in D21
+- **Used in:** `docs/project-plan.md` (decisions, non-functional requirements, risks, Phase 5)
+
+### Retrieval evaluation measures
+
+- **Title:** *Introduction to Information Retrieval*, Chapter 8, "Evaluation in information retrieval" (precision, recall, and ranked retrieval results)
+- **Publisher:** Cambridge University Press (Manning, Raghavan and Schütze)
+- **Version or date:** 2008; online edition
+- **Link:** https://nlp.stanford.edu/IR-book/html/htmledition/evaluation-in-information-retrieval-1.html
+- **Access date:** not read
+- **Verification:** not verified
+- **Purpose:** definitions of precision and recall over the top K ranked results, used for Hit@K, Recall@K and Precision@K (decision D12). Not used for MRR@K, which has its own entry
+- **Used in:** `docs/project-plan.md` (decisions, non-functional requirements, retrieval evaluation, Phase 6); `docs/rag-plan.md`
+
+### LangSmith documentation
+
+- **Title:** LangSmith documentation: observability (tracing), evaluation, data retention and hiding inputs and outputs of traces
+- **Publisher:** LangChain, Inc.
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://docs.smith.langchain.com/
+- **Access date:** not read
+- **Verification:** not verified
+- **Purpose:** tracing and evaluation of the LangGraph assistant in a private account, access control, data region and retention settings (decision D16)
+- **Used in:** `docs/project-plan.md` (decisions); `docs/rag-plan.md` (security and privacy)
+
+### Mean reciprocal rank
+
+- **Title:** "The TREC-8 Question Answering Track Report" (Ellen M. Voorhees), in *The Eighth Text REtrieval Conference (TREC-8)*, NIST Special Publication 500-246
+- **Publisher:** National Institute of Standards and Technology (NIST)
+- **Version or date:** 2000
+- **Link:** https://trec.nist.gov/pubs/trec8/papers/qa_report.pdf
+- **Access date:** not read
+- **Verification:** not verified
+- **Purpose:** the definition of mean reciprocal rank, used for MRR@K (decision D12)
+- **Used in:** `docs/project-plan.md` (decisions); `docs/rag-plan.md` (retrieval evaluation)
+
+### OWASP Top 10 for LLM Applications 2026
+
+- **Title:** OWASP GenAI LLM Top 10, 2026 edition
+- **Publisher:** OWASP GenAI Security Project
+- **Version or date:** 2026 edition, released August 2026
+- **Link:** https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/
+- **Access date:** 2026-11-30
+- **Verification:** Checked through web search of the project pages; release date reported as 3 or 4 August 2026. Full text not read.
+- **Purpose:** LLM security checklist
+- **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (non-functional requirements, risks, Phase 9); `docs/rag-plan.md`; `docs/ui-plan.md` (security)
+
+### NCSC guidelines for secure AI system development
+
+- **Title:** Guidelines for secure AI system development
+- **Publisher:** National Cyber Security Centre (UK), with CISA and international partners
+- **Version or date:** 27 November 2023
+- **Link:** https://www.ncsc.gov.uk/collection/guidelines-secure-ai-system-development
+- **Access date:** 2026-11-30
+- **Verification:** Checked through web search of the NCSC pages: four stages (secure design, development, deployment, operation and maintenance). Full text not read
+- **Purpose:** secure AI development and operation
+- **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (BR19, non-functional requirements, Phase 9)
+
+### OWASP agentic AI guidance
+
+- **Title:** OWASP GenAI Security Project initiatives, including guidance for agentic applications
+- **Publisher:** OWASP GenAI Security Project
+- **Version or date:** living page
+- **Link:** https://genai.owasp.org/initiatives/
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** the Phase 7 threat model
+- **Used in:** `docs/project-plan.md` (Phase 7); `docs/standards-baseline.md`
+
+### LangSmith: hiding inputs and outputs
+
+- **Title:** Prevent logging of sensitive data in traces
+- **Publisher:** LangChain, Inc.
+- **Version or date:** living documentation
+- **Link:** https://docs.langchain.com/langsmith/mask-inputs-outputs
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** the trace policy
+- **Used in:** `docs/project-plan.md` (D16, outbound data)
+
+### Anthropic: Claude Opus 5.5
+
+- **Title:** What's new in Claude Opus 5.5
+- **Publisher:** Anthropic
+- **Version or date:** living documentation
+- **Link:** https://platform.claude.com/docs/en/models/opus-5-5/whats-new-opus-5-5
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** the model ID in D21
+- **Used in:** `docs/project-plan.md` (D21)
+
+### Anthropic: API errors
+
+- **Title:** Claude API documentation, "Errors" (HTTP errors, including 529 `overloaded_error`)
+- **Publisher:** Anthropic
+- **Version or date:** living documentation
+- **Link:** https://platform.claude.com/docs/en/api/errors
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-12-02: the API documents 529 `overloaded_error` among its HTTP errors. Not verified for this document
+- **Purpose:** the provider-specific list of retryable responses
+- **Used in:** `docs/project-plan.md` (model-call resilience and work queue)
+
+## Resilience
+
+### AWS Prescriptive Guidance: retry with backoff
+
+- **Title:** Retry with backoff pattern (Cloud design patterns, architectures and implementations)
+- **Publisher:** Amazon Web Services
+- **Version or date:** living documentation
+- **Link:** https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/retry-backoff.html
+- **Access date:** 2026-12-02
+- **Verification:** Checked through web search on 2026-12-02: retries for transient errors, backoff to avoid degrading the service, and that retried operations should be idempotent. The page text was not read in full. The independent review of 2026-12-02 reports checking the official text directly: "Applicability" and "Issues and considerations"
+- **Purpose:** retry rules and the idempotency of retried work
+- **Used in:** `docs/project-plan.md` (decision D33, BR25, model-call resilience and work queue)
+
+### AWS Well-Architected: control and limit retry calls
+
+- **Title:** REL05-BP03 Control and limit retry calls (AWS Well-Architected Framework, Reliability pillar)
+- **Publisher:** Amazon Web Services
+- **Version or date:** living documentation
+- **Link:** https://docs.aws.amazon.com/wellarchitected/latest/framework/rel_mitigate_interaction_failure_limit_retries.html
+- **Access date:** 2026-12-02
+- **Verification:** Checked through web search on 2026-12-02: exponential backoff with jitter, a maximum number of attempts, and that all three are needed together. The page text was not read in full. The independent review of 2026-12-02 reports checking the official text directly: "Common anti-patterns" and "Implementation guidance", including avoiding retries at several layers
+- **Purpose:** the retry limit, backoff and jitter
+- **Used in:** `docs/project-plan.md` (decision D33, BR25, model-call resilience and work queue)
+
+### Amazon Builders' Library: timeouts, retries and backoff with jitter
+
+- **Title:** Timeouts, retries, and backoff with jitter
+- **Publisher:** Amazon Web Services (Amazon Builders' Library)
+- **Version or date:** published 2019-12-05
+- **Link:** https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+- **Access date:** 2026-12-02
+- **Verification:** Found through web search on 2026-12-02; summary only. The independent review of 2026-12-02 reports checking the official text directly: the sections "Failures Happen" and "Retries and backoff" support bounded retries, backoff with jitter, and caution when retrying calls with side effects, for which idempotency tokens are one remedy. They do not say that only idempotent operations may be retried
+- **Purpose:** background for timeouts and jittered backoff
+- **Used in:** `docs/project-plan.md` (decision D33, BR25, model-call resilience and work queue)
+
+### Azure Architecture Center: Circuit Breaker pattern
+
+- **Title:** Circuit Breaker pattern
+- **Publisher:** Microsoft (Azure Architecture Center)
+- **Version or date:** living documentation
+- **Link:** https://learn.microsoft.com/azure/architecture/patterns/circuit-breaker
+- **Access date:** 2026-12-02
+- **Verification:** Checked through web search on 2026-12-02: the closed, open and half-open states, a time-based failure counter, and combining the pattern with retries. The page text was not read in full. The independent review of 2026-12-02 reports checking the official text directly: "Solution" and "Problems and considerations" (page updated 2025-03-21), including consulting the breaker during retries; sharing its state across tasks is this project's choice
+- **Purpose:** the circuit breaker in the model gateway
+- **Used in:** `docs/project-plan.md` (decision D33, BR25, model-call resilience and work queue)
+
+### RFC 9110: Retry-After
+
+- **Title:** RFC 9110, HTTP Semantics, section 10.2.3 (Retry-After)
+- **Publisher:** IETF (RFC Editor)
+- **Version or date:** June 2022
+- **Link:** https://www.rfc-editor.org/rfc/rfc9110#section-10.2.3
+- **Access date:** 2026-12-02
+- **Verification:** Checked through web search on 2026-12-02: the section location and that the field holds a delay in seconds or an HTTP date. The normative text was not read. The independent review of 2026-12-02 reports checking the official text directly: section 10.2.3 allows an HTTP date or a number of seconds; the review also cites section 15.6.2 on 501 (Not Implemented)
+- **Purpose:** the format of `Retry-After` and the meaning of status codes such as 501; which responses are retried is this project's policy
+- **Used in:** `docs/project-plan.md` (decision D33, BR25, model-call resilience and work queue)
+
+### Anthropic: Python SDK retries
+
+- **Title:** Claude documentation, Python SDK, "Retries"
+- **Publisher:** Anthropic
+- **Version or date:** living documentation
+- **Link:** https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python#retries
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-12-02: the SDK retries some errors, including 5xx, by default. Not verified for this document
+- **Purpose:** turning off the SDK's own retries so that the model gateway controls every attempt
+- **Used in:** `docs/project-plan.md` (model-call resilience and work queue)
+
+## Delivery and cloud
+
+### AWS: OIDC identity providers for GitHub Actions
+
+- **Title:** Create an OpenID Connect (OIDC) identity provider in IAM
+- **Publisher:** Amazon Web Services
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc.html
+- **Access date:** not read
+- **Verification:** not verified; the page address was not opened
+- **Purpose:** short-lived credentials for the workflows
+- **Used in:** `docs/project-plan.md` (delivery pipelines)
+
+### AWS: Amazon ECS on AWS Fargate
+
+- **Title:** Amazon ECS on AWS Fargate
+- **Publisher:** Amazon Web Services
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html
+- **Access date:** not read
+- **Verification:** not verified; the page address was not opened
+- **Purpose:** the container services
+- **Used in:** `docs/project-plan.md` (AWS deployment)
+
+### AWS: RDS for PostgreSQL extensions
+
+- **Title:** Amazon RDS for PostgreSQL supported extensions (including pgvector)
+- **Publisher:** Amazon Web Services
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-extensions.html
+- **Access date:** not read
+- **Verification:** not verified; the page address was not opened
+- **Purpose:** whether the chosen RDS for PostgreSQL version offers pgvector
+- **Used in:** `docs/project-plan.md` (AWS deployment, Phase 4)
+
+### AWS Secrets Manager
+
+- **Title:** What is AWS Secrets Manager?
+- **Publisher:** Amazon Web Services
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html
+- **Access date:** not read
+- **Verification:** not verified; the page address was not opened
+- **Purpose:** secrets read at run time
+- **Used in:** `docs/project-plan.md` (AWS deployment)
+
+### AWS: Application Load Balancer HTTPS listeners
+
+- **Title:** Create an HTTPS listener for your Application Load Balancer
+- **Publisher:** Amazon Web Services
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html
+- **Access date:** not read
+- **Verification:** not verified; the page address was not opened
+- **Purpose:** the HTTPS listener and its certificate
+- **Used in:** `docs/project-plan.md` (AWS deployment)
+
+### AWS: Route 53 alias records for load balancers
+
+- **Title:** Routing traffic to an ELB load balancer
+- **Publisher:** Amazon Web Services
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-to-elb-load-balancer.html
+- **Access date:** not read
+- **Verification:** not verified; the page address was not opened
+- **Purpose:** name lookup to the load balancer
+- **Used in:** `docs/project-plan.md` (AWS deployment)
+
+### Docker Compose startup order
+
+- **Title:** Docker documentation, "Control startup and shutdown order in Compose"
+- **Publisher:** Docker Inc.
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://docs.docker.com/compose/how-tos/startup-order/
+- **Access date:** not read
+- **Verification:** not verified
+- **Purpose:** candidate for Phase 2: starting services only after the local PostgreSQL container is healthy. Not yet a requirement
+- **Used in:** `docs/project-plan.md` (decisions, Phase 2)
+
+### GitHub Actions PostgreSQL service containers
+
+- **Title:** GitHub documentation, "Creating PostgreSQL service containers"
+- **Publisher:** GitHub
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://docs.github.com/en/actions/tutorials/use-containerized-services/create-postgresql-service-containers
+- **Access date:** not read
+- **Verification:** not verified
+- **Purpose:** the same database as a service container in CI
+- **Used in:** `docs/project-plan.md` (delivery pipelines, Phase 2)
+
+### AWS Well-Architected Generative AI Lens
+
+- **Title:** AWS Well-Architected Framework: Generative AI Lens
+- **Publisher:** Amazon Web Services
+- **Version or date:** Generative AI Lens published April 2025, updated 19 November 2025
+- **Link:** https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html
+- **Access date:** 2026-11-30
+- **Verification:** Checked through web search of the AWS documentation page. Lens content not read
+- **Purpose:** architecture reviews before Phases 4 and 5
+- **Used in:** `docs/standards-baseline.md`
+
+### AWS: NAT gateways and load balancer target groups
+
+- **Title:** NAT gateway basics; Target groups for Application Load Balancers; Troubleshoot Application Load Balancers
+- **Publisher:** Amazon Web Services
+- **Version or date:** living documentation
+- **Link:** https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html; https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-target-groups.html; https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-troubleshooting.html
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** egress control, TLS to the tasks and the hostname check before cutover
+- **Used in:** `docs/project-plan.md` (AWS deployment)
+
+### AWS Responsible AI Lens
+
+- **Title:** AWS Well-Architected Framework: Responsible AI Lens
+- **Publisher:** Amazon Web Services
+- **Version or date:** November 2025
+- **Link:** https://docs.aws.amazon.com/wellarchitected/latest/responsible-ai-lens/responsible-ai-lens.html
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** architecture review before Phases 4 and 5
+- **Used in:** `docs/standards-baseline.md`
+
+### GitHub Actions deployment protection rules
+
+- **Title:** Control deployments (deployment protection rules)
+- **Publisher:** GitHub
+- **Version or date:** living documentation
+- **Link:** https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/control-deployments
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** making the release evidence a deployment prerequisite
+- **Used in:** `docs/project-plan.md` (delivery pipelines)
+
+### Creating rulesets for a repository
+
+- **Title:** Creating rulesets for a repository
+- **Publisher:** GitHub
+- **Version or date:** undated online documentation
+- **Link:** https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository
+- **Access date:** 2026-12-17
+- **Verification:** found through web search on 2026-12-17; summary only, the page was not read in full. Search results from GitHub's documentation say that rulesets work on public repositories with GitHub Free, and on private ones only with a paid plan
+- **Purpose:** when the branch rules can be applied
+- **Used in:** `docs/planning/framework-adoption.md`
+
+### Opting into or out of the GitHub Archive Program for your public repository
+
+- **Title:** Opting into or out of the GitHub Archive Program for your public repository
+- **Publisher:** GitHub
+- **Version or date:** undated online documentation
+- **Link:** https://docs.github.com/en/get-started/archiving-your-github-personal-account-and-public-repositories/opting-into-or-out-of-the-github-archive-program-for-your-public-repository
+- **Access date:** 2026-12-17
+- **Verification:** found through web search on 2026-12-17; summary only, the page was not read in full. It says that administrators of a public repository change "Preserve this repository" under Features, and that opting out covers future archives
+- **Purpose:** the archive setting
+- **Used in:** `docs/planning/framework-adoption.md`
+
+### Enabling push protection for your repository
+
+- **Title:** Enabling push protection for your repository
+- **Publisher:** GitHub
+- **Version or date:** undated online documentation
+- **Link:** https://docs.github.com/en/code-security/secret-scanning/enabling-secret-scanning-features/enabling-push-protection-for-your-repository
+- **Access date:** 2026-12-17
+- **Verification:** found through web search on 2026-12-17; summary only, the page was not read in full. Search results from GitHub's documentation say that secret scanning runs on public repositories without charge and that push protection must be enabled for a repository
+- **Purpose:** repository security settings
+- **Used in:** `docs/planning/framework-adoption.md`
+
+## AI governance and risk
+
+### EU AI Act: Article 50, Annex III, Article 6
+
+- **Title:** Regulation (EU) 2024/1689 (Artificial Intelligence Act): Article 50 (transparency), Article 6 (classification of high-risk systems) and Annex III point 3 (education), with Commission guidance
+- **Publisher:** European Commission (AI Act Service Desk; Commission FAQ on Article 50)
+- **Version or date:** Regulation of 13 June 2024, as amended by the Digital Omnibus on AI (2026)
+- **Link:** https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-50; https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-6; https://ai-act-service-desk.ec.europa.eu/en/ai-act/annex-3; https://ai-act-service-desk.ec.europa.eu/en/education-and-vocational-training; https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act
+- **Access date:** 2026-11-30
+- **Verification:** Checked through web search of the official pages: Article 50(1) disclosure duty and its application from 2 August 2026; Annex III point 3(b) wording; Article 6(3) exception unavailable for profiling. Full article text not read
+- **Purpose:** AI disclosure requirement; classification question for the at-risk model
+- **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (BR14, D27, risks); `docs/ui-plan.md` (security)
+
+### EU AI Act: Digital Omnibus on AI
+
+- **Title:** Regulation (EU) 2026/1744 (Digital Omnibus on AI), amending Regulation (EU) 2024/1689: amended Article 113 (application dates) and Article 4 (AI literacy)
+- **Publisher:** European Union, Official Journal (EUR-Lex)
+- **Version or date:** published 24 July 2026; in force 27 July 2026
+- **Link:** https://eur-lex.europa.eu/eli/reg/2026/1744/oj; https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ%3AL_202601744
+- **Access date:** 2026-11-30
+- **Verification:** the EUR-Lex entry and its in-force status were checked through web search. The dates in amended Article 113 (2 December 2027 for Annex III systems, 2 August 2028 for Annex I systems) and the amended Article 4 wording are reported by several law firms and by the independent review from the Official Journal text; the operative text was not read for this document.
+- **Purpose:** timing of the high-risk obligations; the AI-literacy duty
+- **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (BR21)
+
+### ISO/IEC 42001:2023
+
+- **Title:** ISO/IEC 42001:2023 Information technology — Artificial intelligence — Management system
+- **Publisher:** ISO and IEC (JTC 1/SC 42)
+- **Version or date:** Edition 1, 2023-12-18
+- **Link:** https://www.iso.org/standard/42001
+- **Access date:** 2026-11-30
+- **Verification:** Checked: official listing only (scope, edition, date). Paid standard; clauses not read
+- **Purpose:** AI management system alignment
+- **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (BR17, D30)
+
+### ISO/IEC 23894:2023
+
+- **Title:** ISO/IEC 23894:2023 Information technology — Artificial intelligence — Guidance on risk management
+- **Publisher:** ISO and IEC (JTC 1/SC 42)
+- **Version or date:** 2023 edition
+- **Link:** https://www.iso.org/committee/6794475/x/catalogue/ (the ISO/IEC JTC 1/SC 42 catalogue, as reported by review)
+- **Access date:** 2026-11-30 (secondary listings only)
+- **Verification:** Secondary listings only; the ISO catalogue entry is reported by the independent review of 2026-11-30; not verified for this document. Paid standard; clauses not read
+- **Purpose:** the method for the AI risk register
+- **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (BR17, D30)
+
+### ISO/IEC 5338:2023
+
+- **Title:** ISO/IEC 5338:2023 Information technology — Artificial intelligence — AI system life cycle processes
+- **Publisher:** ISO and IEC (JTC 1/SC 42)
+- **Version or date:** 2023 edition
+- **Link:** https://www.iso.org/committee/6794475/x/catalogue/ (the ISO/IEC JTC 1/SC 42 catalogue, as reported by review)
+- **Access date:** 2026-11-30 (secondary listings only)
+- **Verification:** Secondary listings only; the ISO catalogue entry is reported by the independent review of 2026-11-30; not verified for this document. Paid standard; clauses not read
+- **Purpose:** the life-cycle stages the roadmap gates follow
+- **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (BR18, BR19)
+
+### ISO/IEC 25059:2023
+
+- **Title:** ISO/IEC 25059:2023 Software engineering — Systems and software Quality Requirements and Evaluation (SQuaRE) — Quality model for AI systems
+- **Publisher:** ISO and IEC (JTC 1/SC 42)
+- **Version or date:** 2023 edition
+- **Link:** https://www.iso.org/committee/6794475/x/catalogue/ (the ISO/IEC JTC 1/SC 42 catalogue, as reported by review)
+- **Access date:** 2026-11-30 (secondary listings only)
+- **Verification:** Secondary listings only; the ISO catalogue entry is reported by the independent review of 2026-11-30; not verified for this document. Paid standard; clauses not read
+- **Purpose:** quality characteristics for the requirements and the evaluation
+- **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (non-functional requirements)
+
+### NIST AI RMF 1.0
+
+- **Title:** Artificial Intelligence Risk Management Framework (AI RMF 1.0), NIST AI 100-1
+- **Publisher:** National Institute of Standards and Technology (US)
+- **Version or date:** January 2023
+- **Link:** https://www.nist.gov/itl/ai-risk-management-framework
+- **Access date:** 2026-11-30
+- **Verification:** Named as the parent framework in the NIST AI 600-1 publication page found through web search; the AI RMF page itself was not read
+- **Purpose:** the Govern, Map, Measure and Manage functions that structure the AI risk register
+- **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (BR17, D30, governance)
+
+### NIST AI 600-1
+
+- **Title:** Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile, NIST AI 600-1
+- **Publisher:** National Institute of Standards and Technology (US)
+- **Version or date:** 26 July 2024
+- **Link:** https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf
+- **Access date:** 2026-11-30
+- **Verification:** Checked through web search of the NIST publication page: date, purpose and its 12 risks. Full text not read
+- **Purpose:** generative AI risks checked against the assistant; re-evaluation on model changes
+- **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (BR17, BR18, governance)
+
+### ISO/IEC 27001:2022
+
+- **Title:** ISO/IEC 27001:2022 Information security, cybersecurity and privacy protection — Information security management systems — Requirements
+- **Publisher:** ISO and IEC
+- **Version or date:** 2022 edition
+- **Link:** https://www.iso.org/standard/27001
+- **Access date:** not read
+- **Verification:** not verified; read before the design or gate that depends on it. Paid standard
+- **Purpose:** supplier assurance (D28)
+- **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (D28)
+
+### ISO/IEC 27002:2022
+
+- **Title:** ISO/IEC 27002:2022 Information security, cybersecurity and privacy protection — Information security controls
+- **Publisher:** ISO and IEC
+- **Version or date:** 2022 edition
+- **Link:** https://www.iso.org/standard/75652.html
+- **Access date:** not read
+- **Verification:** not verified; read before the design or gate that depends on it; the catalogue page (edition 3, February 2022) was confirmed through web search on 2026-11-30. Paid standard
+- **Purpose:** security controls behind supplier assurance (D28)
+- **Used in:** `docs/standards-baseline.md`
+
+### Cyber Essentials
+
+- **Title:** Cyber Essentials scheme
+- **Publisher:** National Cyber Security Centre (UK)
+- **Version or date:** living page
+- **Link:** https://www.ncsc.gov.uk/cyberessentials/overview
+- **Access date:** not read
+- **Verification:** not verified; read before the design or gate that depends on it
+- **Purpose:** supplier assurance for UK public-sector institutions (D28)
+- **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (D28)
+
+### EU AI Act: full text
+
+- **Title:** Regulation (EU) 2024/1689 (Artificial Intelligence Act): Articles 5, 22, 25 to 27, 49, 72 and 73
+- **Publisher:** European Union, Official Journal
+- **Version or date:** 13 June 2024
+- **Link:** https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** prohibited uses, provider and deployer duties, registration, post-market monitoring and incident reporting if the at-risk model is high-risk
+- **Used in:** `docs/project-plan.md` (D27); `docs/standards-baseline.md`
+
+### Commission guidelines on Article 50 transparency obligations
+
+- **Title:** Guidelines on the transparency obligations of providers and deployers of certain AI systems (Article 50)
+- **Publisher:** European Commission
+- **Version or date:** publication dated 20 July 2026; policy page updated 25 November 2026, as reported
+- **Link:** https://digital-strategy.ec.europa.eu/en/library/guidelines-transparency-obligations-providers-and-deployers-ai-systems; https://digital-strategy.ec.europa.eu/en/policies/guidelines-ai-transparency-obligations
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** the Article 50(1) disclosure and the Article 50(2) marking assessment
+- **Used in:** `docs/project-plan.md` (BR14); `docs/standards-baseline.md`
+
+### Commission draft guidelines on high-risk classification
+
+- **Title:** Draft Commission guidelines on the classification of high-risk AI systems
+- **Publisher:** European Commission
+- **Version or date:** draft, 2026
+- **Link:** https://digital-strategy.ec.europa.eu/en/library/draft-commission-guidelines-classification-high-risk-ai-systems
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** the D27 screen and the Phase 8 legal assessment; a final version is checked before use
+- **Used in:** `docs/project-plan.md` (D27); `docs/standards-baseline.md`
+
+### Commission AI literacy questions and answers
+
+- **Title:** AI literacy: questions and answers
+- **Publisher:** European Commission
+- **Version or date:** living page; version not recorded
+- **Link:** https://digital-strategy.ec.europa.eu/en/faqs/ai-literacy-questions-answers
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** proportionate AI-literacy measures
+- **Used in:** `docs/project-plan.md` (BR21); `docs/standards-baseline.md`
+
+### Equality Act 2010, Part 6
+
+- **Title:** Equality Act 2010, Part 6 (Education), Chapter 2 (further and higher education)
+- **Publisher:** UK legislation (legislation.gov.uk)
+- **Version or date:** 2010
+- **Link:** https://www.legislation.gov.uk/ukpga/2010/15/part/6
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** equality review for the Phase 8 intervention protocol
+- **Used in:** `docs/project-plan.md` (Phase 8); `docs/standards-baseline.md`
+
+### Jisc Code of Practice for Learning Analytics
+
+- **Title:** Code of Practice for Learning Analytics
+- **Publisher:** Jisc
+- **Version or date:** current edition, as reported
+- **Link:** https://www.jisc.ac.uk/guides/code-of-practice-for-learning-analytics
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** the Phase 8 intervention protocol
+- **Used in:** `docs/project-plan.md` (Phase 8); `docs/standards-baseline.md`
+
+### ISO 31000:2018
+
+- **Title:** ISO 31000:2018 Risk management — Guidelines
+- **Publisher:** ISO
+- **Version or date:** 2018 edition
+- **Link:** https://www.iso.org/standard/31000
+- **Access date:** not read for this document
+- **Verification:** Catalogue page reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it. Paid standard; clauses not read
+- **Purpose:** the risk-management basis that ISO/IEC 23894 builds on
+- **Used in:** `docs/standards-baseline.md`
+
+## Data protection law and guidance
+
+### Privacy rules for a pilot institution
+
+- **Title:** the student-record and data protection rules that apply to a pilot institution
+- **Publisher:** to be identified with the institution
+- **Version or date:** not applicable until a pilot institution and its jurisdiction are known
+- **Link:** none yet
+- **Access date:** not read
+- **Verification:** unresolved: no institution or jurisdiction exists yet (decision D4)
+- **Purpose:** the privacy obligations, data protection impact assessment and provider agreement checked at the first institutional pilot gate
+- **Used in:** `docs/project-plan.md` (pilot-ready assumptions, non-functional requirements, Phase 9)
+
+### ICO guidance on AI and data protection
+
+- **Title:** Guidance on AI and data protection, including Annex A (fairness in the AI life cycle)
+- **Publisher:** Information Commissioner's Office (UK)
+- **Version or date:** Living guidance; under review after the Data (Use and Access) Act 2025
+- **Link:** https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/artificial-intelligence/guidance-on-ai-and-data-protection/
+- **Access date:** 2026-11-30
+- **Verification:** Checked through web search of the official pages: scope, fairness, DPIA and review status. Full text not read
+- **Purpose:** fairness and DPIA support
+- **Used in:** `docs/standards-baseline.md`
+
+### GOV.UK: Data (Use and Access) Act 2025 changes
+
+- **Title:** Data (Use and Access) Act 2025: data protection and privacy changes
+- **Publisher:** Department for Science, Innovation and Technology (GOV.UK)
+- **Version or date:** living guidance; Royal Assent 19 June 2025
+- **Link:** https://www.gov.uk/guidance/data-use-and-access-act-2025-data-protection-and-privacy-changes
+- **Access date:** 2026-11-30
+- **Verification:** Checked through web search of the official page. Act text not read
+- **Purpose:** the data protection changes, including automated decision-making
+- **Used in:** `docs/standards-baseline.md`
+
+### ICO: what the Data (Use and Access) Act 2025 means for organisations
+
+- **Title:** The Data Use and Access Act 2025 (DUAA): what does it mean for organisations?
+- **Publisher:** Information Commissioner's Office (UK)
+- **Version or date:** living page; all data protection provisions in force by June 2026, as reported by the ICO
+- **Link:** https://ico.org.uk/about-the-ico/what-we-do/legislation-we-cover/data-use-and-access-act-2025/the-data-use-and-access-act-2025-what-does-it-mean-for-organisations
+- **Access date:** 2026-11-30
+- **Verification:** Checked through web search of the official page. Final ICO guidance on automated decision-making not read
+- **Purpose:** commencement status and the significant-decision rules behind BR24
+- **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (BR24)
+
+### UK international transfers: IDTA and Addendum
+
+- **Title:** What are standard data protection clauses (the UK IDTA and the Addendum)?
+- **Publisher:** Information Commissioner's Office (UK)
+- **Version or date:** Living guidance
+- **Link:** https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/international-transfers/appropriate-safeguards/what-are-standard-data-protection-clauses-the-uk-idta-and-the-addendum
+- **Access date:** 2026-11-30
+- **Verification:** Checked through web search of the official page. Provider certifications under the UK-US data bridge not checked
+- **Purpose:** transfer mechanism for US sub-processors
+- **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (BR15, Phase 9)
+
+### UK GDPR
+
+- **Title:** UK General Data Protection Regulation (retained Regulation (EU) 2016/679, as amended), Articles 5, 22A to 22D, 28, 35 and 44 to 49
+- **Publisher:** UK legislation (legislation.gov.uk)
+- **Version or date:** current revised text
+- **Link:** https://www.legislation.gov.uk/eur/2016/679
+- **Access date:** not read
+- **Verification:** not verified; read before the design or gate that depends on it
+- **Purpose:** UK processor terms, DPIA, automated decisions and transfers
+- **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (BR8, BR15, BR23, BR24)
+
+### EU GDPR
+
+- **Title:** Regulation (EU) 2016/679 (General Data Protection Regulation): Articles 4 to 6, 9, 12 to 22, 28, 32 to 35 and 44 to 49
+- **Publisher:** European Union, Official Journal
+- **Version or date:** 27 April 2016
+- **Link:** https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=CELEX%3A32016R0679
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** roles, lawful basis, rights, processor terms, security, DPIA and transfers
+- **Used in:** `docs/project-plan.md` (BR8, BR15, BR23, BR24); `docs/standards-baseline.md`
+
+### ICO: Article 28 contract terms
+
+- **Title:** What needs to be included in the contract?
+- **Publisher:** Information Commissioner's Office (UK)
+- **Version or date:** living guidance
+- **Link:** https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/accountability-and-governance/contracts-and-liabilities-between-controllers-and-processors-multi/what-needs-to-be-included-in-the-contract/
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** processor terms
+- **Used in:** `docs/project-plan.md` (BR15); `docs/standards-baseline.md`
+
+### ICO: international transfers
+
+- **Title:** A guide to international transfers; What are the rules on appropriate safeguards?
+- **Publisher:** Information Commissioner's Office (UK)
+- **Version or date:** living guidance
+- **Link:** https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/international-transfers/a-guide-to-international-transfers; https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/international-transfers/appropriate-safeguards/what-are-the-rules-on-appropriate-safeguards/
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** restricted transfers and their safeguards
+- **Used in:** `docs/project-plan.md` (BR15); `docs/standards-baseline.md`
+
+### UK-US data bridge factsheet
+
+- **Title:** UK-US data bridge: factsheet for UK organisations
+- **Publisher:** Department for Science, Innovation and Technology (UK)
+- **Version or date:** not recorded
+- **Link:** https://www.gov.uk/government/publications/uk-us-data-bridge-supporting-documents/uk-us-data-bridge-factsheet-for-uk-organisations
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** transfers to certified US organisations
+- **Used in:** `docs/standards-baseline.md`
+
+### European Commission adequacy decisions
+
+- **Title:** Adequacy decisions
+- **Publisher:** European Commission
+- **Version or date:** living page
+- **Link:** https://commission.europa.eu/law/law-topic/data-protection/international-dimension-data-protection/adequacy-decisions_en
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** EU transfers, including the EU-US Data Privacy Framework
+- **Used in:** `docs/standards-baseline.md`
+
+### ICO: plans for new and updated guidance
+
+- **Title:** Our plans for new and updated guidance: technology
+- **Publisher:** Information Commissioner's Office (UK)
+- **Version or date:** living page
+- **Link:** https://ico.org.uk/about-the-ico/what-we-do/our-plans-for-new-and-updated-guidance/technology/
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** status of the guidance on automated decision-making
+- **Used in:** `docs/standards-baseline.md`
+
+### Data (Use and Access) Act 2025, section 80
+
+- **Title:** Data (Use and Access) Act 2025, section 80 (automated decision-making: UK GDPR Articles 22A to 22D)
+- **Publisher:** UK legislation (legislation.gov.uk)
+- **Version or date:** Act of 19 June 2025
+- **Link:** https://www.legislation.gov.uk/ukpga/2025/18/section/80
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** the rules for significant decisions based solely on automated processing
+- **Used in:** `docs/project-plan.md` (BR24); `docs/standards-baseline.md`
+
+### Data (Use and Access) Act 2025 commencement regulations
+
+- **Title:** The Data (Use and Access) Act 2025 (Commencement No. 6) Regulations 2026, SI 2026/82
+- **Publisher:** UK legislation (legislation.gov.uk)
+- **Version or date:** 2026
+- **Link:** https://www.legislation.gov.uk/uksi/2026/82/made
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** when section 80 took effect
+- **Used in:** `docs/standards-baseline.md`
+
+### ICO: data-protection complaints duty
+
+- **Title:** New data protection complaints law now in force
+- **Publisher:** Information Commissioner's Office (UK)
+- **Version or date:** June 2026
+- **Link:** https://ico.org.uk/about-the-ico/media-centre/news-and-blogs/2026/06/new-data-protection-complaints-law-now-in-force/
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** complaints handling in the privacy acceptance record
+- **Used in:** `docs/project-plan.md` (BR23); `docs/standards-baseline.md`
+
+### ICO: cookies and similar technologies
+
+- **Title:** Cookies and similar technologies (Guide to PECR)
+- **Publisher:** Information Commissioner's Office (UK)
+- **Version or date:** living guidance
+- **Link:** https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guide-to-pecr/cookies-and-similar-technologies/
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** the demo's cookie and bot-check behaviour
+- **Used in:** `docs/project-plan.md` (public demo)
+
+### EU Data Act, Chapter VI
+
+- **Title:** Regulation (EU) 2023/2854 (Data Act), Chapter VI (switching between data processing services)
+- **Publisher:** European Union, Official Journal
+- **Version or date:** 13 December 2023
+- **Link:** https://eur-lex.europa.eu/eli/reg/2023/2854/oj/eng
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** whether the switching rules apply to the hosted offering
+- **Used in:** `docs/project-plan.md` (Phase 9); `docs/standards-baseline.md`
+
+### ICO: Explaining decisions made with AI
+
+- **Title:** Explaining decisions made with AI
+- **Publisher:** Information Commissioner's Office (UK), with The Alan Turing Institute
+- **Version or date:** living guidance
+- **Link:** https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/artificial-intelligence/explaining-decisions-made-with-ai/
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document
+- **Purpose:** explaining at-risk reasons and assistant outputs to staff and students
+- **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (BR24, Phase 8)
+
+### UK PECR, regulation 6
+
+- **Title:** The Privacy and Electronic Communications (EC Directive) Regulations 2003, SI 2003/2426, regulation 6 (confidentiality of communications: storing or accessing information on a device)
+- **Publisher:** UK legislation (legislation.gov.uk)
+- **Version or date:** 2003, as amended
+- **Link:** https://www.legislation.gov.uk/uksi/2003/2426/regulation/6/made
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Purpose:** the demo's cookie and bot-check behaviour
+- **Used in:** `docs/project-plan.md` (public demo)

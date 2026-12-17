@@ -1,0 +1,66 @@
+# Datasets and database dumps (never committed; see README.md for the data source)
+/data/
+/backups/
+*.dump
+*.dump.*
+*.backup
+*.sql.gz
+*.sql.zst
+*dump*.sql
+*backup*.sql
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+/build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+.coverage.*
+htmlcov/
+
+# TypeScript front end
+node_modules/
+dist/
+*.tsbuildinfo
+/frontend/coverage/
+/frontend/playwright-report/
+/frontend/test-results/
+
+# Trained models and generated output
+*.joblib
+*.pkl
+*.onnx
+*.pt
+*.safetensors
+/outputs/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.tfplan
+
+# Logs and temporary work
+*.log
+/tmp/
+
+# Editor and operating system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*Zone.Identifier

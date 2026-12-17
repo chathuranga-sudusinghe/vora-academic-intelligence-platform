@@ -1,0 +1,150 @@
+# Framework adoption
+
+This record covers the adoption of three sources by Vora Academic Intelligence Platform (Vora AIP): the AI/ML Engineering Framework, the AI Agent Governance Framework and the account repository governance. Chathuranga Sudusinghe is the Owner.
+
+**Status:** All three sources are adopted by the Owner's decision of 2026-12-17, with the [exceptions](#exceptions) and [open checks](#open-checks) below.
+
+## Baseline and recovery
+
+This repository starts with the active governance in place, so its first commit is the baseline. To recover from a later governance change, the Owner restores `AGENTS.md` and `docs/governance/` from the last accepted commit in a new issue and checks them in a fresh session of each tool before work resumes.
+
+## Source pins
+
+On 2026-12-17 each version below was the highest published stable release, and each tag resolved to the commit shown.
+
+| Source | Selected version and commit | Status | Applicability |
+| --- | --- | --- | --- |
+| [AI/ML Engineering Framework](https://github.com/chathuranga-sudusinghe/ai-ml-engineering-framework/releases/tag/v3.0.0) | `v3.0.0`, `88e7282fa96a0220a0846884f336ae12cbb0afe8` | Active | The planned assistant, retrieval, evaluation, delivery and the later at-risk model |
+| [AI Agent Governance Framework](https://github.com/chathuranga-sudusinghe/ai-agent-governance-framework/releases/tag/v3.2.0) | `v3.2.0`, `409d624d8fefa2fe3a36835530df7f5a558be6d4` | Active | AI tools used for development and review, and the rules for product agent features |
+| [Account repository governance](https://github.com/chathuranga-sudusinghe/.github/releases/tag/v1.2.0) | `v1.2.0`, `41ac62fe7359991391c0762fc62d3fc160713f85` | Active | Repository review, rights, publication and release policy |
+
+## Project profile
+
+| Area | Detail |
+| --- | --- |
+| Type and maturity | AI and ML engineering product, production-oriented, at the planning stage. No application code exists. Reliability, performance and security targets in the [project plan](../project-plan.md) are proposed, not measured. |
+| Rule sets (core §12) | General software engineering, AI agent and LLM features, Production service, Published engineering evidence and Python projects. Data science and analytics applies from Phase 8. |
+| Engineering requirements | [Engineering requirements](engineering-requirements.md) lists the applicable families, the criteria and the phase that supplies each result. |
+| Repository classification | Public portfolio with reserved rights, sole-owned, one maintainer. The repository is public from its creation, so everything pushed is published at once. |
+| Main risks | Security-sensitive records code, untrusted model input and output, and production access once deployment paths exist. |
+| Current stack | None; this repository holds documents only. |
+| Target stack | Python 3.12, FastAPI, PostgreSQL with pgvector as the only database, a TypeScript front end, LangGraph, uv, Docker, Terraform and AWS. |
+| Layout | `docs/`; `data/raw/` dataset input, not committed. The [target layout](../project-plan.md#target-repository-layout) is in the project plan. |
+| Authoritative documents | [Project plan](../project-plan.md), [RAG plan](../rag-plan.md), [UI plan](../ui-plan.md), [university profile](../university-profile.md), [workflows](../workflows.md), [database requirements](../database-requirements.md), [university data practices](../university-data-practices.md), [standards baseline](../standards-baseline.md) and [README](../../README.md). The design rules are in the [project plan](../project-plan.md#application-design-rules). |
+| Internal standard | Vora's internal `VORA-ENG-STD-001`, as recorded in the project plan. |
+| Branches and merges | Default and integration branch `dev`; stable branch `main`; no epic branches; merge methods per core §5.3. First release `v1.0.0` (D31). |
+| Issue closure | The Owner approves each issue's criteria. Closing keywords are not yet verified in this repository; until then the Owner closes the issue after verification. |
+| Tools | Claude Code 2.1.325 and Codex CLI 0.151.0, reported by the Owner on 2026-11-30 and used through the desktop apps. Codex loads at most 32 KiB of project instructions by default. Claude Code loads `AGENTS.md` unless a `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` here or in a parent directory, or its Project instructions setting, changes that. |
+| Data provenance | OULAD, CC BY 4.0, not committed; access date and checksum not recorded. Demo data will be synthetic; none exists yet. |
+| Test seal | No question set or held-out set exists yet. The held-out part of the planned [question set](../rag-plan.md#retrieval-evaluation) stays sealed until the configuration is frozen. |
+| Checks | Document checks only. Code checks are added to [`AGENTS.md`](../../AGENTS.md#validation-and-evidence) with the code. |
+
+### Known gaps and deviations
+
+None of these relaxes a safeguard. Each is resolved through its own issue.
+
+| Core section | Gap |
+| --- | --- |
+| 12, Python projects | No Python project exists yet. It is added in Phase 1. |
+| 4.3 and 13 | No CI workflow, `CODEOWNERS`, issue templates or pull request template, and no local `SECURITY.md`. |
+| 13 | No branch rules, secret scanning or push protection are confirmed for this repository. |
+
+### Test fixture classification
+
+No tests or fixtures exist yet. Each test file is classified here when it is added: agent-eligible when every value is invented for the test and it needs no network or loaded database, otherwise Owner-only.
+
+## Governance copies
+
+The files in [`docs/governance/`](../governance/governance-core.md) were fetched from the v3.2.0 commit on 2026-12-17 and checked against the Git blob hashes reported by GitHub. They were then adapted for this project. The framework is the Owner's own work.
+
+| Local edit | Effect on the rules |
+| --- | --- |
+| A note with the source and version at the top of each file | None |
+| References to other framework versions, their clause crosswalk and wording table, and the line anchors they used are left out | None; the crosswalk and table mapped clauses and set no rules |
+| Pointers to the framework's internal issue and approval records are left out | None |
+| The update guidance in `project-adoption.md` applies to any selected version | None; safeguards, stricter local rules and approval history are still kept |
+| Links to framework files that are not copied here point to the v3.2.0 tag | None |
+
+| File | SHA-256 of the v3.2.0 source | SHA-256 of the local file |
+| --- | --- | --- |
+| `governance-core.md` | `90398296860d8337b92254f1b03568621b2f910c3dab027bc63091e1063162f8` | `731b22eaeb3cf49133958732e7c2e3b6e149010958f59e1042e0eca3bb37f87e` |
+| `project-adoption.md` | `d13f4873723e53e13c36937ac2a4615b293305cd98d97f1b657535e599d4c6ac` | `10a0c0563a9805baf71583020b24379966ff63aa14c8342ffcc349e1697bccf5` |
+| `ai-tool-governance.md` | `78b8d5c59341a7094a0cdd9bb8cabba306d588ad17b5d3f9b831143bbbedd868` | `6266d6aa14e5dd70f393b679d1a24a3b1a0819c7e31df5afacba10f9eb62bd3c` |
+
+## Agent instructions
+
+`AGENTS.md` keeps the mandatory safeguards and a table of the core sections to read before each kind of action. Project facts and known gaps are in this record, and detailed procedures are read from the governance core.
+
+Local rules are stricter than the core where they differ: issue writes stay with the Owner, the runtime agent limits are fixed, and no permission tier is relaxed.
+
+## Account repository governance
+
+| Policy area at v1.2.0 | How this repository meets it |
+| --- | --- |
+| Ownership and rights | Sole-owned designation and license scope in the [README](../../README.md#license) and [`LICENSE`](../../LICENSE). OULAD keeps its own license and attribution. |
+| Issue, branch and pull request workflow | [`CONTRIBUTING.md`](../../CONTRIBUTING.md) and [`AGENTS.md`](../../AGENTS.md#issue-first-workflow-and-approval). `dev` is the integration branch and `main` holds stable releases. |
+| Merge, release and publication authority | Held by the Owner only |
+| Security reports, support and code of conduct | The account defaults apply |
+| Clearance before a push | Secrets, personal data, datasets and unrelated work are checked before every push, because a push publishes. |
+| Branch and tag protection | Open; see [Repository settings](#repository-settings) |
+| Independent human review | Covered by an [exception](#exceptions) |
+
+### Repository settings
+
+The Owner applies these after the first push, when the branches exist.
+
+- [ ] `dev` is the default branch.
+- [ ] `dev` and `main`: no deletion, no force push, changes only by pull request, conversations resolved. `main` is covered when it is created.
+- [ ] Tags: creation by the Owner only, no move or deletion.
+- [ ] Secret scanning, push protection, Dependabot alerts and private vulnerability reporting are on.
+- [ ] The repository is opted out of the GitHub Archive Program.
+- [ ] The public page, license, links and first commit are checked from a signed-out browser.
+
+## Compatibility checks
+
+| Check | Result | Reason |
+| --- | --- | --- |
+| Account policy and this repository | Supported, with an exception and open settings | Ownership, license, workflow and authority agree. Branch and tag protection are open. |
+| Account policy and agent governance | Supported, with an exception | Both keep merges, releases and acceptance with the Owner. The local rules are stricter: issue writes also stay with the Owner. |
+| Engineering framework and agent governance | Supported | The framework sets what must be shown; `AGENTS.md` sets who may run each check. Runs on project data, models and evaluations stay Owner-only. |
+| Engineering framework and the project plan | Supported as a design | Every applicable family has a criterion, a design link and a phase. No result exists yet. |
+
+## Exceptions
+
+| Requirement | Exception | Compensating controls | Remaining risk | Expiry |
+| --- | --- | --- | --- | --- |
+| Independent human review of the first publication and of changes to governance and agent instructions (account policy v1.2.0) | Not required, by the Owner's decision of 2026-12-17. This is a solo-maintained portfolio project with no production users and no institutional data. | Owner review of the exact files, a separate read-only AI-assisted review, and a check for secrets and personal data before each push. None of these is an independent human review, and none is claimed. | A problem that all of these miss could become public | The `v1.0.0` release decision, or 2027-03-31 if that is earlier |
+
+The exception does not cover the `v1.0.0` release or any use of institutional data. Each needs its own decision.
+
+## Verification
+
+| Check | Result |
+| --- | --- |
+| Links between the project's own documents | Passed on 2026-12-17 |
+| Pattern search for keys, tokens, passwords, email addresses and local paths | No finding on 2026-12-17. This is not a full secret scan |
+| Fresh Claude Code session loads `AGENTS.md` | Open |
+| Fresh Codex session loads `AGENTS.md` | Open |
+| Technical enforcement of Git and GitHub write restrictions | Unverified on each path |
+| Claude Code subagents that skip project instructions | Not used until verified |
+| Independent AI-assisted review of the first commit | Open |
+| Independent comparison of the [engineering requirements](engineering-requirements.md) with the v3.0.0 framework text, including the `PROTO` and `MODAL` exclusions | Open. The only check so far was made by the tool that drafted the record |
+
+### Open checks
+
+- The checks marked open above, and the [repository settings](#repository-settings).
+- No CI workflow exists, so no required checks run on pull requests. CI is added in Phase 1.
+- The engineering criteria have no results until their phases run.
+
+## Decisions
+
+| Date | Decision |
+| --- | --- |
+| 2026-12-17 | Adopt AI Agent Governance Framework v3.2.0, AI/ML Engineering Framework v3.0.0 and account repository governance v1.2.0 |
+| 2026-12-17 | Original Vora AIP material is the Owner's own work; third-party material stays outside the license claim |
+| 2026-12-17 | Build on PostgreSQL only, with FastAPI and a TypeScript user interface |
+| 2026-12-17 | Develop in a public repository from the start, without independent human review of the first publication (see [Exceptions](#exceptions)) |
+| 2026-12-17 | Keep OULAD course codes and totals where documents need them, with the CC BY 4.0 attribution |
+| 2026-12-17 | Opt out of the GitHub Archive Program |
+
+Reassess this record when a selected version changes, a new tool or execution path is used, the project's risks change, or `AGENTS.md` approaches its 32 KiB limit.

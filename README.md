@@ -1,0 +1,161 @@
+<h1 align="center">V O R A</h1>
+
+<p align="center">
+  <strong>Academic Intelligence Platform</strong><br>
+  Academic Records · Student Success · Human Oversight
+</p>
+
+Vora Academic Intelligence Platform (Vora AIP) is a staff-facing academic records platform for student success by Chathuranga Sudusinghe. It will run on FastAPI and PostgreSQL with a TypeScript user interface. The project is at the planning stage and no application code is in this repository yet. The planned first release, `v1.0.0`, includes an assistant that answers from governed data and approved policy documents, shows its sources, and changes a record only after an authorized member of staff approves the exact change.
+
+## Contents
+
+- [Overview](#overview) and [planned capabilities](#planned-capabilities)
+- [Architecture](#architecture) and [assistant and human approval](#assistant-and-human-approval)
+- [Security, data, and human oversight](#security-data-and-human-oversight)
+- [AWS deployment and CI/CD](#aws-deployment-and-cicd)
+- [Testing and evaluation](#testing-and-evaluation)
+- [Technology stack and repository layout](#technology-stack-and-repository-layout)
+- [Current limitations](#current-limitations), [roadmap](#roadmap), and [documentation](#documentation)
+- [About Vora](#about-vora), [contributing](#contributing), and [license](#license)
+
+## Overview
+
+Vora AIP is maintained by [Chathuranga Sudusinghe](https://github.com/chathuranga-sudusinghe) as an independent project. It will serve [Vora University](docs/university-profile.md), a simulated institution created for the project. It is not a real university.
+
+It addresses a working hypothesis: early signs that a student needs help often sit in data a university already holds, but that data is hard to reach, policy knowledge is scattered, and follow-up is poorly recorded. No institution has confirmed this yet. The [production plan](docs/project-plan.md#the-problem) sets out the problem and how it would be tested.
+
+| State | Scope |
+| --- | --- |
+| In this repository | Requirements, decisions, university profile, workflows, database requirements, system design, roadmap, engineering requirements, standards baseline, governance procedures and license. |
+| Next | Phase 1: Python and TypeScript project setup with CI. |
+| Planned for `v1.0.0` | PostgreSQL database, FastAPI service, TypeScript user interface, read-only assistant, policy answers with citations, one approved write with human review, public demo, and the first AWS deployment. |
+| After `v1.0.0` | At-risk insights and readiness for an institutional pilot. |
+
+Status terms follow the [governance core](docs/governance/governance-core.md#81-status-terms). The [current status table](docs/project-plan.md#current-status) gives the status and evidence limits of each component.
+
+## Planned capabilities
+
+Nothing in this list is built yet.
+
+- **Academic records.** Staff search students, browse courses, and create and edit students, enrolments and assessment results. Deletions are limited to administrators.
+- **Dashboard and exports.** Charts with a table alternative, and CSV downloads.
+- **Access control.** Staff sign in as `staff` or `administrator`. Sessions are stored on the server with absolute and idle time limits.
+- **Audit trail.** Every change to a record is logged with the person, the time and the outcome.
+- **Assistant.** Answers come from governed data and approved policy documents, with sources shown.
+
+## Architecture
+
+### Planned v1.0.0 system
+
+```mermaid
+flowchart LR
+    S["Staff browser<br/>TypeScript interface"] -->|"JSON API"| W["FastAPI service"]
+    W --> P[("PostgreSQL + pgvector")]
+    W --> A["Assistant worker<br/>LangGraph, read tools, policy retrieval"]
+    A --> P
+    A --> G["Model gateway<br/>outbound data rules and budget"]
+    G --> M["Claude API"]
+    A --> Q["Approval queue<br/>human review"]
+    Q --> E["Executor worker<br/>approved writes only"]
+    E --> P
+```
+
+The assistant worker can reach the model but has no database role that can write records. The executor worker can write approved changes but has no model access. See the [target architecture](docs/project-plan.md#target-architecture).
+
+## Assistant and human approval
+
+This section describes the planned design. It is not implemented.
+
+- **Grounded answers.** Answers come from allow-listed read tools and approved policy documents, with sources shown. When the evidence is insufficient, the assistant says so or escalates to a person.
+- **Approved writes.** A change is shown in full to an authorized member of staff. Nothing is written until that person approves the exact change, and authorization is checked again before it runs.
+- **No automatic decisions.** The platform never makes a decision about a student on its own.
+
+See the [assistant workflow](docs/project-plan.md#assistant-workflow-and-approvals) and the [RAG plan](docs/rag-plan.md).
+
+## Security, data, and human oversight
+
+The planned application uses server-side sessions, role checks, CSRF protection, parameterized queries and security headers. Secrets are read from the environment and never committed.
+
+The academic records come from the Open University Learning Analytics Dataset (OULAD), a public, anonymised extract of historical Open University records. Its files are not included in this repository. Staff users and demo records will be invented. No live or private institutional records are used; those require the pilot gate in Phase 9.
+
+The [standards baseline](docs/standards-baseline.md) maps the UK and EU requirements and standards considered, together with open questions. It is not a claim of compliance.
+
+## AWS deployment and CI/CD
+
+Nothing is deployed, and no CI workflow exists yet. CI that installs only from the lock files is part of Phase 1. The planned deployment uses GitHub Actions, Terraform, ECS Fargate and RDS for PostgreSQL. See [AWS deployment](docs/project-plan.md#aws-deployment) and [delivery pipelines](docs/project-plan.md#delivery-pipelines).
+
+## Testing and evaluation
+
+There are no automated tests yet, because there is no code. Phase 1 adds tests that need no database, and Phase 2 adds integration tests on PostgreSQL with invented data.
+
+The planned assistant will be evaluated for retrieval and answer quality on a question set with a sealed held-out part. No assistant evaluation results exist yet. See [retrieval evaluation](docs/rag-plan.md#retrieval-evaluation) and [answer evaluation](docs/rag-plan.md#answer-evaluation).
+
+## Technology stack and repository layout
+
+**Planned:** Python 3.12, FastAPI, PostgreSQL with pgvector, TypeScript, LangGraph, the Claude API, uv, Docker, Terraform and AWS.
+
+| Path | Purpose |
+| --- | --- |
+| `docs/` | Plans, standards, references and governance procedures |
+| `docs/planning/` | Framework adoption record and engineering requirements |
+| `data/raw/` | Local folder for the OULAD ZIP, which is not included |
+
+All Python code will live in one package, `vora_aip`, under `src/`, and the user interface in `frontend/`. See the [target layout](docs/project-plan.md#target-repository-layout). Setup steps are added with the first runnable version.
+
+## Current limitations
+
+- The application, database, user interface, assistant, approval workflow and public demo are planned, not built.
+- There is no CI, container image or cloud deployment.
+- Performance, reliability and security targets are proposed and have not been measured.
+
+## Roadmap
+
+1. Set up the project: Python and TypeScript tooling, and CI.
+2. Build the PostgreSQL database and the FastAPI service.
+3. Build the records screens in TypeScript and make them ready to operate, then prepare the AWS deployment.
+4. Add the read-only assistant, then policy answers with citations.
+5. Add one approved write with human review, then release `v1.0.0` with the public demo.
+6. Add at-risk insights, then prepare for an institutional pilot.
+
+See the [full roadmap](docs/project-plan.md#roadmap).
+
+## Engineering and Governance
+
+| Framework | Selected version | Vora AIP status |
+| --- | --- | --- |
+| AI/ML Engineering Framework | `v3.0.0` | Adopted. Requirements are mapped to the plan; results come with each phase. |
+| AI Agent Governance Framework | `v3.2.0` | Adopted. Verification of technical enforcement is open. |
+| Account repository governance | `v1.2.0` | Adopted, with one recorded exception. Repository settings are open. |
+
+See the [framework adoption record](docs/planning/framework-adoption.md) for exact commits, exceptions and open checks, and the [engineering requirements](docs/planning/engineering-requirements.md) for the criteria each phase must meet.
+
+## Documentation
+
+- [Production plan](docs/project-plan.md): requirements, decisions, architecture and roadmap
+- [Vora University profile](docs/university-profile.md): the simulated institution, and what is real or invented
+- [Workflows](docs/workflows.md): how staff use the platform, step by step
+- [Database requirements](docs/database-requirements.md): what the PostgreSQL database must store and protect
+- [University data practices](docs/university-data-practices.md): ideas taken from universities and education standards
+- [RAG plan](docs/rag-plan.md) and [UI plan](docs/ui-plan.md)
+- [Standards baseline](docs/standards-baseline.md) and [engineering references](docs/references.md)
+- [Framework adoption record](docs/planning/framework-adoption.md) and [engineering requirements](docs/planning/engineering-requirements.md)
+
+## About Vora
+
+Vora is an independent engineering portfolio brand created by [Chathuranga Sudusinghe](https://github.com/chathuranga-sudusinghe), focusing on applied AI, machine learning, and production-oriented software engineering.
+
+Vora is not a registered company or commercial entity. Business environments and organizational scenarios represented in its projects are simulated for engineering and demonstration purposes.
+
+Vora's software systems are designed as real engineering work with production-oriented architecture, security, testing, scalability, maintainability, and cloud deployment practices.
+
+This repository currently holds documents only; no Vora AIP software exists yet. The [current status table](docs/project-plan.md#current-status) separates what is built from what is planned.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [agent instructions](AGENTS.md). External code contributions are not currently accepted. Work integrates into `dev`. The `main` branch is reserved for approved stable releases.
+
+## License
+
+Vora AIP is a [sole-owned project](https://github.com/chathuranga-sudusinghe/.github/blob/dev/GOVERNANCE.md#sole-owned-designation) of Chathuranga Sudusinghe. Eligible original material in revisions carrying the [Proprietary Software License - All Rights Reserved](LICENSE) is governed by that license. Third-party datasets, libraries and separately licensed material remain subject to their own terms.
+
+OULAD and material derived from it are not covered by that license. OULAD attribution: Kuzilek, J., Hlosta, M. and Zdrahal, Z. (2017) "Open University Learning Analytics dataset", *Scientific Data*, 4, 170171. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

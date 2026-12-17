@@ -1,0 +1,84 @@
+Vora Academic Intelligence Platform
+Proprietary Software License — All Rights Reserved
+Based on the Proprietary Portfolio Licensing Standard v1.0
+Effective date: 2026-12-17, for revisions adopting this notice
+
+Copyright © 2026 Chathuranga Sudusinghe. All rights reserved.
+
+1. Covered material
+
+This license covers the original Vora Academic Intelligence Platform
+software, including the academic records application, database schema and
+scripts, the assistant, and data import tools, as well as
+architecture designs and diagrams, infrastructure and configuration,
+tests, documentation, original synthetic demonstration material, and
+other eligible project assets in revisions carrying this notice, to the
+extent Chathuranga Sudusinghe holds the applicable rights.
+
+Third-party material, including the Open University Learning Analytics
+Dataset (OULAD), material derived from it, research material, models,
+model weights, and libraries, is outside this proprietary claim. The
+claim also excludes other material for which Chathuranga Sudusinghe does
+not hold the applicable rights. Separately licensed material is governed
+by its own terms and notices.
+
+2. Technical inspection
+
+Vora Academic Intelligence Platform is intended for technical inspection
+and engineering evaluation. Where repository access is available, you may
+inspect the repository, its documentation, and its engineering
+history through GitHub, and use GitHub features to the extent permitted
+by the applicable GitHub Terms of Service and law. Repository access
+grants no additional permission under this license to execute, modify,
+redistribute, or commercially exploit the covered material.
+
+3. Reserved rights
+
+Except to the extent permitted by applicable law, the applicable GitHub
+Terms of Service, a valid existing license, or separate written
+permission, the rights holder reserves all rights to copy, redistribute,
+modify, create derivative works from, sublicense, commercially use or
+deploy, or integrate the covered material into external products or
+services.
+
+The rights holder expressly reserves rights in the covered material
+for text and data mining, ingestion into training datasets, and training,
+fine-tuning, or otherwise developing AI and machine-learning models,
+to the extent those rights may be reserved under applicable law.
+
+Preserve attribution, copyright notices, and provenance where required
+by applicable law or license. Do not falsely claim authorship,
+ownership, affiliation, or endorsement. This license grants no patent
+or trademark rights.
+
+4. Existing and third-party rights
+
+This license preserves statutory rights and exceptions, any valid
+historical license grants, rights granted under the applicable GitHub
+Terms of Service, and third-party license and notice obligations. It does
+not alter the notices attached to earlier revisions.
+
+5. Additional permission
+
+To request permission for local execution, modification, integration,
+distribution, commercial evaluation, or another use beyond existing
+permissions, use the permission-request contact in the published copyright
+and permissions policy at
+<https://github.com/chathuranga-sudusinghe/.github/blob/dev/COPYRIGHT.md>.
+Any additional permission requires a separate
+signed agreement specifying the parties, covered revision, permitted
+purpose and acts, term, territory, and handling of copies.
+
+6. Warranty and liability
+
+Except as expressly agreed in writing or required by applicable law,
+the covered material is provided as is, without express or implied
+warranties, including warranties of merchantability, fitness for a
+particular purpose, and non-infringement.
+
+To the extent permitted by applicable law, the rights holder is not
+liable for indirect, special, incidental, or consequential loss arising
+from access to or use of the covered material. This section preserves
+mandatory consumer rights and does not exclude or limit liability for
+fraud, death or personal injury resulting from negligence, or any
+other liability that applicable law prohibits excluding or limiting.
