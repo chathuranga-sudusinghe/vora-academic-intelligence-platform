@@ -30,7 +30,7 @@ On 2026-12-17 each version below was the highest published stable release, and e
 | Current stack | None; this repository holds documents only. |
 | Target stack | Python 3.12, FastAPI, PostgreSQL with pgvector as the only database, a TypeScript front end, LangGraph, uv, Docker, Terraform and AWS. |
 | Layout | `docs/`; `data/raw/` dataset input, not committed. The [target layout](../project-plan.md#target-repository-layout) is in the project plan. |
-| Authoritative documents | [Project plan](../project-plan.md), [RAG plan](../rag-plan.md), [UI plan](../ui-plan.md), [university profile](../university-profile.md), [workflows](../workflows.md), [database requirements](../database-requirements.md), [university data practices](../university-data-practices.md), [standards baseline](../standards-baseline.md) and [README](../../README.md). The design rules are in the [project plan](../project-plan.md#application-design-rules). |
+| Authoritative documents | [Project plan](../project-plan.md), [RAG plan](../rag-plan.md), [UI plan](../ui-plan.md), [university profile](../university-profile.md), [workflows](../workflows.md), [system design](../system-design.md), [database requirements](../database-requirements.md), [university data practices](../university-data-practices.md), [standards baseline](../standards-baseline.md) and [README](../../README.md). The design rules are in the [project plan](../project-plan.md#application-design-rules). |
 | Internal standard | Vora's internal `VORA-ENG-STD-001`, as recorded in the project plan. |
 | Branches and merges | Default and integration branch `dev`; stable branch `main`; no epic branches; merge methods per core §5.3. First release `v1.0.0` (D31). |
 | Issue closure | The Owner approves each issue's criteria. Closing keywords are not yet verified in this repository; until then the Owner closes the issue after verification. |
@@ -162,5 +162,6 @@ The exception does not cover the `v1.0.0` release or any use of institutional da
 | 2026-12-17 | Develop in a public repository from the start, without independent human review of the first publication (see [Exceptions](#exceptions)) |
 | 2026-12-17 | Keep OULAD course codes and totals where documents need them, with the CC BY 4.0 attribution |
 | 2026-12-17 | Opt out of the GitHub Archive Program |
+| 2026-12-17 | Sign in with an institution identifier, limit exports to 50,000 rows at first, and use the shared Vora theme (D36 to D38) |
 
 Reassess this record when a selected version changes, a new tool or execution path is used, the project's risks change, or `AGENTS.md` approaches its 32 KiB limit.

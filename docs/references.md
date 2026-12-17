@@ -285,6 +285,39 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Purpose:** keeping sessions in `HttpOnly` cookies rather than browser storage, the CSRF header, the Content Security Policy and safe rendering in the front end
 - **Used in:** `docs/ui-plan.md` (security)
 
+### OWASP Authentication Cheat Sheet
+
+- **Title:** Authentication Cheat Sheet
+- **Publisher:** OWASP Cheat Sheet Series
+- **Version or date:** no version or date recorded
+- **Link:** https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+- **Access date:** 2026-12-17, through web search
+- **Verification:** not read in full. Found: a failed sign-in gives one generic message, whether the user name or password is wrong, the account does not exist, or it is locked or disabled. The independent review of 2026-12-17 reports that the page also covers differences in timing and response. It is read before the Phase 2 sign-in issue
+- **Purpose:** one message for every failed sign-in, including an unknown institution, which is this project's extension of the rule
+- **Used in:** `docs/system-design.md` (API rules, error format); `docs/workflows.md` (W1)
+
+### OWASP Forgot Password Cheat Sheet
+
+- **Title:** Forgot Password Cheat Sheet
+- **Publisher:** OWASP Cheat Sheet Series
+- **Version or date:** no version or date recorded
+- **Link:** https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html
+- **Access date:** 2026-12-17, through web search
+- **Verification:** not read in full. Found: a reset code is random, long, linked to one person, stored securely, used once and expires; attempts are limited; the person is not signed in automatically; existing sessions can be ended automatically
+- **Purpose:** the life of a set-up code. Stopping the old password as soon as a code is issued is this project's choice
+- **Used in:** `docs/workflows.md` (W16); `docs/database-requirements.md` (DB20)
+
+### OWASP Cross-Site Request Forgery Prevention Cheat Sheet: origin check
+
+- **Title:** Cross-Site Request Forgery Prevention Cheat Sheet, using standard headers to verify origin
+- **Publisher:** OWASP Cheat Sheet Series
+- **Version or date:** no version or date recorded
+- **Link:** https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html
+- **Access date:** 2026-12-17, through web search
+- **Verification:** not read in full. Found: the `Origin` header must match the target origin, and a missing header or a `null` origin is no evidence of a same-origin request. The page also allows a fallback to the `Referer` header, which this project does not use
+- **Purpose:** the check on the three routes used before a session exists
+- **Used in:** `docs/system-design.md` (API rules)
+
 ### NIST SP 800-218
 
 - **Title:** Secure Software Development Framework (SSDF) Version 1.1: Recommendations for Mitigating the Risk of Software Vulnerabilities
@@ -342,6 +375,61 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Purpose:** asynchronous routes and the thread pool used for synchronous ones (D10)
 - **Used in:** `docs/project-plan.md` (concurrency and stability)
 
+### FastAPI: handling errors
+
+- **Title:** Handling Errors
+- **Publisher:** FastAPI
+- **Version or date:** living documentation
+- **Link:** https://fastapi.tiangolo.com/tutorial/handling-errors/
+- **Access date:** 2026-12-17, through web search
+- **Verification:** not read in full. Found: an application can replace the default response for invalid request data with its own handler, and an example response that includes the received body. That example uses a custom handler. The independent review of 2026-12-17 reports, from the FastAPI default handler source and the Pydantic error fields, that the default error can also contain the submitted input. A Phase 2 test confirms it
+- **Purpose:** one error format for every route
+- **Used in:** `docs/system-design.md` (error format)
+
+### FastAPI: default exception handlers
+
+- **Title:** `fastapi/exception_handlers.py`
+- **Publisher:** FastAPI
+- **Version or date:** branch `master`; no release recorded
+- **Link:** https://github.com/fastapi/fastapi/blob/master/fastapi/exception_handlers.py
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-12-17: the default handler returns the validation errors in the response. Checked by a test against the pinned version in Phase 2
+- **Purpose:** why the default error body is replaced
+- **Used in:** `docs/system-design.md` (error format)
+
+### Pydantic: error fields
+
+- **Title:** Error handling, error fields
+- **Publisher:** Pydantic
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://docs.pydantic.dev/latest/errors/errors/
+- **Access date:** not read for this document
+- **Verification:** reported by the independent review of 2026-12-17: an error can carry the submitted input. Checked by the same Phase 2 test
+- **Purpose:** why the default error body is replaced
+- **Used in:** `docs/system-design.md` (error format)
+
+### RFC 9457: Problem Details for HTTP APIs
+
+- **Title:** RFC 9457, Problem Details for HTTP APIs
+- **Publisher:** IETF (RFC Editor)
+- **Version or date:** July 2023, Proposed Standard; obsoletes RFC 7807
+- **Link:** https://www.rfc-editor.org/rfc/rfc9457
+- **Access date:** 2026-12-17, through web search
+- **Verification:** not read in full. Found: the title, date, status, the five standard fields in section 3.1 and extension fields in section 3.2. The independent review of 2026-12-17 reports checking the media type `application/problem+json` in the text
+- **Purpose:** the error format of the API
+- **Used in:** `docs/system-design.md` (error format)
+
+### RFC 9110: 401 Unauthorized
+
+- **Title:** RFC 9110, HTTP Semantics, section 15.5.2 (401 Unauthorized)
+- **Publisher:** IETF (RFC Editor)
+- **Version or date:** June 2022, Internet Standard
+- **Link:** https://www.rfc-editor.org/rfc/rfc9110#section-15.5.2
+- **Access date:** 2026-12-17, through web search
+- **Verification:** not read in full. Found: a 401 response must send a `WWW-Authenticate` header with at least one challenge. How browsers treat a scheme name of the project's own was not checked, and is tested in Phase 2
+- **Purpose:** the header on 401 responses
+- **Used in:** `docs/system-design.md` (error format)
+
 ### OpenAPI Specification
 
 - **Title:** OpenAPI Specification, version 3.1.0
@@ -351,7 +439,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Access date:** not read
 - **Verification:** not verified
 - **Purpose:** the API description that FastAPI produces, from which the front end's TypeScript types are generated
-- **Used in:** `docs/ui-plan.md` (proposed architecture)
+- **Used in:** `docs/ui-plan.md` (proposed architecture); `docs/system-design.md` (API contract)
 
 ### Pydantic documentation
 
@@ -363,6 +451,17 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Verification:** not verified
 - **Purpose:** validating API inputs, tool arguments, tool results, frozen proposals and structured model output
 - **Used in:** `docs/project-plan.md` (non-functional requirements, assistant workflow and approvals)
+
+### PostgreSQL: CREATE FUNCTION
+
+- **Title:** CREATE FUNCTION, writing `SECURITY DEFINER` functions safely
+- **Publisher:** PostgreSQL Global Development Group
+- **Version or date:** PostgreSQL 19 manual
+- **Link:** https://www.postgresql.org/docs/19/sql-createfunction.html
+- **Access date:** 2026-12-17, through web search
+- **Verification:** not read in full. Found: keep untrusted schemas out of `search_path`, put `pg_temp` last, and remove the default right of `PUBLIC` to run the function in the transaction that creates it. The page of the pinned version is read in Phase 2
+- **Purpose:** the functions that run before the institution is known
+- **Used in:** `docs/system-design.md` (database context)
 
 ### PostgreSQL: CREATE VIEW
 
@@ -553,6 +652,39 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
 - **Purpose:** the accessibility target and what conformance covers
 - **Used in:** `docs/project-plan.md` (BR20); `docs/ui-plan.md`; `docs/standards-baseline.md`
+
+### WCAG 2.2: contrast
+
+- **Title:** Understanding Success Criterion 1.4.3, Contrast (Minimum); Understanding Success Criterion 1.4.11, Non-text Contrast
+- **Publisher:** W3C Web Accessibility Initiative
+- **Version or date:** the WCAG 2.2 page for 1.4.3; the WCAG 2.1 page for 1.4.11
+- **Link:** https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html; https://www.w3.org/WAI/WCAG21/Understanding/non-text-contrast.html
+- **Access date:** 2026-12-17, through web search
+- **Verification:** not read in full. Found: 4.5:1 for text other than large text, 3:1 for what identifies a control, ratios treated as thresholds, and an exception for text in a logo that does not extend to other brand colours. The 2.2 page for 1.4.11 is read before the first screen
+- **Purpose:** the contrast limits for the theme. The ratios were calculated from the colour values with the WCAG relative luminance formula
+- **Used in:** `docs/ui-plan.md` (theme and logo)
+
+### Inter typeface
+
+- **Title:** Inter
+- **Publisher:** The Inter Project Authors (Rasmus Andersson)
+- **Version or date:** the release is chosen and recorded when the font is added
+- **Link:** https://github.com/rsms/inter; https://rsms.me/inter/
+- **Access date:** 2026-12-17, through web search
+- **Verification:** found: SIL Open Font License 1.1, bundling with a product allowed, and hosting the files yourself supported. The license text was not read
+- **Purpose:** the typeface of the interface and the right to serve it
+- **Used in:** `docs/ui-plan.md` (theme and logo)
+
+### Vora office intelligence automation: front end
+
+- **Title:** vora-office-intelligence-automation, `frontend/src/styles.css` and `frontend/src/theme.ts`
+- **Publisher:** Chathuranga Sudusinghe
+- **Version or date:** branch `dev` at `a3f3e9436d1c3d6d255d34abd9501378603794cc`
+- **Link:** https://github.com/chathuranga-sudusinghe/vora-office-intelligence-automation/tree/a3f3e9436d1c3d6d255d34abd9501378603794cc/frontend/src
+- **Access date:** 2026-12-17
+- **Verification:** the colour values and the theme choice were read in the files named
+- **Purpose:** the shared Vora colours, typeface and themes (D38)
+- **Used in:** `docs/ui-plan.md` (theme and logo)
 
 ### DfE: accessibility regulations
 

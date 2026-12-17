@@ -39,9 +39,12 @@ Status: PROPOSED. No database exists yet. Table and column names are the intende
 | DB12 | Show whether a mark is provisional, confirmed or not stated in the source, and keep every earlier value with the reason for the change, for as long as the result exists | W5, W12 | Tests that a change adds a history row, that a changed mark needs a reason, and that no imported mark is shown as confirmed |
 | DB13 | Keep "known", "not known yet" and "missing in the source" apart | Q1, Q8 | Tests for each state, and counts after import |
 | DB14 | Have a data dictionary entry for every column | DATA-3 | A check that compares the dictionary with the schema |
-| DB15 | Run named quality checks after each import and store the results | DATA-2 | A run with deliberately bad invented data |
+| DB15 | Run named quality checks after each import and store the results | DATA-2 | A run with deliberately bad invented data, including outcomes and withdrawal days that do not agree |
 | DB16 | Give staff access for a period, and end it without manual work | D35, BR7 | Tests on the first day, the last day and the day after, including a follow-up question and a retried request after the period ends |
 | DB17 | Link each presentation to an academic session | Q2 | Counts per session after import |
+| DB18 | Identify each institution by a unique identifier, and each user name within its institution | D36, W1 | The same user name in two institutions signs in to the right one |
+| DB19 | Keep at least one usable administrator in each institution, except during the two maintenance cases (both defined in W16), and keep ended periods of access | W16 | Two administrators removing each other at the same time; dated access reaching its end; an administrator who has not set a password; the maintenance command refused while another usable administrator exists |
+| DB20 | Make a set-up code work once, and only while it is the newest code of an active account | W16 | Two uses at the same time; an older, expired or cancelled code; the old password after a new code; a sign-in that overlaps a new code, a set-up or a deactivation |
 
 DB12 to DB17 come from the [university data practices](university-data-practices.md).
 
@@ -73,6 +76,7 @@ erDiagram
     resources ||--o{ activity_records : "is used in"
     staff ||--o{ staff_sessions : opens
     staff ||--o{ staff_access : "is given"
+    staff ||--o{ staff_setup_codes : "is sent"
     staff ||--o{ audit_events : causes
 ```
 
@@ -86,10 +90,11 @@ Every table that holds institution data also has `institution_id`. It is not rep
 
 | Table | One row is | Main columns | Source |
 |---|---|---|---|
-| `institutions` | One institution | `name`, `is_simulated`, `is_active` | Project |
+| `institutions` | One institution | `identifier` (used at sign-in), `name`, `time_zone`, `is_simulated`, `is_active` | Project |
 | `faculties` | One faculty | `name` | Project |
-| `staff` | One staff account | `username`, `password_hash`, `full_name`, `role`, `is_active`, `row_version` | Project |
-| `staff_access` | One scope given to one person | `staff_id`, `scope_type` (institution or module), the module where it applies, and the start and end of the period | Project |
+| `staff` | One staff account | `username`, `password_hash` (empty until the person sets one), `full_name`, `role`, `is_active`, `row_version` | Project |
+| `staff_access` | One scope given to one person | `staff_id`, `scope_type` (institution or module), the module where it applies, the start and end of the period, `ended_at` when it is ended or cancelled early, and `row_version` | Project |
+| `staff_setup_codes` | One single-use code to set a password | `staff_id`, `code_hash`, `created_by`, `expires_at`, `used_at`, `cancelled_at` | Project |
 | `staff_sessions` | One signed-in browser | `session_hash`, `staff_id`, `signed_in_at`, `last_seen_at`, `ended_at` | Project |
 
 ### Courses
@@ -148,7 +153,7 @@ These are added by the phase that needs them. Their rules are in the [assistant 
 | Request queue | Jobs with deadline, priority, claim, lease and attempts | 5 |
 | Checkpoints | Workflow state, created and managed by LangGraph | 5 |
 | Policy documents, versions and passages | Text, owner, dates, scope, licence, citation anchor and embedding | 6 |
-| Policy reviewers | Who may answer questions for a policy scope (the whole university or one faculty), with start and end dates | 6 |
+| Policy reviewers | Who may answer questions for a policy scope (the whole university or one faculty), with start and end dates, `ended_at` and `row_version` | 6 |
 | Escalations | The question with student identifiers removed, the policy scope, the reviewer, the reply and the expiry | 6 |
 | Proposals, approvals and receipts | The frozen change, the decision and the proof that it ran once | 7 |
 | At-risk flags and reviews | The flag, its reasons, model version and as-of day; the reviewer, the decision (agree, disagree or override), the reason and the time | 8 |
@@ -157,7 +162,7 @@ These are added by the phase that needs them. Their rules are in the [assistant 
 
 ## Keys and integrity
 
-- **Generated keys.** Each table has its own generated key. A source key, such as the student number, is kept in its own column and is unique within the institution.
+- **Generated keys.** Each table has its own generated key. A source key, such as the student number, is kept in its own column and is unique within the institution. So is a user name. The institution identifier is unique across the platform.
 - **Institution in every link.** Links between institution tables include `institution_id`, so a row can never point to another institution's row.
 - **One enrolment per presentation.** Student and presentation are unique together.
 - **One result per assessment.** Enrolment and assessment are unique together.
@@ -180,7 +185,8 @@ Decision D35. `staff_access` holds each person's scope. A tutor has one row per 
 - Each saved answer records the modules it used. If any of them is no longer in the reader's scope, the answer is withheld and the page says why.
 - An account that is made inactive has no scope. Its waiting questions are closed, and its open proposals are invalidated.
 - The assistant's read tools apply the scope of the person who asked. Dashboard totals and group counts cover that scope only.
-- A change to a person's scope takes effect on their next request and is audited.
+- A change to a person's scope takes effect on their next request and is audited. Scope is given, changed and ended through [W16](workflows.md#w16-manage-staff-accounts-and-access). Two periods for the same person never overlap when both are for the same module, or both are for the whole institution. A person may have both kinds at once; the wider one decides.
+- An end date is the last day of access, by the institution's time zone. `ended_at` stops access at that moment, whatever the end date says. Access cancelled before it starts never applies. Overlap is judged by the time the access really applied, so ended or cancelled access does not block a replacement. Ended access is never changed or reopened; new access is added. The same rules hold for reviewer appointments.
 - Row security enforces the scope as well as the institution, so a missing filter in the code cannot show another module's records. The policy design is PROPOSED. Its result is a Phase 2 acceptance check with the real runtime roles, for reads, writes, views and exports, and for read tools from Phase 5.
 - **Shared student facts.** The `students` row serves every module, so only people with whole-university scope add or edit it, and only an administrator with that scope deletes it. Being an administrator does not replace a scope. A tutor edits only the enrolments and results in their own modules.
 
@@ -193,7 +199,7 @@ The records are about people, even though the dataset is anonymised. They are ha
 | `has_disability` | Health-related. Shown only on the student page to staff who need it. Never given to the assistant, and not in exports |
 | `deprivation_band`, `gender`, `region`, `age_band`, `education_level` | The assistant sees them only as counts over groups, and small groups are hidden |
 | `student_number` | Shown to staff within scope. Replaced by a placeholder before any text goes to the model ([outbound data](project-plan.md#outbound-data)) |
-| `password_hash`, `session_hash` | Readable only by the web runtime role. Never in a view, export, log or audit record |
+| `password_hash`, `session_hash`, `code_hash` | Readable only by the web runtime role, after the institution is set. One exception: the owner of the [session function](system-design.md#database-context), a role that cannot sign in, reads `session_hash` to find a session. Never in a view, export, log or audit record |
 | `assessment_result_history` | Holds old and new scores. Read only by administrators, within scope, and never by the assistant |
 | `score`, `outcome` | Never written to logs or audit records |
 
@@ -206,7 +212,7 @@ The assistant reads named views only, never the tables. Each view keeps row secu
 | View | Answers | Fields | Stops at the as-of day |
 |---|---|---|---|
 | `report_presentation_outcomes` | Q1, Q2 | Module, presentation, session, outcome, outcome state, number of enrolments | No: outcomes have no date, and the answer says that they are end-of-presentation outcomes |
-| `report_withdrawals` | Q8 | Module, presentation, withdrawal day, number of enrolments | Yes, by withdrawal day |
+| `report_withdrawals` | Q8 | Module, presentation, withdrawal day, number of enrolments; and, as separate counts calculated from the current records, outcomes and withdrawal days that do not agree | Yes, by withdrawal day. The separate counts have no as-of day |
 | `report_assessment_scores` | Q3 | Module, presentation, assessment type, number of results, average score, mark status | Yes, by submission day |
 | `report_missing_submissions` | Q4 | Module, presentation, student number, assessment, due day | Yes, by due day and submission day |
 | `report_engagement_daily` | Q5, Q7 | Module, presentation, student number, day, clicks | Yes, by activity day |
@@ -223,7 +229,7 @@ The assistant reads named views only, never the tables. Each view keeps row secu
 
 ## Audit
 
-- `audit_events` holds the time, institution, staff member or service, event, record type, record key, names of the changed fields, outcome and request ID. It holds no record values.
+- `audit_events` holds the time, institution, staff member or service, event, record type, record key, names of the changed fields, outcome and request ID. It holds no record values. The one exception is W16: the old and new role, scope and dates of a person's access are kept, because they show who could see what, and when. They contain no student data.
 - The event is written in the same transaction as the change. If it cannot be written, the change is not saved.
 - Runtime roles can add events, but cannot change, delete or read them. Only the audit reviewer role reads them.
 - A result delete records how many history entries went with it. An enrolment delete records how many results, history entries and activity records went with it.
@@ -237,12 +243,33 @@ The full event list is in the [project plan](project-plan.md#audit-events).
 |---|---|
 | Add a student | Student, first enrolment, audit event |
 | Edit a record | Version check, update, new version, audit event |
+| Change an account, access or a reviewer appointment | Lock the institution row, so that only one such change runs at a time in an institution; lock the staff records of the administrator and the person; check the administrator's authority again; update; check that a usable administrator remains; cancel codes and end sessions where needed; audit event |
+| Sign in | After the password check, lock the staff record; confirm that the account is active and the password is the one that was checked; add the session; audit event |
+| Set a password with a code | Lock the staff record, then the code; check both; save the password; mark the code used; end sessions; audit event |
 | Record a result | Lock the enrolment, check, insert or update, history row for a change, audit event |
 | Delete an enrolment | Lock the presentation, then the enrolment; count again; delete; update the derived tables; audit event |
-| Approve a proposal | Approval, its one execution job, audit event |
-| Execute an approved correction | Lock and check the approval and the current scope of both people, version check, update, history row, audit event, receipt, approval marked as used |
+| Approve a proposal | Check the current access of the requester and the approver; approval, its one execution job, audit event |
+| Execute an approved correction | Lock both staff records, the job and the approval; check the claim, the approval and the current scope of both people; version check, update, history row, audit event, receipt, approval marked as used |
 
-Locks are always taken in the order shown: presentation, enrolment, result. A deadlock is retried a limited number of times.
+Locks are always taken in one order:
+
+1. institution
+2. staff records, by key
+3. session
+4. access, reviewer appointment or set-up code
+5. job
+6. approval
+7. presentation, enrolment, result
+
+Every service and worker follows this order and skips what it does not need. Staff records are locked for update by a W16 change, a password set-up and the last step of a sign-in, and are shared by everything else.
+
+- **The executor worker** reads the requester and the approver from the frozen proposal, which never changes. It locks both staff records first, then the job and the approval, and checks all of them again before it writes.
+- **A decision** locks the staff records, the session and the approval, then adds the job. A repeated decision finds the stored one and changes nothing.
+- **Recovery of a failed job** locks the job, then the approval.
+
+Tests run these together: a repeated decision during an execution, a W16 change during both, and recovery during an execution.
+
+A W16 change never locks a job or an approval. It does not close waiting questions or proposals itself. The current scope check stops them at once, and the workers then record their final outcome. The institution lock is of a kind that does not stop ordinary work on records. A deadlock is retried a limited number of times.
 
 ## Import
 
@@ -252,8 +279,16 @@ Locks are always taken in the order shown: presentation, enrolment, result. A de
 4. **Write** the reference lists, courses, students, enrolments, results and activity, in that order.
 5. **Build** the derived tables.
 6. **Verify.** Compare the counts per table, the missing values per column, the total clicks and the totals per presentation with the source files.
-7. **Check quality.** Run the named checks and store their results. A failed critical check marks the data as not ready for use.
+7. **Check quality.** Run the named checks and store their results. A failed critical check marks the data as not ready for use. The outcome and withdrawal check, below, is one of them, but is not critical.
 8. **Record** the run in `import_runs`. A failed import leaves the database as it was, or empty.
+
+**Outcome and withdrawal check** (`outcome_matches_withdrawal`). The final outcome and the withdrawal day come from different source files and may not agree. For each presentation, the check counts:
+
+- enrolments with the outcome Withdrawn and no withdrawal day
+- enrolments with a withdrawal day and another known outcome
+- enrolments with a withdrawal day and no known outcome
+
+It reports the differences and changes no value. The stored result is a record of that import. It does not change when staff edit records later, so answers never use it: `report_withdrawals` counts the same differences from the current records.
 
 The import uses its own role. It never runs from a web request, and it writes only to an empty database, so it cannot overwrite staff edits. Only Chathuranga Sudusinghe runs it on the dataset.
 
@@ -284,5 +319,5 @@ Each step is one or more migrations, with tests on invented data. Step 4's audit
 | Is `as_of_day` fixed, or can an administrator change it? | Fixed by the seed data at first | The `presentations` migration |
 | How small is a small group? | Fewer than 10 students, reviewed at the privacy check | The reporting views |
 | Are roles a column or a table? | A checked column until a role needs its own settings | The `staff` migration |
-| Which quality checks are critical? | Counts, keys, missing parents and totals | The importer |
+| Which quality checks are critical? | Counts, keys, missing parents and totals. The outcome and withdrawal check is not | The importer |
 | How long is each kind of data kept? | Set per table, with the BR8 limits | v1.0.0 |

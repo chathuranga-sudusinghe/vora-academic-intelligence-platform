@@ -134,6 +134,7 @@ See the [framework adoption record](docs/planning/framework-adoption.md) for exa
 - [Production plan](docs/project-plan.md): requirements, decisions, architecture and roadmap
 - [Vora University profile](docs/university-profile.md): the simulated institution, and what is real or invented
 - [Workflows](docs/workflows.md): how staff use the platform, step by step
+- [System design](docs/system-design.md): modules, request flow, API routes and error format
 - [Database requirements](docs/database-requirements.md): what the PostgreSQL database must store and protect
 - [University data practices](docs/university-data-practices.md): ideas taken from universities and education standards
 - [RAG plan](docs/rag-plan.md) and [UI plan](docs/ui-plan.md)
