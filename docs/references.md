@@ -419,6 +419,61 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Purpose:** the command that starts the service
 - **Used in:** `AGENTS.md`; `README.md`
 
+### structlog: standard library logging
+
+- **Title:** structlog documentation, "Standard Library Logging"; the installed source, `structlog/stdlib.py` and `structlog/tracebacks.py`
+- **Publisher:** Hynek Schlawack and the structlog contributors
+- **Version or date:** 26.1.0
+- **Link:** https://www.structlog.org/en/stable/standard-library.html
+- **Access date:** 2026-12-17; the page through web search, the installed source directly
+- **Verification:** the page was not read in full. Found: `ProcessorFormatter` formats records from structlog and from Python's `logging` in one place. The installed source shows that the library's own exception formatter always includes the exception message, so the project uses its own
+- **Purpose:** one safe output for every log record: JSON, and readable text in the `local` environment. The simpler option, Python's `logging` alone, was not chosen because named fields and JSON output would need more code of the project's own
+- **Used in:** `src/vora_aip/log_setup.py`; `AGENTS.md`
+
+### Python: logging
+
+- **Title:** Python documentation, "Logging HOWTO" and the `logging` library reference
+- **Publisher:** Python Software Foundation
+- **Version or date:** Python 3 documentation, living document
+- **Link:** https://docs.python.org/3/howto/logging.html; https://docs.python.org/3/library/logging.html
+- **Access date:** 2026-12-17, through web search
+- **Verification:** not read in full. Found: one logger for each module, named with `__name__`, and one handler on the highest logger, so that no record is written twice
+- **Purpose:** module loggers and a single handler
+- **Used in:** `src/vora_aip/log_setup.py`; `AGENTS.md`
+
+### Uvicorn and Starlette: log output
+
+- **Title:** the installed source, `uvicorn/config.py`, `uvicorn/lifespan/on.py`, `uvicorn/protocols/http/h11_impl.py` and `starlette/routing.py`
+- **Publisher:** the Uvicorn and Starlette projects
+- **Version or date:** Uvicorn 0.58.0; Starlette 1.10.0
+- **Link:** https://pypi.org/project/uvicorn/; https://pypi.org/project/starlette/
+- **Access date:** 2026-12-17, the installed source
+- **Verification:** Uvicorn sets up its handlers before it creates the application. Its access log holds the client address and the query string. Starlette sends a failed start-up or shutdown as a traceback in plain text, which Uvicorn logs as an ordinary message. When the port is in use, Uvicorn logs the exception itself as the message. The unit tests cover the request, start-up and shutdown cases through the code of both libraries, and the port case with the same kind of record. The optional WebSocket support, which is not installed, also logs client addresses and query strings, so it needs a review before it is added
+- **Purpose:** why the access log is off and why that text is replaced
+- **Used in:** `src/vora_aip/log_setup.py`
+
+### CPython: asyncio and logging failures
+
+- **Title:** the installed source, `asyncio/events.py`, `asyncio/base_events.py` and `logging/__init__.py`
+- **Publisher:** Python Software Foundation
+- **Version or date:** Python 3.12.3
+- **Link:** https://docs.python.org/3.12/library/asyncio-eventloop.html#error-handling-api
+- **Access date:** 2026-12-17, the installed source; the page was not read
+- **Verification:** the message for a failed callback holds the arguments of the callback. A record that cannot be formatted is printed with its message and arguments to standard error. Both were reproduced, and the unit tests cover them
+- **Purpose:** why some messages are replaced by a fixed text
+- **Used in:** `src/vora_aip/log_setup.py`
+
+### OWASP Logging Cheat Sheet
+
+- **Title:** Logging Cheat Sheet, "Data to exclude" and event data sanitization
+- **Publisher:** OWASP Foundation
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
+- **Access date:** 2026-12-17, through web search
+- **Verification:** not read in full. Found: tokens, passwords, connection strings and sensitive personal data are kept out of logs, and line breaks in event data are neutralized
+- **Purpose:** what the logs leave out, and the test that a line break cannot create a second record
+- **Used in:** `src/vora_aip/log_setup.py`; `AGENTS.md`
+
 ### FastAPI: handling errors
 
 - **Title:** Handling Errors
@@ -570,6 +625,7 @@ Named in `pyproject.toml`:
 | `uvicorn` | 0.58.0 | BSD-3-Clause | Runtime | The server that runs the application |
 | `pydantic` | 2.14.4 | MIT | Runtime | Validates settings now, and API data later |
 | `pydantic-settings` | 2.16.4 | MIT | Runtime | Reads settings from the environment, so that no secret is written in code |
+| `structlog` | 26.1.0 | MIT or Apache-2.0 | Runtime | Writes log records with named fields, as JSON or readable text, together with Python's `logging` |
 | `httpx2` | 2.18.1 | BSD-3-Clause | Development | Needed by the test client, which calls the application without a network |
 | `mypy` | 2.5.0 | MIT | Development | Type checks |
 | `pytest` | 9.2.0 | MIT | Development | Tests |
