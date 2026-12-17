@@ -4,7 +4,7 @@ Vora Academic Intelligence Platform (Vora AIP) follows the AI Agent Governance F
 
 ## Purpose and authority
 
-Vora AIP is a staff-facing academic records platform for student success. It is at an early stage: only the Python project setup and a settings module exist. The target is a FastAPI service on PostgreSQL, the only database, with a TypeScript user interface, an assistant with human approval, CI and AWS deployment; see the [production plan](docs/project-plan.md). No institutional data is used before the Phase 9 pilot gate, and data is never made public. The repository itself is public, so every push publishes its content.
+Vora AIP is a staff-facing academic records platform for student success. It is at an early stage: only the Python project setup, a settings module and a FastAPI service with a health check exist. The target is a FastAPI service on PostgreSQL, the only database, with a TypeScript user interface, an assistant with human approval, CI and AWS deployment; see the [production plan](docs/project-plan.md). No institutional data is used before the Phase 9 pilot gate, and data is never made public. The repository itself is public, so every push publishes its content.
 
 Chathuranga Sudusinghe is the Owner and decides scope, acceptance, architecture, security, Git and GitHub operations, releases, deployment, licensing and publication. AI output is a proposal until the Owner accepts it.
 
@@ -74,7 +74,7 @@ Read-only inspection, review and drafts in chat need no issue. Issue bodies, rev
 - Make the smallest correct change and reuse the existing architecture. Avoid speculative abstraction, unrelated refactoring and formatting-only diffs. Preserve public interfaces unless an approved change requires otherwise.
 - Never weaken authentication, authorization, role checks, sessions, tenant isolation, CSRF protection, validation, audit logging, secrets handling, permissions or transactions to make a check pass.
 - These need approval that names them: schema, view, trigger or stored-procedure changes; query validation, the row and time limits or the database roles; role checks, CSRF or audit logging; new runtime dependencies.
-- `pyproject.toml` is the only source for Python dependencies and tool configuration, and the front end's `package.json` for its own. Changing either needs Tier 2 approval. Dependency approval names the registries, downloads, lifecycle scripts and lockfile changes. Lock files are generated, never hand-edited. `uv sync`, `uv lock`, `uv add`, `uv run`, `npm install`, `npm ci` and `npx` can change the environment and are Tier 2.
+- `pyproject.toml` is the only source for Python dependencies and tool configuration, and the front end's `package.json` for its own. Changing either needs Tier 2 approval. Dependency approval names the registries, downloads, lifecycle scripts and lockfile changes. Lock files are generated, never hand-edited. `uv sync`, `uv lock`, `uv add`, `uv run`, `npm install`, `npm ci` and `npx` can change the environment and are Tier 2. The only exception is the four `uv run --no-sync` check commands under [Validation and evidence](#validation-and-evidence).
 - Database migrations are reversible or have a documented recovery path and are reviewed before they run. Infrastructure, deployment, image publishing and cloud changes need approval for the specific operation.
 - Work in the Linux and WSL environment with repository-relative paths, and give no PowerShell unless asked. Before creating, writing, moving or deleting a path, state it and confirm that it resolves inside the repository (no `..` or outward symlink), is not protected and fits the approved scope. New top-level folders, moves and renames must be in that scope. Never read or change files outside the repository without permission, and never write to `/tmp`, home or system folders without approval naming the destination.
 
@@ -96,13 +96,19 @@ Before running any script, notebook or test, inspect its execution path and run 
 Python checks, run from the repository root in this order. The tests in `tests/unit/` use invented values only and need no network, database or project data:
 
 ```bash
-.venv/bin/ruff check .
-.venv/bin/ruff format --check .
-.venv/bin/mypy
-.venv/bin/pytest
+uv run --no-sync ruff check .
+uv run --no-sync ruff format --check .
+uv run --no-sync mypy
+uv run --no-sync pytest
 ```
 
-Call the tools in `.venv` directly, because `uv run` can change the environment. `uv lock --check` and `uv sync --locked` stay Tier 2. The issue that adds another environment or test suite adds its exact commands here. Document checks cover links, formatting and a search for secrets or project data.
+Always include `--no-sync`: without it, `uv run` can update the lock file and install packages. AI tools may run exactly these four commands as routine checks. Every other `uv run` command, `uv lock --check` and `uv sync --locked` stay Tier 2. The following command, also Tier 2 for AI tools, starts the service on `127.0.0.1:8000`, for this machine only:
+
+```bash
+VORA_AIP_ENVIRONMENT=local uv run --no-sync uvicorn --host 127.0.0.1 --port 8000 --factory vora_aip.web.app:create_app_from_environment
+```
+
+The issue that adds another environment or test suite adds its exact commands here. Document checks cover links, formatting and a search for secrets or project data.
 
 Any test file with dataset-like values is Owner-only until it is classified in the [adoption record](docs/planning/framework-adoption.md#test-fixture-classification). Check a test file and what it imports before each run.
 

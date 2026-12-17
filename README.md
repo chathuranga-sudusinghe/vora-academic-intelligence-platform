@@ -26,8 +26,8 @@ It addresses a working hypothesis: early signs that a student needs help often s
 
 | State | Scope |
 | --- | --- |
-| In this repository | Python project setup with a settings module and its first tests. Requirements, decisions, university profile, workflows, database requirements, system design, roadmap, engineering requirements, standards baseline, governance procedures and license. |
-| Next | The rest of Phase 1: a minimal FastAPI service, the TypeScript project setup and CI. |
+| In this repository | Python project setup, a settings module, a minimal FastAPI service with a health check, and their tests. Requirements, decisions, university profile, workflows, database requirements, system design, roadmap, engineering requirements, standards baseline, governance procedures and license. |
+| Next | The rest of Phase 1: the TypeScript project setup and CI. |
 | Planned for `v1.0.0` | PostgreSQL database, FastAPI service, TypeScript user interface, read-only assistant, policy answers with citations, one approved write with human review, public demo, and the first AWS deployment. |
 | After `v1.0.0` | At-risk insights and readiness for an institutional pilot. |
 
@@ -86,7 +86,7 @@ Nothing is deployed, and no CI workflow exists yet. CI that installs only from t
 
 ## Testing and evaluation
 
-The first unit tests cover the settings module. They need no network, database or project data. Phase 2 adds integration tests on PostgreSQL with invented data.
+The unit tests cover the settings module and the health check. They need no network, database or project data. Phase 2 adds integration tests on PostgreSQL with invented data.
 
 The planned assistant will be evaluated for retrieval and answer quality on a question set with a sealed held-out part. No assistant evaluation results exist yet. See [retrieval evaluation](docs/rag-plan.md#retrieval-evaluation) and [answer evaluation](docs/rag-plan.md#answer-evaluation).
 
@@ -116,20 +116,36 @@ uv sync --locked
 This creates `.venv` from the lock file. Then run the checks:
 
 ```bash
-.venv/bin/ruff check .
-.venv/bin/ruff format --check .
-.venv/bin/mypy
-.venv/bin/pytest
+uv run --no-sync ruff check .
+uv run --no-sync ruff format --check .
+uv run --no-sync mypy
+uv run --no-sync pytest
 ```
 
 Settings come from environment variables:
 
 | Variable | Values | Default |
 | --- | --- | --- |
-| `VORA_ENVIRONMENT` | `local`, `test` or `production` | None: it must be set |
-| `VORA_LOG_LEVEL` | `DEBUG`, `INFO`, `WARNING` or `ERROR` | `INFO` |
+| `VORA_AIP_ENVIRONMENT` | `local`, `test` or `production` | None: it must be set |
+| `VORA_AIP_LOG_LEVEL` | `DEBUG`, `INFO`, `WARNING` or `ERROR` | `INFO` |
 
-There is no service to start yet.
+`VORA_AIP_LOG_LEVEL` is checked at start-up but does not change any log output yet.
+
+### Start the service
+
+```bash
+VORA_AIP_ENVIRONMENT=local uv run --no-sync uvicorn --host 127.0.0.1 --port 8000 --factory vora_aip.web.app:create_app_from_environment
+```
+
+It listens on this machine only. In a second terminal, check that it runs:
+
+```bash
+curl http://127.0.0.1:8000/health
+```
+
+The answer is `{"status":"ok"}`. Press Ctrl+C in the first terminal to stop the service. With a missing or invalid setting, it stops at once and names the variable.
+
+The health check is the only application endpoint so far. Outside production, the API documentation is at `http://127.0.0.1:8000/docs`; that page loads its scripts from a public content delivery network.
 
 ## Current limitations
 
@@ -178,7 +194,7 @@ Vora is not a registered company or commercial entity. Business environments and
 
 Vora's software systems are designed as real engineering work with production-oriented architecture, security, testing, scalability, maintainability, and cloud deployment practices.
 
-This repository currently holds documents, the Python project setup and a settings module; no Vora AIP feature is built yet. The [current status table](docs/project-plan.md#current-status) separates what is built from what is planned.
+This repository currently holds documents, the Python project setup, a settings module and a FastAPI service with a health check; no Vora AIP feature is built yet. The [current status table](docs/project-plan.md#current-status) separates what is built from what is planned.
 
 ## Contributing
 

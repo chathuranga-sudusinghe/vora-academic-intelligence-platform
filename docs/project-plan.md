@@ -50,7 +50,7 @@ If the hypothesis holds, the cost falls on students, who fail or withdraw; on th
 
 Vora AIP is a staff-facing academic records platform for **student success**.
 
-**Today**, this repository holds the Python project setup, the plan, the university profile, the workflows, the system design, the database requirements, the standards baseline, the engineering requirements and the governance rules. No application feature is built yet.
+**Today**, this repository holds the Python project setup, a FastAPI service with a health check only, the plan, the university profile, the workflows, the system design, the database requirements, the standards baseline, the engineering requirements and the governance rules. No application feature is built yet.
 
 **The target** is a web application for academic records with an assistant inside it. Staff will ask questions in plain English and get answers from governed data and approved policy documents, with sources shown. When the assistant proposes a change, nothing will be written until an authorized member of staff has seen the exact change and approved it, and every step will be audited.
 
@@ -651,7 +651,8 @@ Status terms follow [core §8.1](governance/governance-core.md#81-status-terms).
 | Python project setup: package, settings module, lock file and first tests | Locally validated (Phase 1) |
 | TypeScript project setup | Target design (Phase 1) |
 | PostgreSQL database in Docker | Target design (Phase 2) |
-| FastAPI service | Target design (Phase 2) |
+| FastAPI service: creation from validated settings, and the health check | Locally validated (Phase 1) |
+| FastAPI service: every other route | Target design (from Phase 2) |
 | LangGraph assistant, RAG, approval workflow | Target design |
 | TypeScript front end ([UI plan](ui-plan.md)) | Target design (from Phase 3) |
 | Public demo with simulated data (D15) | Target design |

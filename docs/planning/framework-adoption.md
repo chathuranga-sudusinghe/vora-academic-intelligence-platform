@@ -22,12 +22,12 @@ On 2026-12-17 each version below was the highest published stable release, and e
 
 | Area | Detail |
 | --- | --- |
-| Type and maturity | AI and ML engineering product, production-oriented, at an early stage. Only the Python project setup and a settings module exist. Reliability, performance and security targets in the [project plan](../project-plan.md) are proposed, not measured. |
+| Type and maturity | AI and ML engineering product, production-oriented, at an early stage. Only the Python project setup, a settings module and a FastAPI service with a health check exist. Reliability, performance and security targets in the [project plan](../project-plan.md) are proposed, not measured. |
 | Rule sets (core §12) | General software engineering, AI agent and LLM features, Production service, Published engineering evidence and Python projects. Data science and analytics applies from Phase 8. |
 | Engineering requirements | [Engineering requirements](engineering-requirements.md) lists the applicable families, the criteria and the phase that supplies each result. |
 | Repository classification | Public portfolio with reserved rights, sole-owned, one maintainer. The repository is public from its creation, so everything pushed is published at once. |
 | Main risks | Security-sensitive records code, untrusted model input and output, and production access once deployment paths exist. |
-| Current stack | Python 3.12.3 and uv 0.13.0, with Pydantic and pydantic-settings; Ruff, mypy and pytest for development. The exact versions are in `uv.lock`. |
+| Current stack | Python 3.12.3 and uv 0.13.0, with FastAPI, Uvicorn, Pydantic and pydantic-settings; Ruff, mypy, pytest and HTTPX2 for development. The exact versions are in `uv.lock`. |
 | Target stack | Python 3.12, FastAPI, PostgreSQL with pgvector as the only database, a TypeScript front end, LangGraph, uv, Docker, Terraform and AWS. |
 | Layout | `src/vora_aip/` the only Python package; `tests/unit/`; `docs/`; `data/raw/` dataset input, not committed. The [target layout](../project-plan.md#target-repository-layout) is in the project plan. |
 | Authoritative documents | [Project plan](../project-plan.md), [RAG plan](../rag-plan.md), [UI plan](../ui-plan.md), [university profile](../university-profile.md), [workflows](../workflows.md), [system design](../system-design.md), [database requirements](../database-requirements.md), [university data practices](../university-data-practices.md), [standards baseline](../standards-baseline.md) and [README](../../README.md). The design rules are in the [project plan](../project-plan.md#application-design-rules). |
@@ -55,6 +55,7 @@ Each test file is classified here when it is added: agent-eligible when every va
 
 | Test file | Classification | Reason |
 | --- | --- | --- |
+| `tests/unit/test_app.py` | Agent-eligible | Invented setting values only. It calls the application in the same process and opens no network connection, database or project data |
 | `tests/unit/test_config.py` | Agent-eligible | Invented setting values only. It reads and changes environment variables for the test process, and uses no network, database, file or project data |
 
 ## Governance copies
