@@ -4,7 +4,7 @@ Vora Academic Intelligence Platform (Vora AIP) follows the AI Agent Governance F
 
 ## Purpose and authority
 
-Vora AIP is a staff-facing academic records platform for student success. It is at an early stage: only the Python project setup, a settings module, structured logging and a FastAPI service with a health check exist. The target is a FastAPI service on PostgreSQL, the only database, with a TypeScript user interface, an assistant with human approval, CI and AWS deployment; see the [production plan](docs/project-plan.md). No institutional data is used before the Phase 9 pilot gate, and data is never made public. The repository itself is public, so every push publishes its content.
+Vora AIP is a staff-facing academic records platform for student success. It is at an early stage: only the Python project setup, a settings module, structured logging, a FastAPI service with a health check and a TypeScript front-end project with one plain page exist. The target is a FastAPI service on PostgreSQL, the only database, with a TypeScript user interface, an assistant with human approval, CI and AWS deployment; see the [production plan](docs/project-plan.md). No institutional data is used before the Phase 9 pilot gate, and data is never made public. The repository itself is public, so every push publishes its content.
 
 Chathuranga Sudusinghe is the Owner and decides scope, acceptance, architecture, security, Git and GitHub operations, releases, deployment, licensing and publication. AI output is a proposal until the Owner accepts it.
 
@@ -74,9 +74,11 @@ Read-only inspection, review and drafts in chat need no issue. Issue bodies, rev
 - Make the smallest correct change and reuse the existing architecture. Avoid speculative abstraction, unrelated refactoring and formatting-only diffs. Preserve public interfaces unless an approved change requires otherwise.
 - Never weaken authentication, authorization, role checks, sessions, tenant isolation, CSRF protection, validation, audit logging, secrets handling, permissions or transactions to make a check pass.
 - These need approval that names them: schema, view, trigger or stored-procedure changes; query validation, the row and time limits or the database roles; role checks, CSRF or audit logging; new runtime dependencies.
-- `pyproject.toml` is the only source for Python dependencies and tool configuration, and the front end's `package.json` for its own. Changing either needs Tier 2 approval. Dependency approval names the registries, downloads, lifecycle scripts and lockfile changes. Lock files are generated, never hand-edited. `uv sync`, `uv lock`, `uv add`, `uv run`, `npm install`, `npm ci` and `npx` can change the environment and are Tier 2. The only exception is the four `uv run --no-sync` check commands under [Validation and evidence](#validation-and-evidence).
+- `pyproject.toml` is the only source for Python dependencies and tool configuration, and the front end's `package.json` for its own. Changing either needs Tier 2 approval. Dependency approval names the registries, downloads, lifecycle scripts and lockfile changes. Lock files are generated, never hand-edited. `uv sync`, `uv lock`, `uv add`, `uv run`, `npm install`, `npm ci` and `npx` can change the environment and are Tier 2. The only exceptions are the four `uv run --no-sync` and the five `npm run` check commands under [Validation and evidence](#validation-and-evidence).
 - Python code logs through a module logger, `logger = structlog.stdlib.get_logger(__name__)`, never `print`. The event is a short fixed name, and values go in named fields. Never log secrets, personal data, submitted values or the text of an exception; use `logger.exception(...)`, which records the type and code locations only.
 - Python code builds paths with `pathlib` from settings or the package location, with no hard-coded machine paths. Code that waits on a network, a database or another service uses `async` and `await`, and never blocks the event loop.
+- Front-end code lives in `frontend/`, in TypeScript with `strict` on. Do not use `any`, `@ts-ignore` or a disabled lint rule to make a check pass. The browser never decides what a person may see or change: authorization, business rules and data access stay in the Python back end.
+- The front end uses the Node.js 26 release in `frontend/.nvmrc` and npm 11. Never lower the minimum below 26.15.1, the first 26 release without CVE-2026-143945. Keep `ignore-scripts=true` and `engine-strict=true` in `frontend/.npmrc`, and the Node.js range in `engines` and `devEngines`. A page loads nothing from another site, and front-end code holds no secret, token or personal data, in code, browser storage or the console.
 - Database migrations are reversible or have a documented recovery path and are reviewed before they run. Infrastructure, deployment, image publishing and cloud changes need approval for the specific operation.
 - Work in the Linux and WSL environment with repository-relative paths, and give no PowerShell unless asked. Before creating, writing, moving or deleting a path, state it and confirm that it resolves inside the repository (no `..` or outward symlink), is not protected and fits the approved scope. New top-level folders, moves and renames must be in that scope. Never read or change files outside the repository without permission, and never write to `/tmp`, home or system folders without approval naming the destination.
 
@@ -108,6 +110,22 @@ Always include `--no-sync`: without it, `uv run` can update the lock file and in
 
 ```bash
 VORA_AIP_ENVIRONMENT=local uv run --no-sync uvicorn --host 127.0.0.1 --port 8000 --factory vora_aip.web.app:create_app_from_environment
+```
+
+Front-end checks, run from `frontend/` in this order, with Node.js 26 active and `node_modules` installed from the lock file. The test in `src/App.test.tsx` uses no network, API or project data:
+
+```bash
+npm run lint
+npm run format:check
+npm run typecheck
+npm test
+npm run build
+```
+
+AI tools may run exactly these five commands as routine checks. `npm run build` writes its output to `frontend/dist/`, and Vite and Vitest keep temporary files in `frontend/node_modules/`; Git ignores both folders. `npm ci`, `npm install`, `npm exec`, `npx` and every other npm command stay Tier 2. The following command, also Tier 2 for AI tools, serves the built page on `127.0.0.1:4173`, for this machine only:
+
+```bash
+npm run preview
 ```
 
 The issue that adds another environment or test suite adds its exact commands here. Document checks cover links, formatting and a search for secrets or project data.

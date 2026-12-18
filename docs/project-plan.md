@@ -50,7 +50,7 @@ If the hypothesis holds, the cost falls on students, who fail or withdraw; on th
 
 Vora AIP is a staff-facing academic records platform for **student success**.
 
-**Today**, this repository holds the Python project setup, structured logging, a FastAPI service with a health check only, the plan, the university profile, the workflows, the system design, the database requirements, the standards baseline, the engineering requirements and the governance rules. No application feature is built yet.
+**Today**, this repository holds the Python project setup, structured logging, a FastAPI service with a health check only, a TypeScript front-end project with one plain page, the plan, the university profile, the workflows, the system design, the database requirements, the standards baseline, the engineering requirements and the governance rules. No application feature is built yet.
 
 **The target** is a web application for academic records with an assistant inside it. Staff will ask questions in plain English and get answers from governed data and approved policy documents, with sources shown. When the assistant proposes a change, nothing will be written until an authorized member of staff has seen the exact change and approved it, and every step will be audited.
 
@@ -150,7 +150,7 @@ Each date shows when Chathuranga Sudusinghe approved the decision.
 | D11. Manage the Python environment with uv: `pyproject.toml` declares the dependencies, the generated `uv.lock` is committed, and local set-up, CI and container builds install from it with `uv sync --locked`; any `requirements.txt` is exported from the lock file, never edited by hand | One reviewed, reproducible set of exact versions and hashes everywhere, which the internal standard's lockfile rule (M-11) and the dependency rules in `AGENTS.md` require; adopting uv itself is approved as a development tool in its Phase 1 issue | ACCEPTED 2026-11-30 |
 | D12. Measure retrieval with Hit@K, Recall@K, Precision@K and MRR@K (mean reciprocal rank) on the versioned question set, as defined in the [RAG plan](rag-plan.md#retrieval-evaluation) | Retrieval is measured on its own, so a poor answer can be traced to the search or to the model; MRR@K also shows how high the first relevant passage is ranked; the same metrics compare embedding models and search methods | ACCEPTED 2026-11-30 |
 | D13. Reduce hallucinations with three checks: a relevance threshold, an evidence sufficiency check and grounding validation of the generated claims. The assistant answers only when the retrieved passages are enough, never from the model's general knowledge; the threshold is calibrated on evaluation data and never used on its own. Otherwise it escalates the question to an authorized reviewer through the human-in-the-loop workflow, or, with no reviewer, returns an insufficient-evidence response that directs the person to the responsible office. Details in the [RAG plan](rag-plan.md#evidence-check-and-escalation) | An answer that sounds authoritative but is unsupported is worse than none; a person can resolve what the documents do not | ACCEPTED 2026-11-30 |
-| D14. Build the user interface as a TypeScript front end with Node.js tooling, calling a FastAPI JSON API, from the first screen. There are no server-rendered pages. Framework, package manager and hosting are PROPOSED in the [UI plan](ui-plan.md) | Type-checked front-end tooling and an API contract shared with the back end; the business rules, authorization and sessions stay in the Python back end | ACCEPTED 2026-12-17 |
+| D14. Build the user interface as a TypeScript front end with Node.js tooling, calling a FastAPI JSON API, from the first screen. There are no server-rendered pages. D39 sets the framework and the package manager; hosting is PROPOSED in the [UI plan](ui-plan.md) | Type-checked front-end tooling and an API contract shared with the back end; the business rules, authorization and sessions stay in the Python back end | ACCEPTED 2026-12-17 |
 | D15. Offer a public demo: a Demo button starts an anonymous, time-limited session on simulated data in an isolated database, with its own model budget and limits; the full system stays behind sign-in | People who are sent the link can use the system without an account, and nothing they do can reach real data, real accounts or the main budget | ACCEPTED 2026-11-30 |
 | D16. Use LangSmith for tracing and evaluation of the assistant, in the project's own private account: access limited to authorized people, no trace, project or dataset shared publicly, and the API key kept in Secrets Manager. Traces of controlled synthetic runs hold full content; traces of public demo visitor input hold metadata only or are turned off; traces of institutional data hold metadata only unless the institution authorizes content; tracing can be turned off (see [Outbound data](#outbound-data)). It is recorded and approved, with its service terms, in the Approved AI Systems Register before use. OpenTelemetry and CloudWatch remain for application logs and metrics. | Traces of each graph step and evaluation runs in one place; a private account meets the data rule in D3, and an institution decides what of its own data is traced | ACCEPTED 2026-11-30 |
 | D17. Use PostgreSQL as the database | One database for records, embeddings (pgvector) and assistant checkpoints; row security; transactional schema changes | ACCEPTED 2026-11-28 |
@@ -175,6 +175,7 @@ Each date shows when Chathuranga Sudusinghe approved the decision.
 | D36. Staff sign in with an institution identifier, a user name and a password. A user name is unique within its institution | Two institutions can use the same user name (D29), and the server knows the institution before it looks for the person | ACCEPTED 2026-12-17 |
 | D37. Limit each export to 50,000 rows at first. A larger export is refused, not cut | A full enrolment export of the dataset fits, because it has 32,593 published enrolments, and one request cannot take an unlimited amount of data | ACCEPTED 2026-12-17 |
 | D38. Use the shared Vora logo and theme, with light, dark and system modes, as set out in the [UI plan](ui-plan.md#theme-and-logo) | Vora products look like one family | ACCEPTED 2026-12-17 |
+| D39. Build the front end as a React single-page application with Vite, managed with npm and a committed `package-lock.json`, on Node.js 26 LTS for build and test only. TypeScript stays on 6.0 until `typescript-eslint` supports TypeScript 7. The choices and the options not taken are in the [UI plan](ui-plan.md#tooling) | One production runtime, with sessions kept in FastAPI; npm ships with Node.js, so no other tool is needed; Node.js 26 has support until April 2029 | ACCEPTED 2026-12-18 |
 
 ## Target architecture
 
@@ -650,12 +651,12 @@ Status terms follow [core §8.1](governance/governance-core.md#81-status-terms).
 | Plan, university profile, workflows, system design, database requirements, standards baseline, engineering requirements and governance rules | Drafted. After the first commit, they change through reviewed pull requests |
 | Python project setup: package, settings module, lock file and first tests | Locally validated (Phase 1) |
 | Structured logging on standard output: JSON, and readable text in `local` | Locally validated (Phase 1) |
-| TypeScript project setup | Target design (Phase 1) |
+| TypeScript project setup: one plain page, lock file, checks and one component test | Locally validated (Phase 1) |
 | PostgreSQL database in Docker | Target design (Phase 2) |
 | FastAPI service: creation from validated settings, and the health check | Locally validated (Phase 1) |
 | FastAPI service: every other route | Target design (from Phase 2) |
 | LangGraph assistant, RAG, approval workflow | Target design |
-| TypeScript front end ([UI plan](ui-plan.md)) | Target design (from Phase 3) |
+| TypeScript front-end screens ([UI plan](ui-plan.md)) | Target design (from Phase 3) |
 | Public demo with simulated data (D15) | Target design |
 | At-risk insights | Target design |
 | CI and AWS deployment through GitHub Actions | Target design |
@@ -786,6 +787,7 @@ This checklist applies to the first release of the assistant to staff and to eve
 | A broken release or infrastructure change in production | Migrations as a separate step before release; smoke test with rollback to the previous image; Terraform plan reviewed by Chathuranga Sudusinghe before a protected apply; destructive changes need a recorded decision. |
 | Wrong answers that sound authoritative | Sources and effective dates shown. A relevance threshold and evidence sufficiency check before generation, and grounding validation after it; unsupported answers withheld and escalated to a person, or declined (D13). Conflicting sources surfaced. A reviewed question set before release. |
 | The at-risk model is a high-risk AI system under the EU AI Act, or a new rule changes what the product may do | A legal assessment before Phase 8 (D27); the standards baseline is reviewed before each phase that depends on it; the AI disclosure is in place from the first assistant release |
+| The front-end tools fall behind: TypeScript 6.0 is reported to receive only security and serious fixes, and `typescript-eslint` does not yet support TypeScript 7 | TypeScript is held on 6.0 with a `~6.0.0` range (D39). Support is reviewed when `typescript-eslint` supports TypeScript 7, and before `v1.0.0` |
 
 ## Standards and references
 
