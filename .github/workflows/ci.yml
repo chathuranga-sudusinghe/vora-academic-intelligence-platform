@@ -1,0 +1,128 @@
+# Runs the checks listed in AGENTS.md. Keep the commands the same in both files.
+# It uses no secrets, no cloud credentials and no dependency cache.
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+
+# Each job asks for what it needs.
+permissions: {}
+
+# A new push to a pull request cancels its older run. Every push to dev or main
+# has its own group, so its run is never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      # Use the runner's Python 3.12 and stop if it is missing.
+      UV_PYTHON_DOWNLOADS: never
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.12"
+          require-checksums: true
+          enable-cache: false
+
+      - name: Install from uv.lock
+        run: uv sync --locked
+
+      - name: Show the commit and tool versions
+        run: |
+          git rev-parse HEAD
+          uv --version
+          uv run --no-sync python --version
+
+      - name: Lint
+        run: uv run --no-sync ruff check .
+
+      - name: Check the format
+        run: uv run --no-sync ruff format --check .
+
+      - name: Check the types
+        run: uv run --no-sync mypy
+
+      - name: Test
+        run: uv run --no-sync pytest
+
+  frontend:
+    name: Front end
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: frontend/.nvmrc
+          # Stays off even if a package.json that names npm is added at the root.
+          package-manager-cache: false
+
+      - name: Show the commit and tool versions
+        run: |
+          git rev-parse HEAD
+          node --version
+          npm --version
+
+      - name: Install from package-lock.json
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check the format
+        run: npm run format:check
+
+      - name: Check the types
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+  # The one check to require before a merge. It always runs, because a skipped
+  # job counts as passed.
+  gate:
+    name: CI gate
+    if: always()
+    needs: [python, frontend]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Confirm that every check passed
+        env:
+          PYTHON_RESULT: ${{ needs.python.result }}
+          FRONTEND_RESULT: ${{ needs.frontend.result }}
+        run: |
+          echo "Python: $PYTHON_RESULT"
+          echo "Front end: $FRONTEND_RESULT"
+          test "$PYTHON_RESULT" = "success"
+          test "$FRONTEND_RESULT" = "success"

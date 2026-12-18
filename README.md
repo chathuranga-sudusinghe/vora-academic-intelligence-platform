@@ -26,8 +26,8 @@ It addresses a working hypothesis: early signs that a student needs help often s
 
 | State | Scope |
 | --- | --- |
-| In this repository | Python project setup, a settings module, structured logging, a minimal FastAPI service with a health check, a TypeScript front-end project with one plain page, and their tests. Requirements, decisions, university profile, workflows, database requirements, system design, roadmap, engineering requirements, standards baseline, governance procedures and license. |
-| Next | The rest of Phase 1: CI. |
+| In this repository | Python project setup, a settings module, structured logging, a minimal FastAPI service with a health check, a TypeScript front-end project with one plain page, their tests, and a CI workflow that runs the checks. Requirements, decisions, university profile, workflows, database requirements, system design, roadmap, engineering requirements, standards baseline, governance procedures and license. |
+| Next | The rest of Phase 1: the first CI run on GitHub, the required check before a merge, and dependency vulnerability scanning. |
 | Planned for `v1.0.0` | PostgreSQL database, FastAPI service, TypeScript user interface, read-only assistant, policy answers with citations, one approved write with human review, public demo, and the first AWS deployment. |
 | After `v1.0.0` | At-risk insights and readiness for an institutional pilot. |
 
@@ -82,7 +82,7 @@ The [standards baseline](docs/standards-baseline.md) maps the UK and EU requirem
 
 ## AWS deployment and CI/CD
 
-Nothing is deployed, and no CI workflow exists yet. CI that installs only from the lock files is part of Phase 1. The planned deployment uses GitHub Actions, Terraform, ECS Fargate and RDS for PostgreSQL. See [AWS deployment](docs/project-plan.md#aws-deployment) and [delivery pipelines](docs/project-plan.md#delivery-pipelines).
+Nothing is deployed. The [CI workflow](.github/workflows/ci.yml) runs the Python and front-end checks on pull requests to `dev` and `main` and on the commits that reach them. It installs only from the lock files and uses no secrets or cloud credentials. The planned deployment uses GitHub Actions, Terraform, ECS Fargate and RDS for PostgreSQL. See [AWS deployment](docs/project-plan.md#aws-deployment) and [delivery pipelines](docs/project-plan.md#delivery-pipelines).
 
 ## Testing and evaluation
 
@@ -108,7 +108,7 @@ All Python code lives in one package, `vora_aip`, under `src/`, and the user int
 
 ### Set up the Python project
 
-These steps need Linux or WSL, Python 3.12 and [uv](https://docs.astral.sh/uv/) 0.13. They were run with Python 3.12.3 and uv 0.13.0. The [license](LICENSE) still applies: it does not grant permission to run or modify the project.
+These steps need Linux or WSL, Python 3.12 and [uv](https://docs.astral.sh/uv/) 0.13. They were run with Python 3.12.3 and uv 0.13.0. Use uv 0.13.4 or a later 0.13 release, because earlier ones trust a compromised certificate authority ([reference](docs/references.md#uv-ghsa-hq85-5cpj-mr62)); CI uses 0.13.12. The [license](LICENSE) still applies: it does not grant permission to run or modify the project.
 
 ```bash
 uv sync --locked
@@ -203,7 +203,8 @@ The page is at `http://127.0.0.1:4173/`. Press Ctrl+C to stop it. It is not serv
 ## Current limitations
 
 - The application features, database, user interface screens, assistant, approval workflow and public demo are planned, not built.
-- There is no CI, container image or cloud deployment.
+- There is no container image or cloud deployment.
+- CI does not scan dependencies for known vulnerabilities yet.
 - Performance, reliability and security targets are proposed and have not been measured.
 
 ## Roadmap
