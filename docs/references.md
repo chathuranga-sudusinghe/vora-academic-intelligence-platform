@@ -715,53 +715,343 @@ Needed by those packages:
 - **Version or date:** living documentation; no version recorded
 - **Link:** https://www.typescriptlang.org/tsconfig/#strict
 - **Access date:** not read
-- **Verification:** not verified
+- **Verification:** not verified. The type check of the front end runs with `strict` on
 - **Purpose:** the type-checking setting for the front end (D14)
-- **Used in:** `docs/ui-plan.md` (proposed architecture, tooling, testing); `docs/project-plan.md` (decisions)
+- **Used in:** `frontend/tsconfig.json`; `docs/ui-plan.md` (proposed architecture, tooling, testing); `docs/project-plan.md` (decisions)
 
 ### Node.js release schedule
 
-- **Title:** Node.js releases
+- **Title:** Node.js releases; the release schedule of the Node.js Release Working Group
 - **Publisher:** OpenJS Foundation
-- **Version or date:** living documentation; no version recorded
-- **Link:** https://nodejs.org/en/about/previous-releases
-- **Access date:** not read
-- **Verification:** not verified
-- **Purpose:** choosing an active long-term support release (D14)
-- **Used in:** `docs/ui-plan.md` (proposed architecture, tooling, testing); `docs/project-plan.md` (decisions)
+- **Version or date:** living documentation; Node.js 26.15.1 was the latest LTS release on 2026-12-18
+- **Link:** https://nodejs.org/en/about/previous-releases; https://github.com/nodejs/release
+- **Access date:** 2026-12-18, through web search
+- **Verification:** not read in full. Found: Node.js 26 has been the active LTS release since 2026-10-28, moves to maintenance in October 2027 and reaches its end of life on 2029-04-30. Node.js 24 has been in maintenance since 2026-10-20 and reaches its end of life on 2028-04-30. The list of releases that `nvm` reads from nodejs.org showed 26.15.1 as the latest LTS release
+- **Purpose:** choosing Node.js 26 (D14, D39)
+- **Used in:** `frontend/.nvmrc`; `frontend/package.json`; `docs/ui-plan.md` (tooling); `docs/project-plan.md` (decisions)
+
+### Node.js: CVE-2026-143945
+
+- **Title:** "Node.js 26.15.1 fixes a critical vulnerability in JSON.parse"
+- **Publisher:** OpenJS Foundation, Node.js project
+- **Version or date:** 2026-12-17
+- **Link:** https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability
+- **Access date:** 2026-12-18, through web search
+- **Verification:** not read in full. Found: Node.js 26 releases up to 26.15.0 are affected, 26.15.1 has the fix, and Node.js 24 and 22 are not affected. The independent review of 2026-12-18 reported the same first fixed release
+- **Purpose:** the lowest Node.js release that the front end accepts
+- **Used in:** `frontend/package.json`; `frontend/.nvmrc`; `AGENTS.md`; `README.md`; `docs/ui-plan.md` (tooling)
 
 ### React documentation
 
 - **Title:** React documentation
 - **Publisher:** Meta
-- **Version or date:** living documentation; no version recorded
+- **Version or date:** living documentation; the package used was React 19.3.1
 - **Link:** https://react.dev/
 - **Access date:** not read
 - **Verification:** not verified
-- **Purpose:** the proposed component framework (D14)
-- **Used in:** `docs/ui-plan.md` (proposed architecture, tooling, testing); `docs/project-plan.md` (decisions)
+- **Purpose:** the component framework (D14, D39)
+- **Used in:** `frontend/src/`; `docs/ui-plan.md` (proposed architecture, tooling, testing); `docs/project-plan.md` (decisions)
 
 ### Vite documentation
 
-- **Title:** Vite guide
+- **Title:** Vite guide; "Announcing Vite 8"
 - **Publisher:** Vite project
-- **Version or date:** living documentation; no version recorded
-- **Link:** https://vite.dev/guide/
-- **Access date:** not read
-- **Verification:** not verified
-- **Purpose:** the proposed build tool (D14)
-- **Used in:** `docs/ui-plan.md` (proposed architecture, tooling, testing); `docs/project-plan.md` (decisions)
+- **Version or date:** living documentation; the package used was Vite 8.4.4
+- **Link:** https://vite.dev/guide/; https://vite.dev/blog/announcing-vite8
+- **Access date:** 2026-12-18, the announcement through web search; the guide was not read
+- **Verification:** not read in full. Found: Vite 8 is the current major version, and `@vitejs/plugin-react` 6 works only with Vite 8. The lock file confirms both: Vite 8.4.4 needs Node.js `^20.19.0 || >=22.12.0`, and the plugin's peer range is `vite: ^8.0.0`
+- **Purpose:** the build tool (D14, D39)
+- **Used in:** `frontend/vite.config.ts`; `frontend/package.json`; `docs/ui-plan.md` (proposed architecture, tooling, testing); `docs/project-plan.md` (decisions)
 
 ### npm ci
 
 - **Title:** npm documentation, `npm ci`
 - **Publisher:** npm, Inc. (GitHub)
-- **Version or date:** living documentation; no version recorded
+- **Version or date:** living documentation; the tool used was npm 11.21.3
 - **Link:** https://docs.npmjs.com/cli/commands/npm-ci
 - **Access date:** not read
-- **Verification:** not verified
+- **Verification:** not verified from the page. On 2026-12-18, `npm ci` installed 212 packages from `package-lock.json` with no change to it
 - **Purpose:** installs only from the committed lock file (D14)
-- **Used in:** `docs/ui-plan.md` (proposed architecture, tooling, testing); `docs/project-plan.md` (decisions)
+- **Used in:** `README.md`; `AGENTS.md`; `docs/ui-plan.md` (proposed architecture, tooling, testing); `docs/project-plan.md` (decisions)
+
+### npm: devEngines, engine-strict and ignore-scripts
+
+- **Title:** npm documentation, `package.json` (`engines`, `devEngines`) and `config` (`engine-strict`, `ignore-scripts`)
+- **Publisher:** npm, Inc. (GitHub)
+- **Version or date:** living documentation; the tool used was npm 11.21.3
+- **Link:** https://docs.npmjs.com/cli/configuring-npm/package-json; https://docs.npmjs.com/cli/using-npm/config
+- **Access date:** not read
+- **Verification:** not verified from the pages. On 2026-12-18, `npm ci` with Node.js 24.19.0 stopped with `EBADDEVENGINES` before it installed anything. The lock file shows that the only package with an install script is `fsevents`, which is for macOS only. `npm config get ignore-scripts` in `frontend/` returned `true`. `engine-strict` was not tested on its own, because `devEngines` stopped the install first. The independent review of 2026-12-18 found in the npm 11.21.3 source that npm skips the project's own `engines` check when `devEngines` is present; this was not confirmed separately
+- **Purpose:** refusing a Node.js release before 26.15.1 and another major version of Node.js or npm, and running no package install script
+- **Used in:** `frontend/package.json`; `frontend/.npmrc`; `AGENTS.md`; `README.md`; `docs/ui-plan.md` (tooling)
+
+### TypeScript 6.0 and TypeScript 7
+
+- **Title:** "Announcing TypeScript 6.0"; the TypeScript 7 release post
+- **Publisher:** Microsoft, TypeScript blog
+- **Version or date:** 2026-03-23 (6.0); July 2026 (7)
+- **Link:** https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/; https://devblogs.microsoft.com/typescript/?p=5246
+- **Access date:** 2026-12-18, through web search
+- **Verification:** not read in full. Found: 6.0 is the last version written in JavaScript; TypeScript 7 is the native compiler and does not offer the 6.0 programming interface that tools use. A report from December 2025, not from Microsoft, said that 6.0 would receive only security fixes, serious regressions and fixes for 6.0 and 7 compatibility after its release. No end date for 6.0 was found
+- **Purpose:** holding TypeScript on 6.0, and when to review this (D39)
+- **Used in:** `frontend/package.json`; `docs/ui-plan.md` (tooling); `docs/project-plan.md` (decisions, risks)
+
+### typescript-eslint: supported versions
+
+- **Title:** the `typescript-eslint` package metadata; the issue "TypeScript 7.0.2 Support"
+- **Publisher:** the typescript-eslint project
+- **Version or date:** 8.76.0
+- **Link:** https://www.npmjs.com/package/typescript-eslint; https://github.com/typescript-eslint/typescript-eslint/issues/12518
+- **Access date:** 2026-12-18; the package metadata in `package-lock.json`, the issue through web search
+- **Verification:** the lock file shows the peer ranges `typescript: >=4.8.4 <6.1.0` and `eslint: ^8.57.0 || ^9.0.0 || ^10.0.0`. The issue was not read; search results say support is planned for TypeScript 7.1 or later
+- **Purpose:** why TypeScript stays on 6.0, and that ESLint 10 is supported (D39)
+- **Used in:** `frontend/package.json`; `frontend/eslint.config.js`; `docs/ui-plan.md` (tooling)
+
+### eslint-plugin-react-hooks: ESLint 10 support
+
+- **Title:** `eslint-plugin-react-hooks` on npm; "Add ESLint v10 support" (pull request 35720)
+- **Publisher:** Meta, the React project
+- **Version or date:** 7.1.1
+- **Link:** https://www.npmjs.com/package/eslint-plugin-react-hooks; https://github.com/react/react/pull/35720
+- **Access date:** 2026-12-18, through web search
+- **Verification:** not read in full. Found: ESLint 10 support was added in 7.1.0, and from version 7 the `recommended` set also turns on the React Compiler rules. The lock file shows the peer range includes `eslint: ^10.0.0`. Pull requests of other projects, such as https://github.com/MaterializeInc/materialize/pull/39311, came up in the same search: they report that the separate plugin `eslint-plugin-react` does not support ESLint 10 yet. This was not confirmed at its source
+- **Purpose:** the hooks rules, and why only two rules are turned on
+- **Used in:** `frontend/eslint.config.js`; `docs/ui-plan.md` (tooling)
+
+### Front-end packages of the project
+
+- **Title:** the packages named in `frontend/package.json`, with the versions locked in `frontend/package-lock.json`
+- **Publisher:** see the table; downloaded from the npm registry (https://registry.npmjs.org)
+- **Version or date:** as locked on 2026-12-18
+- **Link:** https://www.npmjs.com/package/ followed by the package name
+- **Access date:** 2026-12-18
+- **Verification:** the version, license, Node.js range, platform and install-script flag of each package were read from `package-lock.json`, which records the registry metadata. Every package comes from `registry.npmjs.org` with an integrity hash. `npm audit` reported no known vulnerability on 2026-12-18. The license texts were not read. `lightningcss` (MPL-2.0) and `caniuse-lite` (CC-BY-4.0) are used only to build and are not part of the built page
+- **Purpose:** see the tables
+- **Used in:** `frontend/package.json`; `frontend/package-lock.json`; `frontend/`
+
+Named in `frontend/package.json`:
+
+| Package | Version | License | Type | Reason |
+| --- | --- | --- | --- | --- |
+| `react` | 19.3.1 | MIT | Runtime | The component framework of the user interface |
+| `react-dom` | 19.3.1 | MIT | Runtime | Draws React components in the browser |
+| `typescript` | 6.0.3 | Apache-2.0 | Development | Type checks; held on 6.0 because `typescript-eslint` does not support 7 (D39) |
+| `vite` | 8.4.4 | MIT | Development | Development server and production build |
+| `@vitejs/plugin-react` | 6.3.1 | MIT | Development | Lets Vite compile React components |
+| `@types/react` | 19.3.4 | MIT | Development | Types for React |
+| `@types/react-dom` | 19.3.0 | MIT | Development | Types for React DOM |
+| `eslint` | 10.17.0 | MIT | Development | Lint |
+| `@eslint/js` | 10.0.1 | MIT | Development | ESLint's recommended JavaScript rules |
+| `typescript-eslint` | 8.76.0 | MIT | Development | Lets ESLint read TypeScript, and its strict rules |
+| `eslint-plugin-react-hooks` | 7.1.1 | MIT | Development | The rules of hooks |
+| `prettier` | 3.10.3 | MIT | Development | Formatting |
+| `vitest` | 5.1.2 | MIT | Development | Unit and component tests |
+| `jsdom` | 31.3.0 | MIT | Development | A browser document for the tests, without a browser |
+| `@testing-library/react` | 16.3.3 | MIT | Development | Draws a component in a test and finds it as a person would |
+| `@testing-library/dom` | 10.4.2 | MIT | Development | Needed beside `@testing-library/react` from version 16 |
+
+Needed by those packages (223 in the lock file; the platform packages are grouped). Where two versions of a package are locked, the last column names the packages that need either:
+
+| Package | Version | License | Type | Needed by |
+| --- | --- | --- | --- | --- |
+| `scheduler` | 0.28.0 | MIT | Runtime | `react-dom` |
+| `@babel/code-frame` | 7.29.20 | MIT | Development | `@babel/core`, `@babel/template`, `@babel/traverse`, `@testing-library/dom` |
+| `@babel/compat-data` | 7.29.17 | MIT | Development | `@babel/helper-compilation-targets` |
+| `@babel/core` | 7.29.20 | MIT | Development | `@babel/helper-module-transforms`, `eslint-plugin-react-hooks` |
+| `@babel/generator` | 7.29.20 | MIT | Development | `@babel/core`, `@babel/traverse` |
+| `@babel/helper-compilation-targets` | 7.29.17 | MIT | Development | `@babel/core` |
+| `@babel/helper-globals` | 7.29.17 | MIT | Development | `@babel/traverse` |
+| `@babel/helper-module-imports` | 7.29.17 | MIT | Development | `@babel/helper-module-transforms` |
+| `@babel/helper-module-transforms` | 7.29.20 | MIT | Development | `@babel/core` |
+| `@babel/helper-string-parser` | 7.29.20 | MIT | Development | `@babel/types` |
+| `@babel/helper-validator-identifier` | 7.29.20 | MIT | Development | `@babel/code-frame`, `@babel/helper-module-transforms`, `@babel/types` |
+| `@babel/helper-validator-option` | 7.29.17 | MIT | Development | `@babel/helper-compilation-targets` |
+| `@babel/helpers` | 7.29.20 | MIT | Development | `@babel/core` |
+| `@babel/parser` | 7.29.20 | MIT | Development | `@babel/core`, `@babel/generator`, `@babel/template`, `@babel/traverse`, `eslint-plugin-react-hooks` |
+| `@babel/runtime` | 7.29.20 | MIT | Development | `@testing-library/dom`, `@testing-library/react` |
+| `@babel/template` | 7.29.17 | MIT | Development | `@babel/core`, `@babel/helpers`, `@babel/traverse` |
+| `@babel/traverse` | 7.29.20 | MIT | Development | `@babel/core`, `@babel/helper-module-imports`, `@babel/helper-module-transforms` |
+| `@babel/types` | 7.29.20 | MIT | Development | `@babel/core`, `@babel/generator`, `@babel/helper-module-imports`, `@babel/helpers`, `@babel/parser`, `@babel/template`, `@babel/traverse` |
+| `@cacheable/memory` | 2.2.0 | MIT | Development | `cacheable` |
+| `@cacheable/utils` | 2.5.0 | MIT | Development | `@cacheable/memory`, `cacheable` |
+| `@eslint-community/eslint-utils` | 4.10.1 | MIT | Development | `@typescript-eslint/utils`, `eslint` |
+| `@eslint-community/regexpp` | 4.12.4 | MIT | Development | `@typescript-eslint/eslint-plugin`, `eslint` |
+| `@eslint/config-array` | 0.23.7 | Apache-2.0 | Development | `eslint` |
+| `@eslint/config-helpers` | 0.7.0 | Apache-2.0 | Development | `eslint` |
+| `@eslint/core` | 1.2.1 | Apache-2.0 | Development | `@eslint/config-helpers`, `@eslint/plugin-kit`, `eslint` |
+| `@eslint/object-schema` | 3.0.5 | Apache-2.0 | Development | `@eslint/config-array` |
+| `@eslint/plugin-kit` | 0.7.3 | Apache-2.0 | Development | `eslint` |
+| `@exodus/bytes` | 1.16.0 | MIT | Development | `html-encoding-sniffer`, `jsdom`, `whatwg-url` |
+| `@humanfs/core` | 0.19.2 | Apache-2.0 | Development | `@humanfs/node` |
+| `@humanfs/node` | 0.16.8 | Apache-2.0 | Development | `eslint` |
+| `@humanfs/types` | 0.15.0 | Apache-2.0 | Development | `@humanfs/core`, `@humanfs/node` |
+| `@humanwhocodes/module-importer` | 1.0.1 | Apache-2.0 | Development | `eslint` |
+| `@humanwhocodes/retry` | 0.4.3 | Apache-2.0 | Development | `@humanfs/node`, `eslint` |
+| `@isaacs/nonrecursive-glob-match` | 1.1.8 | BlueOak-1.0.0 | Development | `minimatch` |
+| `@jridgewell/gen-mapping` | 0.3.13 | MIT | Development | `@babel/generator`, `@jridgewell/remapping` |
+| `@jridgewell/remapping` | 2.3.5 | MIT | Development | `@babel/core` |
+| `@jridgewell/resolve-uri` | 3.1.3 | MIT | Development | `@jridgewell/trace-mapping` |
+| `@jridgewell/sourcemap-codec` | 1.6.0 | MIT | Development | `@jridgewell/gen-mapping`, `@jridgewell/trace-mapping`, `magic-string` |
+| `@jridgewell/trace-mapping` | 0.3.31 | MIT | Development | `@babel/generator`, `@jridgewell/gen-mapping`, `@jridgewell/remapping`, `@vitest/mocker` |
+| `@keyv/bigmap` | 1.3.1 | MIT | Development | `@cacheable/memory` |
+| `@keyv/serialize` | 1.1.1 | MIT | Development | `keyv` |
+| `@oxc-project/types` | 0.163.0 | MIT | Development | `@rolldown/binding-wasm32-wasi`, `rolldown` |
+| `@rolldown/pluginutils` | 1.1.2 | MIT | Development | `@vitejs/plugin-react`, `rolldown` |
+| `@types/aria-query` | 5.0.4 | MIT | Development | `@testing-library/dom` |
+| `@types/chai` | 5.2.3 | MIT | Development | `vitest` |
+| `@types/deep-eql` | 4.0.2 | MIT | Development | `@types/chai` |
+| `@types/estree` | 1.0.11 | MIT | Development | `eslint`, `eslint-scope`, `estree-walker` |
+| `@types/json-schema` | 7.0.15 | MIT | Development | `@eslint/core` |
+| `@typescript-eslint/eslint-plugin` | 8.76.0 | MIT | Development | `typescript-eslint` |
+| `@typescript-eslint/parser` | 8.76.0 | MIT | Development | `@typescript-eslint/eslint-plugin`, `typescript-eslint` |
+| `@typescript-eslint/project-service` | 8.76.0 | MIT | Development | `@typescript-eslint/typescript-estree` |
+| `@typescript-eslint/scope-manager` | 8.76.0 | MIT | Development | `@typescript-eslint/eslint-plugin`, `@typescript-eslint/parser`, `@typescript-eslint/utils` |
+| `@typescript-eslint/tsconfig-utils` | 8.76.0 | MIT | Development | `@typescript-eslint/project-service`, `@typescript-eslint/typescript-estree` |
+| `@typescript-eslint/type-utils` | 8.76.0 | MIT | Development | `@typescript-eslint/eslint-plugin` |
+| `@typescript-eslint/types` | 8.76.0 | MIT | Development | `@typescript-eslint/parser`, `@typescript-eslint/project-service`, `@typescript-eslint/scope-manager`, `@typescript-eslint/type-utils`, `@typescript-eslint/typescript-estree`, `@typescript-eslint/utils`, `@typescript-eslint/visitor-keys` |
+| `@typescript-eslint/typescript-estree` | 8.76.0 | MIT | Development | `@typescript-eslint/parser`, `@typescript-eslint/type-utils`, `@typescript-eslint/utils`, `typescript-eslint` |
+| `@typescript-eslint/utils` | 8.76.0 | MIT | Development | `@typescript-eslint/eslint-plugin`, `@typescript-eslint/type-utils`, `typescript-eslint` |
+| `@typescript-eslint/visitor-keys` | 8.76.0 | MIT | Development | `@typescript-eslint/eslint-plugin`, `@typescript-eslint/parser`, `@typescript-eslint/scope-manager`, `@typescript-eslint/typescript-estree` |
+| `@vitest/mocker` | 5.1.2 | MIT | Development | `vitest` |
+| `@vitest/spy` | 5.1.2 | MIT | Development | `@vitest/mocker` |
+| `acorn` | 8.19.2 | MIT | Development | `acorn-jsx`, `espree` |
+| `acorn-jsx` | 5.3.2 | MIT | Development | `espree` |
+| `ajv` | 6.15.0 | MIT | Development | `eslint` |
+| `ansi-regex` | 5.0.1 | MIT | Development | `pretty-format` |
+| `ansi-styles` | 5.2.0 | MIT | Development | `pretty-format` |
+| `aria-query` | 5.3.0 | Apache-2.0 | Development | `@testing-library/dom` |
+| `assertion-error` | 2.0.1 | MIT | Development | `@types/chai` |
+| `balanced-match` | 4.0.4 | MIT | Development | `brace-expansion` |
+| `baseline-browser-mapping` | 2.11.45 | Apache-2.0 | Development | `browserslist` |
+| `bcp-47` | 3.0.1 | MIT | Development | `jsdom` |
+| `bcp-47-match` | 3.0.0 | MIT | Development | `jsdom` |
+| `brace-expansion` | 5.1.6 | MIT | Development | `minimatch` |
+| `browserslist` | 4.29.6 | MIT | Development | `@babel/helper-compilation-targets`, `update-browserslist-db` |
+| `cacheable` | 2.5.0 | MIT | Development | `flat-cache` |
+| `caniuse-lite` | 1.0.30001835 | CC-BY-4.0 | Development | `browserslist` |
+| `chai` | 6.3.0 | MIT | Development | `vitest` |
+| `character-entities` | 2.0.2 | MIT | Development | `jsdom` |
+| `convert-source-map` | 2.0.0 | MIT | Development | `@babel/core` |
+| `cross-spawn` | 7.1.2 | MIT | Development | `eslint` |
+| `csstype` | 3.2.4 | MIT | Development | `@types/react` |
+| `data-urls` | 8.0.0 | MIT | Development | `jsdom` |
+| `debug` | 4.4.3 | MIT | Development | `@babel/core`, `@babel/traverse`, `@eslint/config-array`, `@typescript-eslint/parser`, `@typescript-eslint/project-service`, `@typescript-eslint/type-utils`, `@typescript-eslint/typescript-estree`, `eslint` |
+| `decimal.js` | 10.6.0 | MIT | Development | `jsdom` |
+| `deep-is` | 0.1.4 | MIT | Development | `optionator` |
+| `dequal` | 2.0.3 | MIT | Development | `aria-query` |
+| `detect-libc` | 2.1.2 | Apache-2.0 | Development | `lightningcss` |
+| `dom-accessibility-api` | 0.5.16 | MIT | Development | `@testing-library/dom` |
+| `electron-to-chromium` | 1.5.512 | ISC | Development | `browserslist` |
+| `entities` | 9.0.0 | BSD-2-Clause | Development | `parse5` |
+| `es-module-lexer` | 2.3.2 | MIT | Development | `vitest` |
+| `escalade` | 3.2.0 | MIT | Development | `update-browserslist-db` |
+| `escape-string-regexp` | 4.0.0 | MIT | Development | `eslint` |
+| `eslint-scope` | 9.1.3 | BSD-2-Clause | Development | `eslint` |
+| `eslint-visitor-keys` | 3.4.3 | Apache-2.0 | Development | `@eslint-community/eslint-utils`, `@typescript-eslint/visitor-keys`, `eslint`, `espree` |
+| `eslint-visitor-keys` | 5.0.1 | Apache-2.0 | Development | `@eslint-community/eslint-utils`, `@typescript-eslint/visitor-keys`, `eslint`, `espree` |
+| `espree` | 11.2.0 | BSD-2-Clause | Development | `eslint` |
+| `esquery` | 1.7.0 | BSD-3-Clause | Development | `eslint` |
+| `estraverse` | 5.3.0 | BSD-2-Clause | Development | `eslint-scope`, `esquery` |
+| `estree-walker` | 3.0.3 | MIT | Development | `@vitest/mocker` |
+| `esutils` | 2.0.3 | BSD-2-Clause | Development | `eslint` |
+| `expect-type` | 1.4.0 | Apache-2.0 | Development | `vitest` |
+| `fast-deep-equal` | 3.1.3 | MIT | Development | `ajv`, `eslint` |
+| `fast-json-stable-stringify` | 2.1.0 | MIT | Development | `ajv` |
+| `fast-levenshtein` | 2.0.6 | MIT | Development | `optionator` |
+| `fdir` | 6.5.0 | MIT | Development | `tinyglobby` |
+| `file-entry-cache` | 11.1.5 | MIT | Development | `eslint` |
+| `find-up` | 5.0.0 | MIT | Development | `eslint` |
+| `flat-cache` | 6.1.23 | MIT | Development | `file-entry-cache` |
+| `flatted` | 3.6.1 | ISC | Development | `flat-cache` |
+| `gensync` | 1.0.0-beta.2 | MIT | Development | `@babel/core` |
+| `glob-parent` | 6.0.2 | ISC | Development | `eslint` |
+| `hashery` | 1.5.1 | MIT | Development | `@cacheable/utils`, `@keyv/bigmap` |
+| `hermes-estree` | 0.25.1 | MIT | Development | `hermes-parser` |
+| `hermes-parser` | 0.25.1 | MIT | Development | `eslint-plugin-react-hooks` |
+| `hookified` | 1.15.1 | MIT | Development | `@cacheable/memory`, `@keyv/bigmap`, `cacheable`, `flat-cache`, `hashery`, `qified` |
+| `hookified` | 2.2.0 | MIT | Development | `@cacheable/memory`, `@keyv/bigmap`, `cacheable`, `flat-cache`, `hashery`, `qified` |
+| `html-encoding-sniffer` | 7.0.0 | MIT | Development | `jsdom` |
+| `ignore` | 5.3.2 | MIT | Development | `@typescript-eslint/eslint-plugin`, `eslint` |
+| `ignore` | 7.0.18 | MIT | Development | `@typescript-eslint/eslint-plugin`, `eslint` |
+| `imurmurhash` | 0.1.4 | MIT | Development | `eslint` |
+| `is-alphabetical` | 2.0.1 | MIT | Development | `bcp-47`, `is-alphanumerical` |
+| `is-alphanumerical` | 2.0.1 | MIT | Development | `bcp-47` |
+| `is-decimal` | 2.0.1 | MIT | Development | `bcp-47`, `is-alphanumerical` |
+| `is-extglob` | 2.1.1 | MIT | Development | `is-glob` |
+| `is-glob` | 4.0.3 | MIT | Development | `eslint`, `glob-parent` |
+| `is-potential-custom-element-name` | 1.0.1 | MIT | Development | `jsdom` |
+| `isexe` | 2.0.0 | ISC | Development | `which` |
+| `js-tokens` | 4.0.0 | MIT | Development | `@babel/code-frame` |
+| `jsesc` | 3.1.0 | MIT | Development | `@babel/generator` |
+| `json-schema-traverse` | 0.4.1 | MIT | Development | `ajv` |
+| `json-stable-stringify-without-jsonify` | 1.0.1 | MIT | Development | `eslint` |
+| `json5` | 2.2.3 | MIT | Development | `@babel/core` |
+| `keyv` | 5.6.0 | MIT | Development | `@cacheable/memory`, `@cacheable/utils`, `@keyv/bigmap`, `cacheable` |
+| `levn` | 0.4.1 | MIT | Development | `@eslint/plugin-kit`, `optionator` |
+| `lightningcss` | 1.33.0 | MPL-2.0 | Development | `vite` |
+| `locate-path` | 6.0.0 | MIT | Development | `find-up` |
+| `lru-cache` | 11.6.0 | BlueOak-1.0.0 | Development | `@babel/helper-compilation-targets`, `jsdom` |
+| `lru-cache` | 5.1.1 | ISC | Development | `@babel/helper-compilation-targets`, `jsdom` |
+| `lz-string` | 1.5.0 | MIT | Development | `@testing-library/dom` |
+| `magic-string` | 1.5.1 | MIT | Development | `@vitest/mocker`, `vitest` |
+| `minimatch` | 11.0.17 | BlueOak-1.0.0 | Development | `@eslint/config-array`, `@typescript-eslint/typescript-estree`, `eslint` |
+| `ms` | 2.1.3 | MIT | Development | `debug` |
+| `nanoid` | 3.3.20 | MIT | Development | `postcss` |
+| `natural-compare` | 1.4.0 | MIT | Development | `@typescript-eslint/eslint-plugin`, `eslint` |
+| `node-releases` | 2.0.69 | MIT | Development | `browserslist` |
+| `obug` | 3.0.0 | MIT | Development | `vitest` |
+| `optionator` | 0.9.4 | MIT | Development | `eslint` |
+| `p-limit` | 3.1.0 | MIT | Development | `p-locate` |
+| `p-locate` | 5.0.0 | MIT | Development | `locate-path` |
+| `parse5` | 8.1.1 | MIT | Development | `jsdom`, `parse5-parser-stream` |
+| `parse5-parser-stream` | 8.1.1 | MIT | Development | `jsdom` |
+| `path-exists` | 4.0.0 | MIT | Development | `find-up` |
+| `path-key` | 3.1.1 | MIT | Development | `cross-spawn` |
+| `picocolors` | 1.1.1 | ISC | Development | `@babel/code-frame`, `@testing-library/dom`, `postcss`, `update-browserslist-db` |
+| `picomatch` | 4.0.7 | MIT | Development | `tinyglobby`, `vite`, `vitest`; optional for `fdir` |
+| `postcss` | 8.5.35 | MIT | Development | `vite` |
+| `prelude-ls` | 1.2.1 | MIT | Development | `levn`, `optionator`, `type-check` |
+| `pretty-format` | 27.5.1 | MIT | Development | `@testing-library/dom` |
+| `punycode` | 2.3.1 | MIT | Development | `tr46`, `uri-js` |
+| `qified` | 0.10.1 | MIT | Development | `cacheable` |
+| `react-is` | 17.0.2 | MIT | Development | `pretty-format` |
+| `rolldown` | 1.5.1 | MIT | Development | `vite` |
+| `saxes` | 6.0.0 | ISC | Development | `jsdom` |
+| `semver` | 6.3.2 | ISC | Development | `@babel/core`, `@babel/helper-compilation-targets`, `@typescript-eslint/typescript-estree` |
+| `semver` | 7.8.6 | ISC | Development | `@babel/core`, `@babel/helper-compilation-targets`, `@typescript-eslint/typescript-estree` |
+| `shebang-command` | 2.0.0 | MIT | Development | `cross-spawn` |
+| `shebang-regex` | 3.0.0 | MIT | Development | `shebang-command` |
+| `source-map-js` | 1.3.0 | BSD-3-Clause | Development | `postcss` |
+| `std-env` | 4.3.0 | MIT | Development | `vitest` |
+| `tinybench` | 6.2.5 | MIT | Development | `vitest` |
+| `tinyexec` | 1.5.1 | MIT | Development | `vitest` |
+| `tinyglobby` | 0.2.17 | MIT | Development | `@typescript-eslint/typescript-estree`, `vite`, `vitest` |
+| `tldts` | 7.6.9 | MIT | Development | `tough-cookie` |
+| `tldts-core` | 7.6.9 | MIT | Development | `tldts` |
+| `tough-cookie` | 6.1.1 | BSD-3-Clause | Development | `jsdom` |
+| `tr46` | 7.0.0 | MIT | Development | `whatwg-url` |
+| `ts-api-utils` | 2.5.0 | MIT | Development | `@typescript-eslint/eslint-plugin`, `@typescript-eslint/type-utils`, `@typescript-eslint/typescript-estree` |
+| `type-check` | 0.4.0 | MIT | Development | `levn`, `optionator` |
+| `undici` | 8.14.1 | MIT | Development | `jsdom` |
+| `update-browserslist-db` | 1.4.0 | MIT | Development | `browserslist` |
+| `uri-js` | 4.4.1 | BSD-2-Clause | Development | `ajv` |
+| `w3c-xmlserializer` | 6.0.0 | MIT | Development | `jsdom` |
+| `webidl-conversions` | 8.0.1 | BSD-2-Clause | Development | `jsdom`, `whatwg-url` |
+| `whatwg-mimetype` | 5.0.0 | MIT | Development | `data-urls`, `jsdom` |
+| `whatwg-url` | 17.3.2 | MIT | Development | `data-urls`, `jsdom` |
+| `which` | 2.0.2 | ISC | Development | `cross-spawn` |
+| `why-is-node-running` | 3.2.1 | MIT | Development | `vitest` |
+| `word-wrap` | 1.2.5 | MIT | Development | `optionator` |
+| `xml-name-validator` | 5.0.0 | Apache-2.0 | Development | `jsdom`, `w3c-xmlserializer` |
+| `xmlchars` | 2.2.0 | MIT | Development | `saxes` |
+| `yallist` | 3.1.1 | ISC | Development | `lru-cache` |
+| `yocto-queue` | 0.1.0 | MIT | Development | `p-limit` |
+| `zod` | 4.6.7 | MIT | Development | `eslint-plugin-react-hooks`, `zod-validation-error` |
+| `zod-validation-error` | 4.0.2 | MIT | Development | `eslint-plugin-react-hooks` |
+| `@rolldown/binding-*`, 16 packages, one for each system | 1.5.1 | MIT | Development; only `@rolldown/binding-linux-x64-gnu` is installed here | `rolldown` |
+| `lightningcss-*`, 11 packages, one for each system | 1.33.0 | MPL-2.0 | Development; only `lightningcss-linux-x64-gnu` is installed here | `lightningcss` |
+| `fsevents` | 2.3.3 | MIT | Development, macOS only; not installed here. The only package with an install script | `vite` |
+| `napi-windows-process-start-time` | 0.1.0 | MIT | Development, Windows only; not installed here | `vite` |
 
 ### Playwright documentation
 

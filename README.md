@@ -26,8 +26,8 @@ It addresses a working hypothesis: early signs that a student needs help often s
 
 | State | Scope |
 | --- | --- |
-| In this repository | Python project setup, a settings module, structured logging, a minimal FastAPI service with a health check, and their tests. Requirements, decisions, university profile, workflows, database requirements, system design, roadmap, engineering requirements, standards baseline, governance procedures and license. |
-| Next | The rest of Phase 1: the TypeScript project setup and CI. |
+| In this repository | Python project setup, a settings module, structured logging, a minimal FastAPI service with a health check, a TypeScript front-end project with one plain page, and their tests. Requirements, decisions, university profile, workflows, database requirements, system design, roadmap, engineering requirements, standards baseline, governance procedures and license. |
+| Next | The rest of Phase 1: CI. |
 | Planned for `v1.0.0` | PostgreSQL database, FastAPI service, TypeScript user interface, read-only assistant, policy answers with citations, one approved write with human review, public demo, and the first AWS deployment. |
 | After `v1.0.0` | At-risk insights and readiness for an institutional pilot. |
 
@@ -86,7 +86,7 @@ Nothing is deployed, and no CI workflow exists yet. CI that installs only from t
 
 ## Testing and evaluation
 
-The unit tests cover the settings module, the logging and the health check. They need no network, database or project data. Phase 2 adds integration tests on PostgreSQL with invented data.
+The unit tests cover the settings module, the logging and the health check, and one component test checks that the front-end page shows the product name. They need no network, database or project data. Phase 2 adds integration tests on PostgreSQL with invented data.
 
 The planned assistant will be evaluated for retrieval and answer quality on a question set with a sealed held-out part. No assistant evaluation results exist yet. See [retrieval evaluation](docs/rag-plan.md#retrieval-evaluation) and [answer evaluation](docs/rag-plan.md#answer-evaluation).
 
@@ -101,9 +101,10 @@ The planned assistant will be evaluated for retrieval and answer quality on a qu
 | `src/vora_aip/` | The Python package |
 | `tests/unit/` | Tests that need no network, database or project data |
 | `pyproject.toml`, `uv.lock` | Python dependencies, tool settings and the exact locked versions |
+| `frontend/` | The TypeScript user interface, with its own `package.json` and `package-lock.json` |
 | `data/raw/` | Local folder for the OULAD ZIP, which is not included |
 
-All Python code will live in one package, `vora_aip`, under `src/`, and the user interface in `frontend/`. See the [target layout](docs/project-plan.md#target-repository-layout).
+All Python code lives in one package, `vora_aip`, under `src/`, and the user interface in `frontend/`. See the [target layout](docs/project-plan.md#target-repository-layout).
 
 ### Set up the Python project
 
@@ -170,9 +171,38 @@ The answer is `{"status":"ok"}`. Press Ctrl+C in the first terminal to stop the 
 
 The health check is the only application endpoint so far. Outside production, the API documentation is at `http://127.0.0.1:8000/docs`; that page loads its scripts from a public content delivery network.
 
+### Set up the front end
+
+The front end is a React page built with Vite. It shows the product name only, calls no API and loads nothing from another site. These steps need Linux or WSL and [nvm](https://github.com/nvm-sh/nvm). They were run with Node.js 26.15.1 and npm 11.21.3.
+
+```bash
+cd frontend
+nvm install
+nvm use
+npm ci
+```
+
+`nvm install` reads the Node.js version, 26.15.1, from `.nvmrc`. `npm ci` installs the exact versions in `package-lock.json` and runs no install script, because `.npmrc` turns them off. Another major version of Node.js or npm is refused, and so is a Node.js 26 release before 26.15.1, because those have a critical vulnerability ([reference](docs/references.md#nodejs-cve-2026-143945)). Then run the checks:
+
+```bash
+npm run lint
+npm run format:check
+npm run typecheck
+npm test
+npm run build
+```
+
+The build writes the page to `frontend/dist/`. To open it on this machine:
+
+```bash
+npm run preview
+```
+
+The page is at `http://127.0.0.1:4173/`. Press Ctrl+C to stop it. It is not served by FastAPI yet.
+
 ## Current limitations
 
-- The application features, database, user interface, assistant, approval workflow and public demo are planned, not built.
+- The application features, database, user interface screens, assistant, approval workflow and public demo are planned, not built.
 - There is no CI, container image or cloud deployment.
 - Performance, reliability and security targets are proposed and have not been measured.
 
@@ -217,7 +247,7 @@ Vora is not a registered company or commercial entity. Business environments and
 
 Vora's software systems are designed as real engineering work with production-oriented architecture, security, testing, scalability, maintainability, and cloud deployment practices.
 
-This repository currently holds documents, the Python project setup, a settings module and a FastAPI service with a health check; no Vora AIP feature is built yet. The [current status table](docs/project-plan.md#current-status) separates what is built from what is planned.
+This repository currently holds documents, the Python project setup, a settings module, a FastAPI service with a health check and a front-end project with one plain page; no Vora AIP feature is built yet. The [current status table](docs/project-plan.md#current-status) separates what is built from what is planned.
 
 ## Contributing
 

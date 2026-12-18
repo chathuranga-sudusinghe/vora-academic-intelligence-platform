@@ -1,8 +1,8 @@
 # UI plan
 
-This is the working plan for the Vora AIP user interface: a web front end written in TypeScript and built with Node.js tooling. TypeScript is used from the first screen, and FastAPI provides only the JSON API. Nothing in it is built yet. Its status is Target design / Future work, in the terms of [core §8.1](governance/governance-core.md#81-status-terms).
+This is the working plan for the Vora AIP user interface: a web front end written in TypeScript and built with Node.js tooling. TypeScript is used from the first screen, and FastAPI provides only the JSON API. Only the project setup is built; everything else is Target design / Future work, in the terms of [core §8.1](governance/governance-core.md#81-status-terms).
 
-New ideas go into the [ideas log](#ideas-log) as PROPOSED and become ACCEPTED only when approved. The product-level decisions are D14 and D15 in the [project plan](project-plan.md#decisions).
+New ideas go into the [ideas log](#ideas-log) as PROPOSED and become ACCEPTED only when approved. The product-level decisions are D14, D15 and D39 in the [project plan](project-plan.md#decisions).
 
 ## Contents
 
@@ -31,11 +31,11 @@ Out of scope: the business rules, authorization and data access. They stay in th
 
 ## Today
 
-No user interface exists yet. There is no Node.js project in this repository.
+The TypeScript project in `frontend/` shows one plain page with the product name. It calls no API, loads nothing from another site and has one component test. Its checks pass locally; CI does not run them yet. No screen of the product exists. The set-up steps are in the [README](../README.md#set-up-the-front-end).
 
 ## Proposed architecture
 
-PROPOSED. A single-page application in TypeScript, using React, built with Vite. Node.js is used only to build and test it; production serves the built static files, so there is no second server runtime to patch and scale.
+ACCEPTED (D39): a single-page application in TypeScript, using React, built with Vite, with Node.js used only to build and test it. PROPOSED: the rest of this section, including how the built files are served. Production would serve them as static files, so there is no second server runtime to patch and scale.
 
 ```mermaid
 flowchart LR
@@ -55,20 +55,32 @@ Alternative considered: Next.js with its own Node.js server, which can render pa
 
 ## Tooling
 
-PROPOSED, each item needs approval as a development or runtime dependency under the Tier 2 rule in `AGENTS.md`.
+The first six rows are set up (D39, ACCEPTED 2026-12-18). The others are PROPOSED and added later, and each new package needs approval under the Tier 2 rule in `AGENTS.md`. The exact versions are in `frontend/package-lock.json`, and each package's version, license and reason is in the [references](references.md#front-end-packages-of-the-project).
 
-| Purpose | Proposed tool |
+| Purpose | Tool |
 |---|---|
-| Language | TypeScript with `strict` mode on |
-| Runtime for build and tests | Node.js, an active long-term support (LTS) release, pinned in `.nvmrc` and the `engines` field |
-| Package manager and lock file | npm with a committed `package-lock.json`; CI installs with `npm ci`, the same rule as `uv.lock` (D11, Vora's internal rule M-11) |
-| Framework and build | React and Vite |
+| Language | TypeScript 6.0 with `strict` mode and further strict options on |
+| Runtime for build and tests | Node.js 26 LTS, from 26.15.1, in `.nvmrc`; `devEngines` makes npm refuse an older release or another major version. `engines` states the same range, and `engine-strict` makes npm refuse a dependency that does not support the Node.js release in use. Earlier 26 releases have a critical vulnerability ([reference](references.md#nodejs-cve-2026-143945)) |
+| Package manager and lock file | npm 11 with a committed `package-lock.json`; installs use `npm ci`, the same rule as `uv.lock` (D11, Vora's internal rule M-11). `ignore-scripts=true` in `.npmrc` stops package install scripts |
+| Framework and build | React 19 and Vite 8 |
+| Lint and format | ESLint 10 with `typescript-eslint` (strict rules) and the React hooks rules; Prettier with its default style |
+| Unit and component tests | Vitest 5, Testing Library and jsdom |
 | API types | Generated from the FastAPI OpenAPI schema |
-| Lint and format | ESLint and Prettier |
-| Unit and component tests | Vitest and Testing Library |
 | End-to-end tests | Playwright, against a local stack with invented data only |
 | Accessibility checks | axe, run in the component and end-to-end tests |
 | Dependency updates | Dependabot, with `npm audit` in CI |
+
+Options not taken:
+
+- **pnpm** instead of npm: faster and stricter about undeclared packages, but it is one more tool to install and pin. npm comes with Node.js and its lock file is enough for one project.
+- **TypeScript 7**, the new native compiler: `typescript-eslint` 8.76 accepts only TypeScript below 6.1, and support is planned only for TypeScript 7.1 or later. TypeScript 6.0 is reported to receive only security and serious fixes, so this is reviewed when `typescript-eslint` supports TypeScript 7, and before `v1.0.0`.
+- **Node.js 24**: also a long-term support release, but in maintenance since October 2026, with support ending in April 2028. Node.js 26 is the active release, supported until April 2029.
+- **Jest** instead of Vitest: it would need its own TypeScript and module set-up. Vitest uses the Vite configuration.
+- **`eslint-plugin-react`**: reported not to support ESLint 10 yet, and TypeScript and the hooks rules already cover the main problems.
+- **The `recommended` set of the React hooks plugin**: from version 7 it also turns on the React Compiler rules. Only the two hooks rules are on until the compiler is considered.
+- **`@types/node`, `globals` and `@testing-library/jest-dom`**: not needed yet, so they are left out.
+
+The only runtime dependencies are `react`, `react-dom` and `scheduler`. Every other package is used to build, check and test. Vite also adds a small piece of its own code to the built page, to load modules.
 
 ## Theme and logo
 
@@ -163,7 +175,7 @@ The front end checks run on every pull request with no database and no network b
 
 PROPOSED.
 
-1. Set up the TypeScript project, its tooling and its CI checks (Phase 1).
+1. Set up the TypeScript project and its tooling (Phase 1, done), then its CI checks (Phase 1).
 2. Build the JSON API for sign-in and records, with tests (Phase 2).
 3. Build the theme, then the sign-in, records, module, staff access, dashboard and export screens (Phase 3).
 4. Build the assistant screens (Phase 5), the escalation queue (Phase 6) and the approval queue (Phase 7), each with the API it uses.
@@ -173,12 +185,9 @@ PROPOSED.
 | Question | Needed before |
 |---|---|
 | Whether AWS hosting keeps the front end and the API on one origin; how the generated types are backed by runtime contract checks | Phase 4 design (see the [first assistant release checklist](project-plan.md#first-assistant-release-checklist)) |
-| React with Vite, or another framework | Setting up the front end |
-| npm or pnpm | Setting up the front end |
 | Light outline or light plate behind the logo in the dark theme | The first screen |
 | Which chart library, if any | Building the dashboard |
-| Whether Vora's internal Engineering and Cloud Standard has front-end or Node.js rules (the parts read so far do not cover this) | Setting up the front end |
-| `AGENTS.md` has a rule set for Python projects only; a Node.js and TypeScript rule set is needed | Setting up the front end |
+| Whether Vora's internal Engineering and Cloud Standard has front-end or Node.js rules (the parts read so far do not cover this; the front end was set up without them) | CI for the front end |
 | Whether the guided tour is built in or a separate page | Building the demo |
 | Where the static files are served from in AWS: the web service, or a CDN such as CloudFront | Phase 4 design |
 
@@ -186,7 +195,7 @@ PROPOSED.
 
 | Idea | Why it might help | Status |
 |---|---|---|
-| React single-page application built with Vite, Node.js at build time only | One production runtime; sessions stay in FastAPI | PROPOSED (recommended) |
+| React single-page application built with Vite, Node.js at build time only | One production runtime; sessions stay in FastAPI | Set up in Phase 1; decision D39 |
 | Next.js with a Node.js server | Server rendering and a back end for the front end | PROPOSED (not recommended for now) |
 | A shared component library with a design system | Consistent screens and accessible components | PROPOSED |
 | One-click demo user: the Demo button signs the visitor in automatically as a temporary demo user with a chosen role (for example tutor or administrator), so the visitor sees what that role can do; no username or password is published, and the user exists only in the visitor's demo sandbox | Gives the feel of a demo login while keeping the separate demo (D15), and shows how roles differ | PROPOSED |
