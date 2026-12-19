@@ -560,7 +560,8 @@ Three separate GitHub Actions workflows, as the standard requires: CI verifies, 
 
 The first version is one file, [`ci.yml`](../.github/workflows/ci.yml), for pull requests to `dev` and `main` and for pushes to them. It has four jobs: the Python checks, the front-end checks, a dependency scan, and a `CI gate` job that passes only when the other three succeed. The gate is the one check that is required before a merge.
 
-- **Simpler than the diagram.** It has no change detection and no reusable workflows, because a few short jobs do not need them. Every job runs every time. This is reviewed when the infrastructure checks are added in Phase 4, or earlier if a run becomes slow. Whether the internal standard's orchestration rules (M-50 to M-53) allow one file is still to be confirmed, before Phase 1 is accepted.
+- **Simpler than the diagram.** It has no change detection and no reusable workflows, because a few short jobs do not need them. Every job runs every time. This is reviewed when the infrastructure checks are added in Phase 4, or earlier if a run becomes slow. The internal standard allows one file: its rules for an orchestrator workflow (M-50 to M-52) do not apply, because there is none, and permissions are already set per job (M-53). With more than two checking jobs it recommends an orchestrator, so this choice is a [deviation from a recommended default](planning/framework-adoption.md#internal-standard), not an exception.
+- **What counts as the Python build.** `uv sync --locked` builds the `vora_aip` package with its build backend and installs it in editable mode. This is the Python build that Phase 1 requires. CI does not build or publish a distribution wheel, because the package is not published.
 - **Pushes are checked too.** A squash merge creates a new commit, so that commit gets its own result (INT-2).
 - **Fixed versions.** The runner is `ubuntu-24.04`, whose Python 3.12.3 matches local development; `ubuntu-26.04` has Python 3.14. uv has an exact version, Node.js comes from `.nvmrc`, and each action is pinned to a full commit SHA. GitHub now prefers a workflow lock file, which also verifies the source repository of each action and covers actions called by other actions. Full SHA pins were chosen because a lock file needs a separate command-line extension, and there are only three actions, none of which calls another.
 - **No dependency cache.** A cache adds a way to tamper with a run. It is considered only if runs become slow.
@@ -659,11 +660,11 @@ Status terms follow [core §8.1](governance/governance-core.md#81-status-terms).
 | Component | Status |
 |---|---|
 | Plan, university profile, workflows, system design, database requirements, standards baseline, engineering requirements and governance rules | Drafted. After the first commit, they change through reviewed pull requests |
-| Python project setup: package, settings module, lock file and first tests | Locally validated (Phase 1) |
-| Structured logging on standard output: JSON, and readable text in `local` | Locally validated (Phase 1) |
-| TypeScript project setup: one plain page, lock file, checks and one component test | Locally validated (Phase 1) |
+| Python project setup: package, settings module, lock file and first tests | CI validated (Phase 1): [run 50470609384](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50470609384) |
+| Structured logging on standard output: JSON, and readable text in `local` | CI validated (Phase 1): [run 50470609384](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50470609384) |
+| TypeScript project setup: one plain page, lock file, checks and one component test | CI validated (Phase 1): [run 50470609384](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50470609384) |
 | PostgreSQL database in Docker | Target design (Phase 2) |
-| FastAPI service: creation from validated settings, and the health check | Locally validated (Phase 1) |
+| FastAPI service: creation from validated settings, and the health check | CI validated (Phase 1) by tests in the same process: [run 50470609384](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50470609384). The start of the real server was checked locally only |
 | FastAPI service: every other route | Target design (from Phase 2) |
 | LangGraph assistant, RAG, approval workflow | Target design |
 | TypeScript front-end screens ([UI plan](ui-plan.md)) | Target design (from Phase 3) |
@@ -817,4 +818,4 @@ The sources behind each decision are listed in [`references.md`](references.md),
 - the AWS documentation for GitHub Actions OIDC federation, ECS on Fargate, RDS for PostgreSQL (including the pgvector extension) and Secrets Manager
 - the privacy rules that apply to a pilot institution
 
-This plan applies Vora's internal Engineering and Cloud Standard in the parts listed in `references.md`, and two rules of the Responsible AI Use Policy (AIM-63 and AIM-64). The remaining parts of the standard are reviewed before Phase 1 is accepted, the rest of the policy before Phase 5, and the RAG ingestion boundaries before Phase 6.
+This plan applies Vora's internal Engineering and Cloud Standard in the parts listed in `references.md`, and two rules of the Responsible AI Use Policy (AIM-63 and AIM-64). The standard was read in full by 2026-12-19, and the [adoption record](planning/framework-adoption.md#internal-standard) holds the result. The rest of the policy is reviewed before Phase 5, and the RAG ingestion boundaries before Phase 6.

@@ -2,12 +2,13 @@
 
 This record applies the [AI/ML Engineering Framework v3.0.0](https://github.com/chathuranga-sudusinghe/ai-ml-engineering-framework/tree/v3.0.0/framework) (commit `88e7282fa96a0220a0846884f336ae12cbb0afe8`) to Vora Academic Intelligence Platform (Vora AIP). It states which requirement families apply, the project criterion for each, where the design is, and the phase that must supply the evidence. Chathuranga Sudusinghe accepts each result.
 
-**Status:** Adopted on 2026-12-17. The requirements are selected and mapped. The Phase 1 evidence so far, such as the CI checks and the dependency scan, is recorded in the [current status table](../project-plan.md#current-status) and still awaits acceptance. No application feature is built, so the evidence for every criterion that needs one is **unavailable**. A criterion passes only when its phase records a result for an exact revision.
+**Status:** Adopted on 2026-12-17. The requirements are selected and mapped. The [Phase 1 results](#phase-1-results) are recorded. No application feature is built, so the evidence for every criterion that needs one is **unavailable**. A criterion passes only when its phase records a result for an exact revision.
 
 ## Contents
 
 - [Applicability](#applicability)
 - [Criteria](#criteria)
+- [Phase 1 results](#phase-1-results)
 - [How a phase uses this record](#how-a-phase-uses-this-record)
 - [Decisions and the evidence they need](#decisions-and-the-evidence-they-need)
 - [Protected evaluation](#protected-evaluation)
@@ -65,7 +66,7 @@ IDs are stable. "Design" points to the [project plan](../project-plan.md) (BR an
 | DATA-2 | Counts, keys and totals after import match the source files. Missing, duplicate and orphan rows are reported, never silently fixed | [Application design rules](../project-plan.md#application-design-rules) | Phase 2 |
 | DATA-3 | Each use of personal data has a purpose, a minimum set of fields, a destination and a retention limit | BR8, BR15, BR23, [Outbound data](../project-plan.md#outbound-data) | Phases 5 and 9 |
 | DATA-4 | Known gaps and biases of the dataset are written down, and claims are limited to what it can support | [Pilot-ready assumptions](../project-plan.md#pilot-ready-assumptions) | Phases 2 and 8 |
-| INT-1 | The JSON API has one versioned contract. The front-end types come from it, and malformed input is rejected in tests | D14, [UI plan](../ui-plan.md#proposed-architecture) | Phases 1 to 3 |
+| INT-1 | The JSON API has one versioned contract. The front-end types come from it, and malformed input is rejected in tests | D14, [UI plan](../ui-plan.md#proposed-architecture) | Phases 2 and 3 |
 | INT-2 | Every build and evaluation run can be traced to its commit, lock files, container digest, schema, prompts, tool definitions, model and index versions | D11, BR18 | Phases 1, 5 and 6 |
 | INT-3 | Dependencies are locked and scanned. Each finding has an owner, a decision and a review date | [Delivery pipelines](../project-plan.md#delivery-pipelines) | Phase 1, then each release |
 
@@ -106,6 +107,19 @@ IDs are stable. "Design" points to the [project plan](../project-plan.md) (BR an
 | OPS-3 | Drift, a stale policy or an old dataset has a trigger for review, a named person who decides, and a recorded choice: keep, refresh or replace | BR18, BR19 | Phase 6, then each release |
 | CHANGE-1 | A change of model, prompt, tool, corpus, index or schema lists what it affects, repeats those checks before promotion, and keeps a way back | BR18 | Each assistant release |
 | CHANGE-2 | Retiring a component covers its data, access, retention and the people who depend on it | BR8 | Each retirement |
+
+## Phase 1 results
+
+**Acceptance:** Chathuranga Sudusinghe accepts Phase 1 by merging the pull request for issue #20 into `dev`. The results apply to commit `238d533`, whose checks passed on `dev` on 2026-12-19 in [run 50470609384](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50470609384).
+
+| ID | Result | Evidence and limits |
+| --- | --- | --- |
+| REQ-1 | Pass | Each of the 25 [business requirements](../project-plan.md#business-requirements) has an origin and a check tied to a phase, a release or a gate. Phase 1 changed none of them |
+| ARCH-1 | Pass | The Phase 1 choices have their reasons: the package (D2), uv (D11), the front end (D14, D39), and CI and its scanners in the [delivery pipelines](../project-plan.md#delivery-pipelines) |
+| ADOPT-1 | Pass | Versions, exceptions, settings and evidence are in the [adoption record](framework-adoption.md). The [internal standard](framework-adoption.md#internal-standard) is reviewed, and the departures from its recommended defaults are accepted. The enabled Dependabot rule is identified and stays on. Checks that are still open are listed in that record |
+| INT-1 | Inapplicable | Due in Phases 2 and 3. It was first due from Phase 1, but the only route in Phase 1 is the health check. The records API, which is the contract between the two parts, starts in Phase 2 |
+| INT-2 | Pass | Each CI run belongs to one commit, installs from the lock files, and prints the commit and tool versions. Container digests, schema, prompts and models do not exist yet |
+| INT-3 | Pass | In that run, `uv audit` found no known vulnerability in 33 packages, and `npm audit` found none at any level. A vulnerability service that answers incompletely was not tested |
 
 ## How a phase uses this record
 

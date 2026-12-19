@@ -2,6 +2,8 @@
 
 Sources that the documents in this repository rely on, grouped by topic. Each entry records the version, what was checked, why the source matters and where it is used. An entry is added when a document or code first relies on a source. A new version of a source gets its own entry.
 
+Many sources gave ideas, and a listed source does not have to be read in full. A reading set for a phase covers only the part that the work in that phase depends on.
+
 Each entry starts its verification line with one status. The [standards baseline](standards-baseline.md) uses the same terms.
 
 | Status | Meaning |
@@ -135,9 +137,9 @@ Each entry starts its verification line with one status. The [standards baseline
 - **Publisher:** Vora, internal operating documents (private repository)
 - **Version or date:** version 1.3, effective 2026-09-14, last reviewed 2026-09-17
 - **Link:** none; the document is private
-- **Access date:** 2026-11-28
-- **Verification:** Partly read: Parts 0, 2, 4, 5, 6 (6.1 to 6.5), 8, 9, 10 (10.1 to 10.3), 11, 12, 13, 14 and 16.1. Parts 1, 3, 7, 15 and 16.2 are read before Phase 1 is accepted
-- **Purpose:** Vora's internal rules for the cloud platform (AWS, M-01, M-02), the recommended stack (R-01 to R-07), separate CI, deployment and Terraform workflows (M-07 to M-33, R-29), the shared state platform and its ownership (M-34 to M-36), domains and certificates (M-38 to M-41, R-49), the GitHub Actions orchestration model (M-50 to M-53), cloud identity and project access boundaries (M-54 to M-65, R-64), the security baseline (M-66 to M-70), environments (M-71 to M-74, R-71), releases (M-75 to M-77, R-25, R-73), observability and cost (M-78 to M-80, R-75, R-80) and deviations (Part 16). Rules are mandatory, recommended or project-specific, and the project records its own choices.
+- **Access date:** 2026-11-28 and 2026-12-19
+- **Verification:** Read: Parts 0, 2, 4, 5, 6 (6.1 to 6.5), 8, 9, 10 (10.1 to 10.3), 11, 12, 13, 14 and 16.1 on 2026-11-28; Parts 1, 3, 7, 15 and 16.2 on 2026-12-19, when Parts 4 and 9 were read again for the CI workflow
+- **Purpose:** Vora's internal rules for the cloud platform (AWS, M-01, M-02), the recommended stack (R-01 to R-07), separate CI, deployment and Terraform workflows (M-07 to M-33, R-29), the shared state platform and its ownership (M-34 to M-36), repository, branch and test practice (M-03 to M-06, R-08 to R-17), domains and certificates (M-38 to M-41, R-49), the GitHub Actions orchestration model (M-50 to M-53), cloud identity and project access boundaries (M-54 to M-65, R-64), the security baseline (M-66 to M-70), environments (M-71 to M-74, R-71), releases (M-75 to M-77, R-25, R-73), observability and cost (M-78 to M-80, R-75, R-80) and deviations (Part 16). Rules are mandatory, recommended or project-specific, and the project records its own choices.
 - **Used in:** `docs/project-plan.md` (decisions D5 and D6, AWS deployment, delivery pipelines, governance, Phase 4), `docs/planning/framework-adoption.md`
 
 ### Vora Responsible AI Use Policy (internal)
@@ -234,8 +236,8 @@ Each entry starts its verification line with one status. The [standards baseline
 - **Publisher:** Conventional Commits contributors
 - **Version or date:** 1.0.0
 - **Link:** https://www.conventionalcommits.org/en/v1.0.0/
-- **Access date:** none yet
-- **Verification:** To read before Phase 1 is accepted. The format is already used for commits
+- **Access date:** 2026-12-19, through web search
+- **Verification:** Summary checked. Found: a type, a colon with a space and a description are required; a scope in parentheses is optional; types other than `feat` and `fix` are allowed; a breaking change is marked with `!` or a `BREAKING CHANGE` footer. That is enough for this use, so no further reading is planned
 - **Purpose:** commit message format
 - **Used in:** `AGENTS.md`; `CONTRIBUTING.md`
 
@@ -725,8 +727,8 @@ Needed by those packages:
 - **Publisher:** Microsoft
 - **Version or date:** living documentation; no version recorded
 - **Link:** https://www.typescriptlang.org/tsconfig/#strict
-- **Access date:** none yet
-- **Verification:** To read before Phase 1 is accepted. The type check of the front end runs with `strict` on
+- **Access date:** 2026-12-19, through web search
+- **Verification:** Summary checked. Found: `strict` turns on the whole family of strict checks, each of which can be turned off; a later TypeScript version may add checks to it; it is on by default from TypeScript 6.0. The project sets it explicitly. That is enough for this use, so no further reading is planned
 - **Purpose:** the type-checking setting for the front end (D14)
 - **Used in:** `frontend/tsconfig.json`; `docs/ui-plan.md` (proposed architecture, tooling, testing); `docs/project-plan.md` (decisions)
 
@@ -791,8 +793,8 @@ Needed by those packages:
 - **Publisher:** npm, Inc. (GitHub)
 - **Version or date:** living documentation; the tool used was npm 11.21.3
 - **Link:** https://docs.npmjs.com/cli/configuring-npm/package-json; https://docs.npmjs.com/cli/using-npm/config
-- **Access date:** none yet
-- **Verification:** To read before Phase 1 is accepted. Checked by use instead: on 2026-12-18, `npm ci` with Node.js 24.19.0 stopped with `EBADDEVENGINES` before it installed anything. The lock file shows that the only package with an install script is `fsevents`, which is for macOS only. `npm config get ignore-scripts` in `frontend/` returned `true`. `engine-strict` was not tested on its own, because `devEngines` stopped the install first. A review on 2026-12-18 found in the npm 11.21.3 source that npm skips the project's own `engines` check when `devEngines` is present; this was not confirmed separately
+- **Access date:** 2026-12-19, through web search
+- **Verification:** Summary checked. Found: `engine-strict` and `ignore-scripts` are off by default; `engines` only gives a warning unless `engine-strict` is on; `devEngines` is for people who work on the project, and its `onFail` is `error` by default; with `ignore-scripts`, a command such as `npm test` still runs its own script. The search did not show how `engine-strict` and `devEngines` work together. That is enough for this use, so no further reading is planned. Also checked by use: on 2026-12-18, `npm ci` with Node.js 24.19.0 stopped with `EBADDEVENGINES` before it installed anything. The lock file shows that the only package with an install script is `fsevents`, which is for macOS only. `npm config get ignore-scripts` in `frontend/` returned `true`. `engine-strict` was not tested on its own, because `devEngines` stopped the install first. A review on 2026-12-18 found in the npm 11.21.3 source that npm skips the project's own `engines` check when `devEngines` is present; this was not confirmed separately
 - **Purpose:** refusing a Node.js release before 26.15.1 and another major version of Node.js or npm, and running no package install script
 - **Used in:** `frontend/package.json`; `frontend/.npmrc`; `AGENTS.md`; `README.md`; `docs/ui-plan.md` (tooling)
 
@@ -1553,6 +1555,17 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Verification:** Summary checked. Found: `uv` is a supported ecosystem, listed with version 0.11; `monthly` is a valid interval; `default-days` sets the wait after a release, from 1 to 90 days; groups take `minor`, `patch` and `major`; `ignore` takes `version-update:semver-*` values. A change in Dependabot's repository moves its uv to 0.13.4, and a note of another project from November 2026 reports 0.13.7; the log of the first run in this repository, on 2026-12-19, also shows uv 0.13.7. A review on 2026-12-19 reported that the wait is documented for all three ecosystems. Not confirmed: the `commit-message` option
 - **Purpose:** monthly version updates
 - **Used in:** `.github/dependabot.yml`; `CONTRIBUTING.md`; `docs/project-plan.md` (delivery pipelines); `docs/planning/framework-adoption.md` (verification)
+
+### Dependabot: auto-triage rules
+
+- **Title:** GitHub documentation, "Dependabot auto-triage rules" and "Using GitHub preset rules to prioritize Dependabot alerts"
+- **Publisher:** GitHub
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://docs.github.com/en/code-security/concepts/supply-chain-security/dependabot-auto-triage-rules; https://docs.github.com/en/code-security/dependabot/dependabot-auto-triage-rules/using-github-preset-rules-to-prioritize-dependabot-alerts
+- **Access date:** 2026-12-19, through web search
+- **Verification:** Summary checked. Found: a GitHub preset dismisses certain low-impact alerts for npm packages used only in development; it is on by default for public repositories; dismissed alerts stay listed and can be reopened. The settings page, read on 2026-12-19, shows that this preset is the rule enabled in this repository
+- **Purpose:** what the enabled auto-triage rule may hide
+- **Used in:** `docs/planning/framework-adoption.md` (repository settings)
 
 ### GitHub Actions: status check functions
 

@@ -66,7 +66,7 @@ The first six rows are set up (D39, ACCEPTED 2026-12-18), and so is the last one
 | Lint and format | ESLint 10 with `typescript-eslint` (strict rules) and the React hooks rules; Prettier with its default style |
 | Unit and component tests | Vitest 5, Testing Library and jsdom |
 | API types | Generated from the FastAPI OpenAPI schema |
-| End-to-end tests | Playwright, against a local stack with invented data only |
+| End-to-end tests | Playwright, against a local stack with invented data only. Vora's internal standard recommends a separate `e2e/` folder for them (R-15) |
 | Accessibility checks | axe, run in the component and end-to-end tests |
 | Dependency scan and updates | `npm audit` in CI, which fails on a high or critical vulnerability. Dependabot alerts are on, and Dependabot is set to propose version updates once a month, with patch updates only for TypeScript |
 
@@ -169,6 +169,8 @@ Target: WCAG 2.2 Level AA for full pages and complete processes, checked before 
 
 ## Testing
 
+Vora's internal Engineering and Cloud Standard has no rule for Node.js, npm or TypeScript. Its front-end defaults cover static hosting on AWS (R-01), component tests next to the code they test (R-14), which this project follows, and a separate folder for end-to-end tests (R-15).
+
 The front-end checks run on pull requests to `dev` and `main`, and on pushes to them, with no database: type check, lint, format check, unit and component tests, and the production build. They need no network; only the package install before them does. The dependency scan is a separate CI job that contacts public vulnerability services. The planned end-to-end tests need the full local stack with a loaded database, so they will follow the same rule as the database checks: started by hand (D9).
 
 ## Build order
@@ -187,7 +189,6 @@ PROPOSED.
 | Whether AWS hosting keeps the front end and the API on one origin; how the generated types are backed by runtime contract checks | Phase 4 design (see the [first assistant release checklist](project-plan.md#first-assistant-release-checklist)) |
 | Light outline or light plate behind the logo in the dark theme | The first screen |
 | Which chart library, if any | Building the dashboard |
-| Whether Vora's internal Engineering and Cloud Standard has front-end or Node.js rules (the parts applied so far have none; the remaining parts are still to be reviewed) | The end of Phase 1 |
 | Whether the guided tour is built in or a separate page | Building the demo |
 | Where the static files are served from in AWS: the web service, or a CDN such as CloudFront | Phase 4 design |
 
