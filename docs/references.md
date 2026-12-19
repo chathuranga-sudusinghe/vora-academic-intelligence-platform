@@ -652,16 +652,49 @@ Each entry starts its verification line with one status. The [standards baseline
 - **Purpose:** the claim token in the work-queue example
 - **Used in:** `docs/project-plan.md` (model-call resilience and work queue)
 
+### psycopg 3: installation and connection pools
+
+- **Title:** psycopg 3 documentation, "Installation", "Connection pools" and the `psycopg_pool` reference
+- **Publisher:** The Psycopg Team
+- **Version or date:** living documentation; the packages used are psycopg 3.3 and psycopg-pool 3.3
+- **Link:** https://www.psycopg.org/psycopg3/docs/basic/install.html; https://www.psycopg.org/psycopg3/docs/advanced/pool.html; https://www.psycopg.org/psycopg3/docs/api/pool.html
+- **Access date:** 2026-12-20, through web search
+- **Verification:** Summary checked. Found: the binary package is recommended for most users and holds its own client library, while a build linked to the system library is preferred for a production site; an asynchronous pool is opened with `async with` and not in its constructor; waiting for a connection ends with `PoolTimeout`; `check` tests a connection before it is handed out; failed attempts are repeated with growing waits until `reconnect_timeout`
+- **Purpose:** the PostgreSQL driver, the pool and its limits
+- **Used in:** `docs/project-plan.md` (D41); `src/vora_aip/db/pool.py`
+
+### Alembic: configuration and offline mode
+
+- **Title:** Alembic documentation, "Configuration", "Runtime Objects" and "Generating SQL Scripts (a.k.a. "Offline Mode")"
+- **Publisher:** SQLAlchemy project
+- **Version or date:** Alembic 1.20.1, October 2026
+- **Link:** https://alembic.sqlalchemy.org/en/latest/api/config.html; https://alembic.sqlalchemy.org/en/latest/api/runtime.html; https://alembic.sqlalchemy.org/en/latest/offline.html
+- **Access date:** 2026-12-20, through web search
+- **Verification:** Summary checked. Found: `--sql` prints the SQL without a connection, and `is_offline_mode()` reports it; `cmd_opts` holds the options of the command line; version 1.20 needs SQLAlchemy 2.0 or later
+- **Purpose:** the migration tool and its set-up
+- **Used in:** `docs/project-plan.md` (D42); `alembic.ini`; `migrations/env.py`
+
+### PostgreSQL 18: client timeouts
+
+- **Title:** PostgreSQL 18 documentation, "Client Connection Defaults" and "Database Connection Control Functions"
+- **Publisher:** PostgreSQL Global Development Group
+- **Version or date:** PostgreSQL 18
+- **Link:** https://www.postgresql.org/docs/18/runtime-config-client.html; https://www.postgresql.org/docs/18/libpq-connect.html
+- **Access date:** 2026-12-20, through web search
+- **Verification:** Summary checked. Found: `statement_timeout` stops a statement that runs too long, and `lock_timeout` one that waits too long for a lock; `connect_timeout` is in seconds and applies to each host
+- **Purpose:** the time limits of the service and the migrations
+- **Used in:** `src/vora_aip/db/pool.py`; `migrations/env.py`
+
 ### Python packages of the project
 
 - **Title:** the packages named in `pyproject.toml`, with the versions locked in `uv.lock`
 - **Publisher:** see the table; downloaded from the Python Package Index (https://pypi.org)
-- **Version or date:** as locked on 2026-12-17
+- **Version or date:** as locked on 2026-12-17; the database packages as locked on 2026-12-20
 - **Link:** https://pypi.org/project/ followed by the package name
-- **Access date:** 2026-12-17
-- **Verification:** Partly read: the version and the license of each installed package were read from its metadata. The license of `uv_build` was found on its PyPI page through web search. The license of `colorama` was reported by a review on 2026-12-17 and not checked here. The license of `httpx2-jsfetch` was found through web search in its source repository (https://github.com/hoodmane/httpx2-jsfetch), and a review on 2026-12-17 reported the same from its PyPI metadata; its PyPI page was not opened here. The license texts were not read
+- **Access date:** 2026-12-17; 2026-12-20 for the database packages
+- **Verification:** Partly read: the version and the license of each installed package were read from its metadata. The license of `uv_build` was found on its PyPI page through web search. The license of `colorama` was reported by a review on 2026-12-17 and not checked here. The license of `httpx2-jsfetch` was found through web search in its source repository (https://github.com/hoodmane/httpx2-jsfetch), and a review on 2026-12-17 reported the same from its PyPI metadata; its PyPI page was not opened here. The license of `tzdata` was reported by a review on 2026-12-20, from its PyPI page, and not checked here. The license texts were not read
 - **Purpose:** see the table
-- **Used in:** `pyproject.toml`; `uv.lock`; `src/vora_aip/`; `tests/unit/`
+- **Used in:** `pyproject.toml`; `uv.lock`; `src/vora_aip/`; `migrations/`; `tests/`
 
 Named in `pyproject.toml`:
 
@@ -672,6 +705,10 @@ Named in `pyproject.toml`:
 | `pydantic` | 2.14.4 | MIT | Runtime | Validates settings now, and API data later |
 | `pydantic-settings` | 2.16.4 | MIT | Runtime | Reads settings from the environment, so that no secret is written in code |
 | `structlog` | 26.1.0 | MIT or Apache-2.0 | Runtime | Writes log records with named fields, as JSON or readable text, together with Python's `logging` |
+| `psycopg` | 3.3.10 | LGPL-3.0-only | Runtime | The PostgreSQL driver (D41) |
+| `psycopg-pool` | 3.3.4 | LGPL-3.0-only | Runtime | The connection pool (D41) |
+| `alembic` | 1.20.1 | MIT | Runtime | Runs the database migrations (D42) |
+| `sqlalchemy` | 2.1.10 | MIT | Runtime | Needed by Alembic and used in `migrations/env.py` only |
 | `httpx2` | 2.18.1 | BSD-3-Clause | Development | Needed by the test client, which calls the application without a network |
 | `mypy` | 2.5.0 | MIT | Development | Type checks |
 | `pytest` | 9.2.0 | MIT | Development | Tests |
@@ -692,7 +729,11 @@ Needed by those packages:
 | `annotated-types` | 0.8.0 | MIT | Runtime | `pydantic` |
 | `pydantic-core` | 2.50.5 | MIT | Runtime | `pydantic` |
 | `python-dotenv` | 1.2.4 | BSD-3-Clause | Runtime | `pydantic-settings` |
-| `typing-extensions` | 4.16.0 | PSF-2.0 | Runtime | `fastapi`, `starlette`, `anyio`, `opentelemetry-api`, `pydantic`, `pydantic-core`, `pydantic-settings`, `typing-inspection`, `httpx2`, `mypy` |
+| `psycopg-binary` | 3.3.10 | LGPL-3.0-only | Runtime | `psycopg`, through its `binary` extra |
+| `mako` | 1.4.3 | MIT | Runtime | `alembic` |
+| `markupsafe` | 3.0.4 | BSD-3-Clause | Runtime | `mako` |
+| `tzdata` | 2026.6 | Apache-2.0, reported by a review | Runtime, Windows only; not installed here | `psycopg` |
+| `typing-extensions` | 4.16.0 | PSF-2.0 | Runtime | `alembic`, `psycopg`, `psycopg-pool`, `sqlalchemy`, `fastapi`, `starlette`, `anyio`, `opentelemetry-api`, `pydantic`, `pydantic-core`, `pydantic-settings`, `typing-inspection`, `httpx2`, `mypy` |
 | `typing-inspection` | 0.4.5 | MIT | Runtime | `fastapi`, `pydantic`, `pydantic-settings` |
 | `httpcore2` | 2.18.1 | BSD-3-Clause | Development | `httpx2` |
 | `truststore` | 0.10.5 | MIT | Development | `httpx2`, `httpcore2` |

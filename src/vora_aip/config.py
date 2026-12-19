@@ -1,10 +1,12 @@
 """Application settings, read from environment variables that start with ``VORA_AIP_``."""
 
 import logging
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import ValidationError
+from pydantic import Field, SecretStr, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+type RequiredText = Annotated[str, Field(min_length=1)]
 
 
 class SettingsError(Exception):
@@ -12,7 +14,7 @@ class SettingsError(Exception):
 
 
 class Settings(BaseSettings):
-    """Validated settings. ``environment`` has no default, so it is always a deliberate choice.
+    """Validated settings. A setting without a default is always a deliberate choice.
 
     Application code gets its settings from ``load_settings()`` only. Creating this class directly
     can raise a ``ValidationError`` whose ``errors()`` and ``json()`` hold the submitted values.
@@ -27,6 +29,17 @@ class Settings(BaseSettings):
 
     environment: Literal["local", "test", "production"]
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+
+    database_host: RequiredText
+    database_port: int = Field(default=5432, ge=1, le=65535)
+    database_name: RequiredText
+    database_user: RequiredText
+    database_password: SecretStr = Field(min_length=1)
+
+    # Starting limits for one process. They are tuned from measurements later (D10).
+    database_pool_max_size: int = Field(default=5, ge=1, le=50)
+    database_connect_timeout_seconds: int = Field(default=5, ge=2, le=60)
+    database_statement_timeout_ms: int = Field(default=5000, ge=100, le=60000)
 
 
 def load_settings() -> Settings:
