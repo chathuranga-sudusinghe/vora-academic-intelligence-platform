@@ -122,7 +122,7 @@ Local rules are stricter than the core where they differ: issue writes stay with
 
 ### Repository settings
 
-The Owner applied these on 2026-12-17, after the first push, and the ones for CI on 2026-12-18. "Read" means that the configuration was seen in the GitHub API output or in a screenshot of the settings page. "Reported" means that the Owner confirmed it. No blocked action has been tested on its own.
+The Owner applied these on 2026-12-17, after the first push, and the ones for CI on 2026-12-18. The Dependabot and dependency graph settings were read on 2026-12-19. "Read" means that the configuration was checked on the GitHub settings page or in the GitHub API output. "Reported" means that the Owner confirmed it. No blocked action has been tested on its own.
 
 | Setting | State | Evidence |
 | --- | --- | --- |
@@ -135,9 +135,12 @@ The Owner applied these on 2026-12-17, after the first push, and the ones for CI
 | Tags: no move or deletion, with no bypass | Applied | Read (`release-tag-integrity`) |
 | Release immutability: the files and the tag of a published release are locked. Its title and notes can still be edited | Applied | Read |
 | Secret scanning, push protection and private vulnerability reporting | Applied | Read |
-| Dependabot alerts | Applied | Reported |
-| Dependabot version updates: `.github/dependabot.yml` | Open | Starts when the file reaches `dev`; the first run is not checked |
-| Dependency graph, and whether automatic Dependabot security updates are off | Open | Not checked |
+| Dependabot alerts | Applied | Read |
+| Dependabot version updates for uv, npm and GitHub Actions, from `.github/dependabot.yml` | Applied | Read |
+| Dependency graph | Applied | Read |
+| Automatic Dependabot security updates, and grouped security updates | Off | Read |
+| Dependabot malware alerts, and automatic dependency submission | Off | Read |
+| Dependabot auto-triage rules: one rule is enabled | Open | Read; what the rule does was not checked. It matters because Dependabot alerts are the second check after `uv audit` |
 | Merging a linked pull request does not close its issue | Applied | Reported |
 | Closing keywords in commit messages | Open | Not verified; commits use non-closing references |
 | The repository is opted out of the GitHub Archive Program | Applied | Read |
@@ -183,7 +186,8 @@ The exception does not cover the `v1.0.0` release or any use of institutional da
 | Dependency scan: each command fails on a known high or critical vulnerability, and when its service cannot be reached | Passed locally on 2026-12-19, run by the Owner. With a throwaway lock file, `uv audit` reported 13 vulnerabilities in `urllib3` 1.24.1, including CVE-2019-11324, and `npm audit` a critical one in `lodash` 4.17.11; both ended with exit code 1. With an address that refuses connections, `uv audit` ended with exit code 2 and `npm audit` with 1. |
 | Dependency scan: a vulnerability service that answers incompletely | Open. Not tested; an open uv report says that `uv audit` can then show a clean result |
 | A failing dependency scan makes `CI gate` fail | Passed on 2026-12-19. Commit `a9caf8e` pointed `uv audit` at an address that refuses connections: `Dependency scan` and `CI gate` failed, while `Python` and `Front end` passed ([run 50448082412](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50448082412)). GitHub listed `CI gate` as required and failing, and the merge button was disabled |
-| First Dependabot run for uv, npm and GitHub Actions | Open. This project needs uv 0.13. GitHub's list of supported versions showed 0.11, but changes in Dependabot's own repository point to 0.13.4 or later. The version in use is confirmed by the first run |
+| CI on `dev` after the merge of the dependency scan | Passed on 2026-12-19 for commit `dd58a36` ([run 50450221944](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50450221944)) |
+| First Dependabot run for uv, npm and GitHub Actions | Passed on 2026-12-19: [uv](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50450224817), [npm](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50450224883) and [GitHub Actions](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50450224856). No pull request was opened. The uv log shows uv 0.13.7, which is inside this project's range. The uv and npm logs show newer versions held back by the 7-day wait, and the npm log shows updates of TypeScript ignored. Only extracts of these two logs were read, and the GitHub Actions log was not. The run covers direct dependencies only, so indirect ones are covered by the scan and the alerts |
 | Technical enforcement of Git and GitHub write restrictions | Unverified on each path |
 | Claude Code subagents that skip project instructions | Not used until verified |
 | Independent AI-assisted review of the first commit | Open |
