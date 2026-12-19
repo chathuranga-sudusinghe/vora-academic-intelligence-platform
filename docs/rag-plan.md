@@ -35,7 +35,7 @@ Out of scope: student records. They are never put into the document index; live 
 - **Measurement (D12).** Retrieval is measured with Hit@K, Recall@K, Precision@K and MRR@K, as defined [below](#retrieval-evaluation).
 - **Concurrency (D10).** Retrieval and embedding calls are asynchronous and bounded: pool limits, statement timeouts, and limits on concurrent calls to any hosted embedding service.
 - **Database.** PostgreSQL with pgvector, so documents, vectors, records and assistant checkpoints live in one database. The assistant reads the retrieval surface through its read-only role, with a statement timeout and no fallback account.
-- **Governance.** The corpus follows Vora's internal RAG ingestion boundaries document before anything is ingested. That document has not been read yet.
+- **Governance.** The corpus follows Vora's internal RAG ingestion boundaries document before anything is ingested. Its requirements are reviewed and added to this plan before Phase 6.
 
 ## Pipeline
 

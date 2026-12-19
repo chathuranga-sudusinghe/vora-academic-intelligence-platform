@@ -2,7 +2,7 @@
 
 This record applies the [AI/ML Engineering Framework v3.0.0](https://github.com/chathuranga-sudusinghe/ai-ml-engineering-framework/tree/v3.0.0/framework) (commit `88e7282fa96a0220a0846884f336ae12cbb0afe8`) to Vora Academic Intelligence Platform (Vora AIP). It states which requirement families apply, the project criterion for each, where the design is, and the phase that must supply the evidence. Chathuranga Sudusinghe accepts each result.
 
-**Status:** Adopted on 2026-12-17. The requirements are selected and mapped. Nothing is built, so the evidence for every criterion about the working system is **unavailable**. A criterion passes only when its phase records a result for an exact revision.
+**Status:** Adopted on 2026-12-17. The requirements are selected and mapped. The Phase 1 evidence so far, such as the CI checks and the dependency scan, is recorded in the [current status table](../project-plan.md#current-status) and still awaits acceptance. No application feature is built, so the evidence for every criterion that needs one is **unavailable**. A criterion passes only when its phase records a result for an exact revision.
 
 ## Contents
 
@@ -30,7 +30,7 @@ The system holds student records, answers staff questions with a generative mode
 | PROTO | No | Tools run inside the application, and no agent protocol or outside peer is used. Reassess if one is proposed |
 | MODAL | No | The assistant works with text only. Reassess if it is to read images, audio or video |
 
-**Coverage check.** On 2026-12-17 the text of all 17 families, read at the pinned commit, was compared with this record. RISK-5, ADOPT-2 and OPS-3 were added as a result. `PROTO` and `MODAL` are excluded for the reasons above. The check was made by the AI coding tool that drafted this record, so it is not an independent review.
+**Coverage check.** On 2026-12-17 the text of all 17 families, read at the pinned commit, was compared with this record. RISK-5, ADOPT-2 and OPS-3 were added as a result. `PROTO` and `MODAL` are excluded for the reasons above. An independent comparison is still open in the [adoption record](framework-adoption.md#verification).
 
 ## Criteria
 

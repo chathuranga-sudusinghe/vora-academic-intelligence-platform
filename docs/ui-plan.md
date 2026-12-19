@@ -169,7 +169,7 @@ Target: WCAG 2.2 Level AA for full pages and complete processes, checked before 
 
 ## Testing
 
-The front end checks run on every pull request with no database and no network beyond the registry install: type check, lint, format check, unit and component tests, and the production build. End-to-end tests need the full local stack with a loaded database, so they follow the same rule as the database checks: started by hand (D9).
+The front-end checks run on pull requests to `dev` and `main`, and on pushes to them, with no database: type check, lint, format check, unit and component tests, and the production build. They need no network; only the package install before them does. The dependency scan is a separate CI job that contacts public vulnerability services. The planned end-to-end tests need the full local stack with a loaded database, so they will follow the same rule as the database checks: started by hand (D9).
 
 ## Build order
 
@@ -187,7 +187,7 @@ PROPOSED.
 | Whether AWS hosting keeps the front end and the API on one origin; how the generated types are backed by runtime contract checks | Phase 4 design (see the [first assistant release checklist](project-plan.md#first-assistant-release-checklist)) |
 | Light outline or light plate behind the logo in the dark theme | The first screen |
 | Which chart library, if any | Building the dashboard |
-| Whether Vora's internal Engineering and Cloud Standard has front-end or Node.js rules (the parts read so far do not cover this; the front end and its CI checks were set up without them) | The end of Phase 1 |
+| Whether Vora's internal Engineering and Cloud Standard has front-end or Node.js rules (the parts applied so far have none; the remaining parts are still to be reviewed) | The end of Phase 1 |
 | Whether the guided tour is built in or a separate page | Building the demo |
 | Where the static files are served from in AWS: the web service, or a CDN such as CloudFront | Phase 4 design |
 

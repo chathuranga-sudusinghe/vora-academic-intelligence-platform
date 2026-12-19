@@ -5,7 +5,7 @@
   Academic Records · Student Success · Human Oversight
 </p>
 
-Vora Academic Intelligence Platform (Vora AIP) is a staff-facing academic records platform for student success by Chathuranga Sudusinghe. It will run on FastAPI and PostgreSQL with a TypeScript user interface. The project is at an early stage: the Python project is set up, and no application feature is built yet. The planned first release, `v1.0.0`, includes an assistant that answers from governed data and approved policy documents, shows its sources, and changes a record only after an authorized member of staff approves the exact change.
+Vora Academic Intelligence Platform (Vora AIP) is a staff-facing academic records platform for student success by Chathuranga Sudusinghe. It will run on FastAPI and PostgreSQL with a TypeScript user interface. The project is at an early stage: the Python and TypeScript projects, a minimal FastAPI service and CI are set up, and no application feature is built yet. The planned first release, `v1.0.0`, includes an assistant that answers from governed data and approved policy documents, shows its sources, and changes a record only after an authorized member of staff approves the exact change.
 
 ## Contents
 
@@ -92,7 +92,9 @@ The planned assistant will be evaluated for retrieval and answer quality on a qu
 
 ## Technology stack and repository layout
 
-**Planned:** Python 3.12, FastAPI, PostgreSQL with pgvector, TypeScript, LangGraph, the Claude API, uv, Docker, Terraform and AWS.
+**In use:** Python 3.12, FastAPI, Pydantic, structlog, uv, TypeScript, React, Vite, npm and GitHub Actions.
+
+**Planned:** PostgreSQL with pgvector, LangGraph, the Claude API, Docker, Terraform and AWS.
 
 | Path | Purpose |
 | --- | --- |
@@ -108,7 +110,7 @@ All Python code lives in one package, `vora_aip`, under `src/`, and the user int
 
 ### Set up the Python project
 
-These steps need Linux or WSL, Python 3.12 and [uv](https://docs.astral.sh/uv/) 0.13. They were run with Python 3.12.3 and uv 0.13.0. Use uv 0.13.4 or a later 0.13 release, because earlier ones trust a compromised certificate authority ([reference](docs/references.md#uv-ghsa-hq85-5cpj-mr62)); CI uses 0.13.12. The [license](LICENSE) still applies: it does not grant permission to run or modify the project.
+These steps need Linux or WSL, Python 3.12 and [uv](https://docs.astral.sh/uv/) 0.13, from 0.13.4. Earlier releases trust a compromised certificate authority ([reference](docs/references.md#uv-ghsa-hq85-5cpj-mr62)). Local development and CI use Python 3.12.3 and uv 0.13.12. The [license](LICENSE) still applies: it does not grant permission to run or modify the project.
 
 ```bash
 uv sync --locked
@@ -223,8 +225,8 @@ See the [full roadmap](docs/project-plan.md#roadmap).
 | Framework | Selected version | Vora AIP status |
 | --- | --- | --- |
 | AI/ML Engineering Framework | `v3.0.0` | Adopted. Requirements are mapped to the plan; results come with each phase. |
-| AI Agent Governance Framework | `v3.2.0` | Adopted. Verification of technical enforcement is open. |
-| Account repository governance | `v1.2.0` | Adopted, with one recorded exception. Repository settings are open. |
+| AI Agent Governance Framework | `v3.2.0` | Adopted, with two recorded process deviations. Verification of technical enforcement is open. |
+| Account repository governance | `v1.2.0` | Adopted, with one recorded exception. Repository settings are applied; a few checks of them are open. |
 
 See the [framework adoption record](docs/planning/framework-adoption.md) for exact commits, exceptions and open checks, and the [engineering requirements](docs/planning/engineering-requirements.md) for the criteria each phase must meet.
 
@@ -248,7 +250,7 @@ Vora is not a registered company or commercial entity. Business environments and
 
 Vora's software systems are designed as real engineering work with production-oriented architecture, security, testing, scalability, maintainability, and cloud deployment practices.
 
-This repository currently holds documents, the Python project setup, a settings module, a FastAPI service with a health check and a front-end project with one plain page; no Vora AIP feature is built yet. The [current status table](docs/project-plan.md#current-status) separates what is built from what is planned.
+No Vora AIP feature is built yet. The [current status table](docs/project-plan.md#current-status) separates what is built from what is planned.
 
 ## Contributing
 

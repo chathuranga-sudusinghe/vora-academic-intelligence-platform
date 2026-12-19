@@ -50,7 +50,7 @@ If the hypothesis holds, the cost falls on students, who fail or withdraw; on th
 
 Vora AIP is a staff-facing academic records platform for **student success**.
 
-**Today**, this repository holds the Python project setup, structured logging, a FastAPI service with a health check only, a TypeScript front-end project with one plain page, the plan, the university profile, the workflows, the system design, the database requirements, the standards baseline, the engineering requirements and the governance rules. No application feature is built yet.
+**Today**, this repository holds the project setup for Python and TypeScript, a FastAPI service with a health check only, the CI checks, and the planning and governance documents. No application feature is built yet. The [current status](#current-status) lists each part.
 
 **The target** is a web application for academic records with an assistant inside it. Staff will ask questions in plain English and get answers from governed data and approved policy documents, with sources shown. When the assistant proposes a change, nothing will be written until an authorized member of staff has seen the exact change and approved it, and every step will be audited.
 
@@ -157,7 +157,7 @@ Each date shows when Chathuranga Sudusinghe approved the decision.
 | D18. Run PostgreSQL in Docker for development and CI | Pinned versions, easy resets, the same image in CI | ACCEPTED 2026-11-28 |
 | D19. Build the assistant with LangGraph, with persistent human-in-the-loop approval. Workflow state is saved by LangGraph's PostgreSQL checkpointer; the in-memory saver is never used outside unit tests, including in the demo | An explicit workflow graph, state saved to the database, pause and resume for approval | ACCEPTED 2026-11-28 |
 | D20. Use Claude (Anthropic) as the model provider | Strong tool use and reasoning | ACCEPTED 2026-11-28 |
-| D21. Call Claude through the Anthropic SDK, with the application hosting the agent loop, using the model `claude-opus-5-5` | LangGraph needs the loop in the application; a cheaper model only by a later decision backed by evaluation. The model ID appears in Anthropic's model documentation, as reported by the independent review of 2026-11-30; availability for the project's account, data retention, region and contract terms are confirmed before Phase 5 | PROPOSED |
+| D21. Call Claude through the Anthropic SDK, with the application hosting the agent loop, using the model `claude-opus-5-5` | LangGraph needs the loop in the application; a cheaper model only by a later decision backed by evaluation. The model ID, its availability for the project's account, data retention, region and contract terms are confirmed before Phase 5 | PROPOSED |
 | D22. Run the assistant and the write executor as two workers built from the same package as the web application: an assistant worker with model access and no role that can write records, and an executor worker with the executor role and no model access | The model and everything that holds model credentials stay apart from write credentials, so the separation can be checked in the deployed roles and network rules. | PROPOSED |
 | D23. Route all model calls through one gateway that applies the [outbound data rules](#outbound-data), the budget and the limits | One place to enforce what leaves the system and what it costs | PROPOSED |
 | D24. Production database: Amazon RDS for PostgreSQL | The recommended default (R-03) of the Engineering and Cloud Standard | PROPOSED |
@@ -179,7 +179,7 @@ Each date shows when Chathuranga Sudusinghe approved the decision.
 
 ## Target architecture
 
-The diagram shows the target design. None of it is built yet; see [Current status](#current-status).
+The diagram shows the target design. Only a first version of the web service exists, with a health check; see [Current status](#current-status).
 
 ```mermaid
 flowchart LR
@@ -575,7 +575,7 @@ flowchart TB
         C --> L1["Reusable lane: Python<br/>lint, types, unit tests"]
         C --> L2["Reusable lane: infrastructure<br/>terraform fmt and validate, no backend"]
         L1 --> G["Quality gate<br/>the one required check"]
-        C --> L3["Reusable lane: front end, once it exists<br/>types, lint, tests, build, accessibility"]
+        C --> L3["Reusable lane: front end<br/>types, lint, tests, build, accessibility"]
         L2 --> G
         L3 --> G
     end
@@ -806,7 +806,7 @@ This checklist applies to the first release of the assistant to staff and to eve
 
 The laws, standards and frameworks for the first target markets, the UK and the EU, are in the [standards baseline](standards-baseline.md), together with the gaps they show in this plan.
 
-The sources behind each decision are listed in [`references.md`](references.md), with what was read and when. Sources that were not read when this plan was written are marked there as not verified. They are read and recorded when the phase that relies on them starts:
+The sources behind each decision are listed in [`references.md`](references.md), with a status that says what was read and when. The sources below are still to be read in full. Each is read and recorded before the phase or gate that relies on it:
 
 - LangGraph documentation on interrupts and persistence
 - the pgvector README
@@ -817,4 +817,4 @@ The sources behind each decision are listed in [`references.md`](references.md),
 - the AWS documentation for GitHub Actions OIDC federation, ECS on Fargate, RDS for PostgreSQL (including the pgvector extension) and Secrets Manager
 - the privacy rules that apply to a pilot institution
 
-Of Vora's internal documents this plan relies on, the Engineering and Cloud Standard was read in the parts listed in `references.md`. Only two rules of the Responsible AI Use Policy were read (AIM-63 and AIM-64), and the RAG ingestion boundaries document was not read; both are read in full before the phases that rely on them.
+This plan applies Vora's internal Engineering and Cloud Standard in the parts listed in `references.md`, and two rules of the Responsible AI Use Policy (AIM-63 and AIM-64). The remaining parts of the standard are reviewed before Phase 1 is accepted, the rest of the policy before Phase 5, and the RAG ingestion boundaries before Phase 6.

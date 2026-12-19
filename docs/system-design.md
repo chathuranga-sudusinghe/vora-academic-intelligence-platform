@@ -2,7 +2,7 @@
 
 This document shows how the parts of Vora Academic Intelligence Platform (Vora AIP) fit together in code: the modules, the path of a request, the API routes and the error format. It sits between the [workflows](workflows.md), which say what people do, and the code. The services, the security boundaries and the reasons behind them are in the [project plan](project-plan.md#target-architecture).
 
-Status: Target design. Nothing is built. Everything here is PROPOSED unless it names an accepted decision from the [project plan](project-plan.md#decisions).
+Status: Target design. Only the package, its settings and logging, and the `GET /health` route exist. Everything else here is PROPOSED unless it names an accepted decision from the [project plan](project-plan.md#decisions).
 
 ## Contents
 
