@@ -56,6 +56,8 @@ Public documentation lookup needs no separate approval for approved-scope work o
 3. Give the Owner the exact branch command, or reuse a fitting branch, and wait for confirmation that it is ready.
 4. Change only files in the approved scope, and do not mix unrelated changes. Issue approval, implementation approval, run approval and acceptance are separate decisions.
 
+Exception: a version update pull request opened by Dependabot is its own record, and its `dependabot/...` branch name is accepted. It must pass CI, and the Owner reviews and squash-merges it. Any extra change to it needs a normal issue. The terms are in the [adoption record](docs/planning/framework-adoption.md#process-deviations).
+
 Read-only inspection, review and drafts in chat need no issue. Issue bodies, review prompts, commit messages and pull request drafts stay in chat.
 
 ## Git, GitHub, and releases
@@ -128,7 +130,16 @@ AI tools may run exactly these five commands as routine checks. `npm run build` 
 npm run preview
 ```
 
-The [CI workflow](.github/workflows/ci.yml) runs the same four Python and five front-end commands on pull requests to `dev` and `main` and on pushes to them. A change to a command is made in both files. Only the Owner starts, reruns or cancels a workflow run.
+The [CI workflow](.github/workflows/ci.yml) runs the same four Python and five front-end commands on pull requests to `dev` and `main` and on pushes to them. A change to a command is made in both files.
+
+Its `Dependency scan` job also runs the two commands below, the first from the repository root and the second from `frontend/`. They install nothing, but send package names and versions, and possibly the lock file's contents and tool details, to public vulnerability services. In CI they are ordinary checks; for AI tools they stay Tier 2:
+
+```bash
+uv audit --locked --preview-features audit-command
+npm audit --package-lock-only --audit-level=high
+```
+
+The first fails on any known vulnerability, the second on a high or critical one. Never raise the level or skip a scan to make a run pass, and add an `ignore-until-fixed` entry only for an exception that the Owner approved and recorded. Findings follow the [finding process](docs/planning/framework-adoption.md#dependency-findings). Only the Owner starts, reruns or cancels a workflow run.
 
 The issue that adds another environment or test suite adds its exact commands here. Document checks cover links, formatting and a search for secrets or project data.
 

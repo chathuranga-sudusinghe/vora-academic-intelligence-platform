@@ -1510,6 +1510,61 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Purpose:** the lowest uv release to use, and the uv version in CI
 - **Used in:** `README.md`; `.github/workflows/ci.yml`
 
+### uv: audit
+
+- **Title:** uv documentation, command reference (`uv audit`), "Settings" (`audit`) and "Preview features"; uv issue 22102
+- **Publisher:** Astral
+- **Version or date:** living documentation; the tool used was uv 0.13.12
+- **Link:** https://docs.astral.sh/uv/reference/cli/; https://docs.astral.sh/uv/reference/settings/; https://docs.astral.sh/uv/concepts/preview/; https://github.com/astral-sh/uv/issues/22102
+- **Access date:** 2026-12-19, through web search
+- **Verification:** the pages were not read in full. The built-in help of uv 0.13.12 was read: `--locked`, the OSV service as the default, `--ignore-until-fixed`, and no severity option. Found through search: the command is a preview feature; `ignore-until-fixed` leaves out a vulnerability only while it has no fix; the issue, open in the results, reports a clean result when the service returns fewer answers than it was asked for. On 2026-12-19 the command ended with exit code 1 for a known vulnerability and 2 when the service could not be reached. Its output also covers adverse project statuses; which service supplies them was not checked
+- **Purpose:** scanning `uv.lock` for known vulnerabilities (INT-3)
+- **Used in:** `.github/workflows/ci.yml`; `AGENTS.md`; `CONTRIBUTING.md`; `docs/project-plan.md` (delivery pipelines); `docs/planning/framework-adoption.md` (dependency findings)
+
+### npm audit
+
+- **Title:** npm documentation, `npm audit`
+- **Publisher:** npm, Inc. (GitHub)
+- **Version or date:** living documentation; the tool used is npm 11.21.3
+- **Link:** https://docs.npmjs.com/cli/audit/; https://docs.npmjs.com/cli/v11/commands/npm-audit/
+- **Access date:** 2026-12-19, through web search
+- **Verification:** not read in full, and the search did not show the page for version 11. Found: the command exits with an error code when it finds a vulnerability; `--audit-level` sets the lowest level that fails and does not filter the report; `--package-lock-only` uses the lock file and ignores `node_modules`. On 2026-12-19 the command ended with exit code 1 for a critical vulnerability, and also when the registry could not be reached. Found through search, partly in other projects: npm uses a bulk request with package names and versions first and a second request as a fallback, and `npm ci` sends an audit request by default. The independent review of 2026-12-19 read the version 11 page and reported that the fallback sends the full lock file tree and details of the environment; this was not confirmed separately
+- **Purpose:** scanning `package-lock.json` for known vulnerabilities (INT-3)
+- **Used in:** `.github/workflows/ci.yml`; `AGENTS.md`; `CONTRIBUTING.md`; `docs/project-plan.md` (delivery pipelines); `docs/ui-plan.md` (tooling)
+
+### Dependabot: version updates
+
+- **Title:** GitHub documentation, "Dependabot options reference" and "Dependabot supported ecosystems and repositories"; uv documentation, "Using uv with Dependabot"
+- **Publisher:** GitHub; Astral
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference; https://docs.github.com/en/code-security/reference/supply-chain-security/supported-ecosystems-and-repositories; https://docs.astral.sh/uv/guides/integration/dependabot/; https://github.com/dependabot/dependabot-core/pull/16639; https://github.com/MyCookie/tuner/issues/172
+- **Access date:** 2026-12-19, through web search
+- **Verification:** not read in full. Found: `uv` is a supported ecosystem, listed with version 0.11; `monthly` is a valid interval; `default-days` sets the wait after a release, from 1 to 90 days; groups take `minor`, `patch` and `major`; `ignore` takes `version-update:semver-*` values. A change in Dependabot's repository moves its uv to 0.13.4, and a note of another project from November 2026 reports 0.13.7; the version in use was not confirmed. The independent review of 2026-12-19 reported that the wait is documented for all three ecosystems. Not confirmed: the `commit-message` option
+- **Purpose:** monthly version updates
+- **Used in:** `.github/dependabot.yml`; `CONTRIBUTING.md`; `docs/project-plan.md` (delivery pipelines); `docs/planning/framework-adoption.md` (verification)
+
+### GitHub Actions: status check functions
+
+- **Title:** GitHub documentation, "Evaluate expressions in workflows and actions"
+- **Publisher:** GitHub
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://docs.github.com/en/actions/reference/workflows-and-actions/expressions
+- **Access date:** 2026-12-19, through web search
+- **Verification:** not read in full. Found: a step runs only after the earlier steps succeed unless its condition has a status function, and `!cancelled()` is recommended for a step that runs whether or not they succeed
+- **Purpose:** running the second scan when the first one fails
+- **Used in:** `.github/workflows/ci.yml`
+
+### OSV-Scanner
+
+- **Title:** OSV-Scanner documentation, "Configuration"
+- **Publisher:** Google
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://google.github.io/osv-scanner/configuration/
+- **Access date:** 2026-12-19, through web search
+- **Verification:** not read. Search results of the issue proposal say that it can ignore an advisory with a reason and an end date
+- **Purpose:** the fallback scanner, not used
+- **Used in:** `docs/project-plan.md` (delivery pipelines)
+
 ### GitHub Actions PostgreSQL service containers
 
 - **Title:** GitHub documentation, "Creating PostgreSQL service containers"

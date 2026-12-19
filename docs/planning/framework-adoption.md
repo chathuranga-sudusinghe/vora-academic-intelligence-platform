@@ -22,7 +22,7 @@ On 2026-12-17 each version below was the highest published stable release, and e
 
 | Area | Detail |
 | --- | --- |
-| Type and maturity | AI and ML engineering product, production-oriented, at an early stage. Only the Python project setup, a settings module, structured logging, a FastAPI service with a health check, a TypeScript front-end project with one plain page and a CI workflow for their checks exist. Reliability, performance and security targets in the [project plan](../project-plan.md) are proposed, not measured. |
+| Type and maturity | AI and ML engineering product, production-oriented, at an early stage. Only the Python project setup, a settings module, structured logging, a FastAPI service with a health check, a TypeScript front-end project with one plain page, a CI workflow for their checks with a dependency scan, and a Dependabot configuration exist. Reliability, performance and security targets in the [project plan](../project-plan.md) are proposed, not measured. |
 | Rule sets (core §12) | General software engineering, AI agent and LLM features, Production service, Published engineering evidence and Python projects. Data science and analytics applies from Phase 8. |
 | Engineering requirements | [Engineering requirements](engineering-requirements.md) lists the applicable families, the criteria and the phase that supplies each result. |
 | Repository classification | Public portfolio with reserved rights, sole-owned, one maintainer. The repository is public from its creation, so everything pushed is published at once. |
@@ -37,7 +37,7 @@ On 2026-12-17 each version below was the highest published stable release, and e
 | Tools | Claude Code 2.1.325 and Codex CLI 0.151.0, reported by the Owner on 2026-11-30 and used through the desktop apps. Codex loads at most 32 KiB of project instructions by default. Claude Code loads `AGENTS.md` unless a `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` here or in a parent directory, or its Project instructions setting, changes that. |
 | Data provenance | OULAD, CC BY 4.0, not committed; access date and checksum not recorded. Demo data will be synthetic; none exists yet. |
 | Test seal | No question set or held-out set exists yet. The held-out part of the planned [question set](../rag-plan.md#retrieval-evaluation) stays sealed until the configuration is frozen. |
-| Checks | Document checks, the Python lint, format, type and unit test commands, and the front-end lint, format, type, test and build commands in [`AGENTS.md`](../../AGENTS.md#validation-and-evidence). The [CI workflow](../../.github/workflows/ci.yml) runs the Python and front-end commands; the document checks are done by hand. |
+| Checks | Document checks, the Python lint, format, type and unit test commands, and the front-end lint, format, type, test and build commands in [`AGENTS.md`](../../AGENTS.md#validation-and-evidence). The [CI workflow](../../.github/workflows/ci.yml) runs the Python and front-end commands and the two dependency scans; the document checks are done by hand. |
 
 ### Known gaps and deviations
 
@@ -45,9 +45,32 @@ None of these relaxes a safeguard. Each is resolved through its own issue.
 
 | Core section | Gap |
 | --- | --- |
-| 4.3 and 13 | CI does not scan dependencies for known vulnerabilities. There is no local `SECURITY.md`; the account [security policy](https://github.com/chathuranga-sudusinghe/.github/blob/dev/SECURITY.md) applies. |
+| 4.3 and 13 | The dependency scan in CI has not run yet, and CI does not enforce the review date of a finding. There is no local `SECURITY.md`; the account [security policy](https://github.com/chathuranga-sudusinghe/.github/blob/dev/SECURITY.md) applies. |
 | 13 | Branch and tag rules, secret scanning and push protection are configured, but no blocked action has been tested on its own. `CI gate` is a required check; the test of it is in [Verification](#verification). |
 | 13 | `CODEOWNERS` records ownership only. Code-owner approval is not required, by the Owner's decision of 2026-12-17: the project has one maintainer, and GitHub does not let authors approve their own pull requests. The Owner reviews each pull request before merging it. This is reviewed when a second maintainer joins, and before `v1.0.0`. |
+
+### Process deviations
+
+The Owner approved the first in issue #15 and the second on 2026-12-19, after an independent AI-assisted review found that the issue did not state it. The Dependabot exception takes effect when the pull request for issue #15 is merged. The scan decision took effect on 2026-12-19, so it covers the runs on that pull request, including the deliberate failure test. The permission tiers for AI tools and the Git, data and security rules stay the same.
+
+| Rule | Deviation and limits | Reason | Review |
+| --- | --- | --- | --- |
+| Issue first, and the branch name (core §4.1 and §5.3) | A version update pull request opened by Dependabot is its own record, and its `dependabot/...` branch name is accepted. It must pass CI, and the Owner reviews and squash-merges it. Any extra change needs a normal issue | An issue for each update would repeat the pull request | Before `v1.0.0`, or when automatic security updates are considered |
+| External service calls are gated and do not start from pull requests (core §6.1 and §13) | The two commands of the `Dependency scan` job are ordinary, ungated CI checks. Core §13 keeps §6.1 runs out of pull request events. The Owner reads §6.1 as covering runs started by AI tools, because it lists what "AI tools may perform" and ends with "any other agent-initiated outbound network access". These two commands are started by the CI workflow, so they are not §6.1 runs, and §13 lets ungated checks run on every pull request. They stay Tier 2 for AI tools. No other external call is covered. Both are free and use no secret. They send package names and versions; npm's fallback request may also send the contents of the lock file and details of the tools and environment. The lock files are already public, and `npm ci` in the front-end job already contacts the same npm service by default | A scan protects `dev` only if it runs before each merge | Before `v1.0.0`, or when a scanner, service or command changes |
+
+### Dependency findings
+
+The `Dependency scan` job fails on any known vulnerability in `uv.lock`, and on a high or critical one in `frontend/package-lock.json`. Low and moderate front-end findings appear in its log and are recorded here too. The Owner approves every exception and checks the review dates; CI does not. CI blocks a merge when a scanner returns an error, so it cannot catch a scanner that wrongly reports success.
+
+- **A fix exists.** The package is updated in its own pull request before other work merges.
+- **No fix, Python.** The package is removed or replaced, or the risk is accepted for a limited time with an `ignore-until-fixed` entry in `pyproject.toml`, which uv documents as ending when a fix is published. The entry has no end date of its own, so the Owner renews or removes it by its review date. A plain `ignore` is not used.
+- **No fix, front end, high or critical.** CI stays red until the package is removed, replaced or overridden with a safe version. Any other exception needs its own issue. The level is not raised to make a run pass.
+
+The review date is at most 30 days after the decision. Closed findings stay in the table.
+
+| Advisory | Package and version | Severity | Owner | Decision | Review date |
+| --- | --- | --- | --- | --- | --- |
+| None: the first local scans, on 2026-12-19, found no known vulnerability | | | | | |
 
 ### Test fixture classification
 
@@ -113,6 +136,8 @@ The Owner applied these on 2026-12-17, after the first push, and the ones for CI
 | Release immutability: the files and the tag of a published release are locked. Its title and notes can still be edited | Applied | Read |
 | Secret scanning, push protection and private vulnerability reporting | Applied | Read |
 | Dependabot alerts | Applied | Reported |
+| Dependabot version updates: `.github/dependabot.yml` | Open | Starts when the file reaches `dev`; the first run is not checked |
+| Dependency graph, and whether automatic Dependabot security updates are off | Open | Not checked |
 | Merging a linked pull request does not close its issue | Applied | Reported |
 | Closing keywords in commit messages | Open | Not verified; commits use non-closing references |
 | The repository is opted out of the GitHub Archive Program | Applied | Read |
@@ -153,6 +178,12 @@ The exception does not cover the `v1.0.0` release or any use of institutional da
 | Fresh Codex session loads `AGENTS.md` | Open |
 | First CI run on GitHub | Passed on 2026-12-18 for commit `0a471bd` ([run 50296980720](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50296980720)). The log shows Python 3.12.3, uv 0.13.12, Node.js 26.15.1 and npm 11.21.3. The token could read contents and metadata in the check jobs, and metadata only in the gate |
 | A failing check blocks a merge | Partly confirmed on 2026-12-18. A commit with a deliberate lint error made `Python` and `CI gate` fail ([run 50299375961](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50299375961)), GitHub listed `CI gate` as required and failing, and the pull request was blocked. The rule on who may update `dev` also reports a block, so the effect of the required check was not seen on its own |
+| Dependency scan: both scans finish locally | Passed on 2026-12-19, run by the Owner with uv 0.13.12 and the lock files of commit `63da630`. `uv audit` found no known vulnerability in 33 packages, and `npm audit` found none |
+| Dependency scan: both scans finish in CI | Open |
+| Dependency scan: each command fails on a known high or critical vulnerability, and when its service cannot be reached | Passed locally on 2026-12-19, run by the Owner. With a throwaway lock file, `uv audit` reported 13 vulnerabilities in `urllib3` 1.24.1, including CVE-2019-11324, and `npm audit` a critical one in `lodash` 4.17.11; both ended with exit code 1. With an address that refuses connections, `uv audit` ended with exit code 2 and `npm audit` with 1. |
+| Dependency scan: a vulnerability service that answers incompletely | Open. Not tested; an open uv report says that `uv audit` can then show a clean result |
+| A failing dependency scan makes `CI gate` fail | Open |
+| First Dependabot run for uv, npm and GitHub Actions | Open. This project needs uv 0.13. GitHub's list of supported versions showed 0.11, but changes in Dependabot's own repository point to 0.13.4 or later. The version in use is confirmed by the first run |
 | Technical enforcement of Git and GitHub write restrictions | Unverified on each path |
 | Claude Code subagents that skip project instructions | Not used until verified |
 | Independent AI-assisted review of the first commit | Open |
@@ -176,5 +207,6 @@ The exception does not cover the `v1.0.0` release or any use of institutional da
 | 2026-12-17 | Opt out of the GitHub Archive Program |
 | 2026-12-17 | Sign in with an institution identifier, limit exports to 50,000 rows at first, and use the shared Vora theme (D36 to D38) |
 | 2026-12-18 | Build the front end with React, Vite and npm on Node.js 26, and keep TypeScript on 6.0 for now (D39) |
+| 2026-12-19 | Scan both lock files in CI with `uv audit` and `npm audit`, and get monthly version updates from Dependabot (issue #15) |
 
 Reassess this record when a selected version changes, a new tool or execution path is used, the project's risks change, or `AGENTS.md` approaches its 32 KiB limit.

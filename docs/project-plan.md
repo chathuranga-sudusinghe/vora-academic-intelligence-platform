@@ -558,13 +558,15 @@ Design points:
 
 Three separate GitHub Actions workflows, as the standard requires: CI verifies, deployment ships application code, and Terraform changes infrastructure. The diagram shows the target design, which is PROPOSED. Only a first version of CI exists; deployment and Terraform are **not built**.
 
-The first version is one file, [`ci.yml`](../.github/workflows/ci.yml), for pull requests to `dev` and `main` and for pushes to them. It has three jobs: the Python checks, the front-end checks, and a `CI gate` job that passes only when both succeed. The gate is the one check that is required before a merge.
+The first version is one file, [`ci.yml`](../.github/workflows/ci.yml), for pull requests to `dev` and `main` and for pushes to them. It has four jobs: the Python checks, the front-end checks, a dependency scan, and a `CI gate` job that passes only when the other three succeed. The gate is the one check that is required before a merge.
 
-- **Simpler than the diagram.** It has no change detection and no reusable workflows, because two short jobs do not need them. Both jobs run every time. This is reviewed when the infrastructure checks are added in Phase 4, or earlier if a run becomes slow. Whether the internal standard's orchestration rules (M-50 to M-53) allow one file is still to be confirmed, before Phase 1 is accepted.
+- **Simpler than the diagram.** It has no change detection and no reusable workflows, because a few short jobs do not need them. Every job runs every time. This is reviewed when the infrastructure checks are added in Phase 4, or earlier if a run becomes slow. Whether the internal standard's orchestration rules (M-50 to M-53) allow one file is still to be confirmed, before Phase 1 is accepted.
 - **Pushes are checked too.** A squash merge creates a new commit, so that commit gets its own result (INT-2).
 - **Fixed versions.** The runner is `ubuntu-24.04`, whose Python 3.12.3 matches local development; `ubuntu-26.04` has Python 3.14. uv has an exact version, Node.js comes from `.nvmrc`, and each action is pinned to a full commit SHA. GitHub now prefers a workflow lock file, which also verifies the source repository of each action and covers actions called by other actions. Full SHA pins were chosen because a lock file needs a separate command-line extension, and there are only three actions, none of which calls another.
 - **No dependency cache.** A cache adds a way to tamper with a run. It is considered only if runs become slow.
-- **Not included yet.** Dependency vulnerability scanning (INT-3) comes in its own issue before Phase 1 is accepted, because a new advisory can fail a run without any code change.
+- **Dependency scan (INT-3).** `uv audit` checks `uv.lock` and fails on any known vulnerability. `npm audit` checks `package-lock.json`, lists every known vulnerability and fails on a high or critical one. The levels differ because `uv audit` has no severity option, and `npm audit` has no built-in way to accept a single advisory. Both cover runtime and development packages, and CI blocks when a scanner returns an error. An incomplete answer that a scanner reports as success would not be caught; this is an open check. A new advisory can therefore fail a run without any code change. Each finding follows the [finding process](planning/framework-adoption.md#dependency-findings).
+- **Why these scanners.** Both come with tools the project already uses, so no new action or package is needed. `uv audit` is a preview feature, and an open report says that it can show a clean result when the vulnerability service returns an incomplete answer; Dependabot alerts are the second check. OSV-Scanner is the fallback: one tool for both lock files, with reasons and end dates for exceptions, but it needs a new action or download. `pip-audit` would add a Python dependency for little gain, and Dependabot alerts alone do not fail CI.
+- **Dependency updates.** [Dependabot](../.github/dependabot.yml) is set to propose updates of the Python packages, the front-end packages and the actions once a month, 7 days or more after a release. Nothing is merged automatically.
 
 ```mermaid
 flowchart TB
@@ -667,6 +669,7 @@ Status terms follow [core §8.1](governance/governance-core.md#81-status-terms).
 | TypeScript front-end screens ([UI plan](ui-plan.md)) | Target design (from Phase 3) |
 | Public demo with simulated data (D15) | Target design |
 | At-risk insights | Target design |
+| Dependency scan in CI, and Dependabot version updates | Scan commands locally validated (Phase 1); no CI or Dependabot run yet |
 | CI for the Python and front-end checks | CI validated (Phase 1): [run 50296980720](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50296980720) |
 | AWS deployment through GitHub Actions | Target design |
 | Production operation | Target design |

@@ -42,9 +42,25 @@ npm test
 npm run build
 ```
 
-The [CI workflow](.github/workflows/ci.yml) runs the same commands on every pull request to `dev` or `main`. Document changes are checked by hand for links, formatting, and no secrets or datasets.
+The [CI workflow](.github/workflows/ci.yml) runs the same commands on every pull request to `dev` or `main`. It also scans both lock files for known vulnerabilities. To run the scans locally, which needs network access:
+
+```bash
+uv audit --locked --preview-features audit-command
+cd frontend
+npm audit --package-lock-only --audit-level=high
+```
+
+The Python scan fails on any known vulnerability. The front-end scan lists all of them and fails on a high or critical one. A new advisory can fail a pull request that changed no dependency; the [finding process](docs/planning/framework-adoption.md#dependency-findings) says what happens then.
+
+Document changes are checked by hand for links, formatting, and no secrets or datasets.
 
 Lock files are regenerated rather than edited. Do not commit datasets, secrets, trained models, generated predictions or environment folders.
+
+## Dependency updates
+
+[Dependabot](.github/dependabot.yml) is set to check the Python packages, the front-end packages and the GitHub Actions once a month, and to wait 7 days after a release before it proposes it. Minor and patch updates come in one pull request for each of the three; a major update gets its own. TypeScript gets patch updates only, because it is held on 6.0.
+
+A version update pull request from Dependabot needs no issue and keeps its `dependabot/...` branch name. It must pass CI, and Chathuranga Sudusinghe reviews and squash-merges it. Nothing is merged automatically, and any extra change needs a normal issue. The uv version in the CI workflow and the Node.js version in `frontend/.nvmrc` are updated by hand.
 
 ## AI-assisted development
 
