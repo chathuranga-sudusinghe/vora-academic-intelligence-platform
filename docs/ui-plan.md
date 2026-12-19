@@ -55,7 +55,7 @@ Alternative considered: Next.js with its own Node.js server, which can render pa
 
 ## Tooling
 
-The first six rows are set up (D39, ACCEPTED 2026-12-18). The others are PROPOSED and added later, and each new package needs approval under the Tier 2 rule in `AGENTS.md`. The exact versions are in `frontend/package-lock.json`, and each package's version, license and reason is in the [references](references.md#front-end-packages-of-the-project).
+The first six rows are set up (D39, ACCEPTED 2026-12-18), and so is the last one. The others are PROPOSED and added later, and each new package needs approval under the Tier 2 rule in `AGENTS.md`. The exact versions are in `frontend/package-lock.json`, and each package's version, license and reason is in the [references](references.md#front-end-packages-of-the-project).
 
 | Purpose | Tool |
 |---|---|
@@ -68,7 +68,7 @@ The first six rows are set up (D39, ACCEPTED 2026-12-18). The others are PROPOSE
 | API types | Generated from the FastAPI OpenAPI schema |
 | End-to-end tests | Playwright, against a local stack with invented data only |
 | Accessibility checks | axe, run in the component and end-to-end tests |
-| Dependency updates | Dependabot alerts are on. Dependabot version updates and `npm audit` in CI are planned |
+| Dependency scan and updates | `npm audit` in CI, which fails on a high or critical vulnerability. Dependabot alerts are on, and Dependabot is set to propose version updates once a month, with patch updates only for TypeScript |
 
 Options not taken:
 
