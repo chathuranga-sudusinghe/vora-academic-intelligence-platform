@@ -32,7 +32,17 @@ uv run --no-sync mypy
 uv run --no-sync pytest
 ```
 
-Document changes are checked for links, formatting, and no secrets or datasets. The TypeScript commands are added with that project's setup.
+For the front end, set up Node.js as described in the [README](README.md#set-up-the-front-end). Then run these from `frontend/`:
+
+```bash
+npm run lint
+npm run format:check
+npm run typecheck
+npm test
+npm run build
+```
+
+The [CI workflow](.github/workflows/ci.yml) runs the same commands on every pull request to `dev` or `main`. Document changes are checked by hand for links, formatting, and no secrets or datasets.
 
 Lock files are regenerated rather than edited. Do not commit datasets, secrets, trained models, generated predictions or environment folders.
 

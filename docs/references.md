@@ -769,10 +769,10 @@ Needed by those packages:
 - **Publisher:** npm, Inc. (GitHub)
 - **Version or date:** living documentation; the tool used was npm 11.21.3
 - **Link:** https://docs.npmjs.com/cli/commands/npm-ci
-- **Access date:** not read
-- **Verification:** not verified from the page. On 2026-12-18, `npm ci` installed 212 packages from `package-lock.json` with no change to it
+- **Access date:** 2026-12-18
+- **Verification:** the description was read for the CI issue: `npm ci` needs a lock file, stops when it does not match `package.json`, and never writes to either file. On 2026-12-18, `npm ci` installed 212 packages from `package-lock.json` with no change to it
 - **Purpose:** installs only from the committed lock file (D14)
-- **Used in:** `README.md`; `AGENTS.md`; `docs/ui-plan.md` (proposed architecture, tooling, testing); `docs/project-plan.md` (decisions)
+- **Used in:** `.github/workflows/ci.yml`; `README.md`; `AGENTS.md`; `docs/ui-plan.md` (proposed architecture, tooling, testing); `docs/project-plan.md` (decisions)
 
 ### npm: devEngines, engine-strict and ignore-scripts
 
@@ -1443,6 +1443,72 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Verification:** not verified
 - **Purpose:** candidate for Phase 2: starting services only after the local PostgreSQL container is healthy. Not yet a requirement
 - **Used in:** `docs/project-plan.md` (decisions, Phase 2)
+
+### GitHub Actions: secure use and workflow lock files
+
+- **Title:** GitHub documentation, "Secure use reference" and "Workflow dependency lockfiles"
+- **Publisher:** GitHub
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://docs.github.com/en/actions/reference/security/secure-use; https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles
+- **Access date:** 2026-12-18
+- **Verification:** relevant sections read: least privilege for the workflow token, pinning to a full commit SHA, the risk of `pull_request_target`, and lock files, which GitHub now prefers to SHA pins and which also cover actions called by other actions
+- **Purpose:** permissions, triggers and action pins
+- **Used in:** `.github/workflows/ci.yml`; `docs/project-plan.md` (delivery pipelines)
+
+### GitHub Actions: workflow syntax, caching and required checks
+
+- **Title:** GitHub documentation, "Workflow syntax for GitHub Actions", "Dependency caching reference" and "Troubleshooting required status checks"
+- **Publisher:** GitHub
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax; https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching; https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks
+- **Access date:** 2026-12-18
+- **Verification:** relevant sections read: a permission that is not listed is set to none; concurrency groups; cache scope and cache poisoning; a workflow skipped by a path filter leaves its check pending, while a skipped job counts as passed, so a gate job needs `always()`
+- **Purpose:** permissions, concurrency, no cache, no path filters and the gate job
+- **Used in:** `.github/workflows/ci.yml`; `docs/project-plan.md` (delivery pipelines)
+
+### GitHub Actions: repository settings
+
+- **Title:** GitHub documentation, "Managing GitHub Actions settings for a repository"
+- **Publisher:** GitHub
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository
+- **Access date:** 2026-12-18
+- **Verification:** read: allowed actions, the full-SHA requirement, approval of fork runs, and default token permissions
+- **Purpose:** the Actions settings of this repository
+- **Used in:** `docs/planning/framework-adoption.md` (repository settings)
+
+### GitHub Actions: Ubuntu runner images
+
+- **Title:** "Ubuntu 26 generally available and latest migration"; the software lists of the Ubuntu 24.04 and 26.04 images
+- **Publisher:** GitHub
+- **Version or date:** 2026-09-17; images 20261129.29.1 (24.04) and 20261214.36.1 (26.04)
+- **Link:** https://github.blog/changelog/2026-09-17-ubuntu-26-generally-available-and-latest-migration; https://github.com/actions/runner-images
+- **Access date:** 2026-12-18
+- **Verification:** read: `ubuntu-latest` moved to 26.04 between October 19 and November 19, 2026. The system Python is 3.12.3 on 24.04 and 3.14.4 on 26.04. How long 24.04 will be supported was not checked
+- **Purpose:** the runner image
+- **Used in:** `.github/workflows/ci.yml`; `docs/project-plan.md` (delivery pipelines)
+
+### GitHub Actions used by CI
+
+- **Title:** `actions/checkout`, `actions/setup-node` and `astral-sh/setup-uv`
+- **Publisher:** GitHub (first two); Astral
+- **Version or date:** v7.0.1, commit `3d3c42e5aac5ba805825da76410c181273ba90b1`; v7.2.0, commit `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`; v10.4.2, commit `36300bab3f61b84e19f32b6bd26b7897f3c7e951`. Each was the latest release
+- **Link:** https://github.com/actions/checkout/releases/tag/v7.0.1; https://github.com/actions/setup-node/releases/tag/v7.2.0; https://github.com/astral-sh/setup-uv/releases/tag/v10.4.2
+- **Access date:** 2026-12-18
+- **Verification:** the release pages show these commits, and `action.yml` was read at each one. All three run on Node.js and call no other action. `setup-node` caches by itself when a `package.json` in the repository root names npm (read in `src/main.ts`); this repository has none there, so turning the cache off is a precaution. `setup-uv` caches by itself on GitHub runners. `setup-uv` v10.4.2 holds checksums for uv up to 0.13.12. The rest of the actions' source code was not reviewed
+- **Purpose:** checking out the repository and installing Node.js and uv
+- **Used in:** `.github/workflows/ci.yml`
+
+### uv: GHSA-hq85-5cpj-mr62
+
+- **Title:** uv security advisory GHSA-hq85-5cpj-mr62 (CVE-2026-119327)
+- **Publisher:** Astral
+- **Version or date:** fixed in uv 0.13.4, released 2026-10-20
+- **Link:** https://github.com/astral-sh/uv/security/advisories/GHSA-hq85-5cpj-mr62
+- **Access date:** 2026-12-18
+- **Verification:** read: uv before 0.13.4 trusts a root certificate authority whose intermediate keys were compromised. The severity is high
+- **Purpose:** the lowest uv release to use, and the uv version in CI
+- **Used in:** `README.md`; `.github/workflows/ci.yml`
 
 ### GitHub Actions PostgreSQL service containers
 

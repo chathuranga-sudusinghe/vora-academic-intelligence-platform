@@ -556,7 +556,15 @@ Design points:
 
 ## Delivery pipelines
 
-Three separate GitHub Actions workflows, as the standard requires: CI verifies, deployment ships application code, and Terraform changes infrastructure. All of them are PROPOSED and **not built**.
+Three separate GitHub Actions workflows, as the standard requires: CI verifies, deployment ships application code, and Terraform changes infrastructure. The diagram shows the target design, which is PROPOSED. Only a first version of CI exists; deployment and Terraform are **not built**.
+
+The first version is one file, [`ci.yml`](../.github/workflows/ci.yml), for pull requests to `dev` and `main` and for pushes to them. It has three jobs: the Python checks, the front-end checks, and a `CI gate` job that passes only when both succeed. The gate is the one check that is required before a merge.
+
+- **Simpler than the diagram.** It has no change detection and no reusable workflows, because two short jobs do not need them. Both jobs run every time. This is reviewed when the infrastructure checks are added in Phase 4, or earlier if a run becomes slow. Whether the internal standard's orchestration rules (M-50 to M-53) allow one file is still to be confirmed, before Phase 1 is accepted.
+- **Pushes are checked too.** A squash merge creates a new commit, so that commit gets its own result (INT-2).
+- **Fixed versions.** The runner is `ubuntu-24.04`, whose Python 3.12.3 matches local development; `ubuntu-26.04` has Python 3.14. uv has an exact version, Node.js comes from `.nvmrc`, and each action is pinned to a full commit SHA. GitHub now prefers a workflow lock file, which also verifies the source repository of each action and covers actions called by other actions. Full SHA pins were chosen because a lock file needs a separate command-line extension, and there are only three actions, none of which calls another.
+- **No dependency cache.** A cache adds a way to tamper with a run. It is considered only if runs become slow.
+- **Not included yet.** Dependency vulnerability scanning (INT-3) comes in its own issue before Phase 1 is accepted, because a new advisory can fail a run without any code change.
 
 ```mermaid
 flowchart TB
@@ -659,7 +667,8 @@ Status terms follow [core §8.1](governance/governance-core.md#81-status-terms).
 | TypeScript front-end screens ([UI plan](ui-plan.md)) | Target design (from Phase 3) |
 | Public demo with simulated data (D15) | Target design |
 | At-risk insights | Target design |
-| CI and AWS deployment through GitHub Actions | Target design |
+| CI for the Python and front-end checks | CI validated (Phase 1): [run 50296980720](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50296980720) |
+| AWS deployment through GitHub Actions | Target design |
 | Production operation | Target design |
 
 ## Application design rules

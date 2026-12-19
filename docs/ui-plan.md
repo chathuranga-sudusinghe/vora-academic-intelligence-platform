@@ -31,7 +31,7 @@ Out of scope: the business rules, authorization and data access. They stay in th
 
 ## Today
 
-The TypeScript project in `frontend/` shows one plain page with the product name. It calls no API, loads nothing from another site and has one component test. Its checks pass locally; CI does not run them yet. No screen of the product exists. The set-up steps are in the [README](../README.md#set-up-the-front-end).
+The TypeScript project in `frontend/` shows one plain page with the product name. It calls no API, loads nothing from another site and has one component test. Its checks pass locally and in the [CI workflow](../.github/workflows/ci.yml). No screen of the product exists. The set-up steps are in the [README](../README.md#set-up-the-front-end).
 
 ## Proposed architecture
 
@@ -68,7 +68,7 @@ The first six rows are set up (D39, ACCEPTED 2026-12-18). The others are PROPOSE
 | API types | Generated from the FastAPI OpenAPI schema |
 | End-to-end tests | Playwright, against a local stack with invented data only |
 | Accessibility checks | axe, run in the component and end-to-end tests |
-| Dependency updates | Dependabot, with `npm audit` in CI |
+| Dependency updates | Dependabot alerts are on. Dependabot version updates and `npm audit` in CI are planned |
 
 Options not taken:
 
@@ -175,7 +175,7 @@ The front end checks run on every pull request with no database and no network b
 
 PROPOSED.
 
-1. Set up the TypeScript project and its tooling (Phase 1, done), then its CI checks (Phase 1).
+1. Set up the TypeScript project, its tooling and its CI checks (Phase 1, done).
 2. Build the JSON API for sign-in and records, with tests (Phase 2).
 3. Build the theme, then the sign-in, records, module, staff access, dashboard and export screens (Phase 3).
 4. Build the assistant screens (Phase 5), the escalation queue (Phase 6) and the approval queue (Phase 7), each with the API it uses.
@@ -187,7 +187,7 @@ PROPOSED.
 | Whether AWS hosting keeps the front end and the API on one origin; how the generated types are backed by runtime contract checks | Phase 4 design (see the [first assistant release checklist](project-plan.md#first-assistant-release-checklist)) |
 | Light outline or light plate behind the logo in the dark theme | The first screen |
 | Which chart library, if any | Building the dashboard |
-| Whether Vora's internal Engineering and Cloud Standard has front-end or Node.js rules (the parts read so far do not cover this; the front end was set up without them) | CI for the front end |
+| Whether Vora's internal Engineering and Cloud Standard has front-end or Node.js rules (the parts read so far do not cover this; the front end and its CI checks were set up without them) | The end of Phase 1 |
 | Whether the guided tour is built in or a separate page | Building the demo |
 | Where the static files are served from in AWS: the web service, or a CDN such as CloudFront | Phase 4 design |
 

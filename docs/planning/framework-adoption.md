@@ -22,12 +22,12 @@ On 2026-12-17 each version below was the highest published stable release, and e
 
 | Area | Detail |
 | --- | --- |
-| Type and maturity | AI and ML engineering product, production-oriented, at an early stage. Only the Python project setup, a settings module, structured logging, a FastAPI service with a health check and a TypeScript front-end project with one plain page exist. Reliability, performance and security targets in the [project plan](../project-plan.md) are proposed, not measured. |
+| Type and maturity | AI and ML engineering product, production-oriented, at an early stage. Only the Python project setup, a settings module, structured logging, a FastAPI service with a health check, a TypeScript front-end project with one plain page and a CI workflow for their checks exist. Reliability, performance and security targets in the [project plan](../project-plan.md) are proposed, not measured. |
 | Rule sets (core §12) | General software engineering, AI agent and LLM features, Production service, Published engineering evidence and Python projects. Data science and analytics applies from Phase 8. |
 | Engineering requirements | [Engineering requirements](engineering-requirements.md) lists the applicable families, the criteria and the phase that supplies each result. |
 | Repository classification | Public portfolio with reserved rights, sole-owned, one maintainer. The repository is public from its creation, so everything pushed is published at once. |
 | Main risks | Security-sensitive records code, untrusted model input and output, and production access once deployment paths exist. |
-| Current stack | Python 3.12.3 and uv 0.13.0, with FastAPI, Uvicorn, Pydantic, pydantic-settings and structlog; Ruff, mypy, pytest and HTTPX2 for development. Node.js 26.15.1 and npm 11.21.3, with React; TypeScript 6.0, Vite, ESLint, Prettier, Vitest, Testing Library and jsdom for development. The exact versions are in `uv.lock` and `frontend/package-lock.json`. |
+| Current stack | Python 3.12.3 and uv 0.13.12, with FastAPI, Uvicorn, Pydantic, pydantic-settings and structlog; Ruff, mypy, pytest and HTTPX2 for development. Node.js 26.15.1 and npm 11.21.3, with React; TypeScript 6.0, Vite, ESLint, Prettier, Vitest, Testing Library and jsdom for development. The exact package versions are in `uv.lock` and `frontend/package-lock.json`. `frontend/.nvmrc` sets the Node.js version, and the CI workflow sets the uv version for CI. The Python, uv and npm versions here are the ones used locally; the log of the first CI run, on 2026-12-18, shows the same ones. |
 | Target stack | Python 3.12, FastAPI, PostgreSQL with pgvector as the only database, a TypeScript front end, LangGraph, uv, Docker, Terraform and AWS. |
 | Layout | `src/vora_aip/` the only Python package; `tests/unit/`; `frontend/` the TypeScript front end; `docs/`; `data/raw/` dataset input, not committed. The [target layout](../project-plan.md#target-repository-layout) is in the project plan. |
 | Authoritative documents | [Project plan](../project-plan.md), [RAG plan](../rag-plan.md), [UI plan](../ui-plan.md), [university profile](../university-profile.md), [workflows](../workflows.md), [system design](../system-design.md), [database requirements](../database-requirements.md), [university data practices](../university-data-practices.md), [standards baseline](../standards-baseline.md) and [README](../../README.md). The design rules are in the [project plan](../project-plan.md#application-design-rules). |
@@ -37,7 +37,7 @@ On 2026-12-17 each version below was the highest published stable release, and e
 | Tools | Claude Code 2.1.325 and Codex CLI 0.151.0, reported by the Owner on 2026-11-30 and used through the desktop apps. Codex loads at most 32 KiB of project instructions by default. Claude Code loads `AGENTS.md` unless a `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` here or in a parent directory, or its Project instructions setting, changes that. |
 | Data provenance | OULAD, CC BY 4.0, not committed; access date and checksum not recorded. Demo data will be synthetic; none exists yet. |
 | Test seal | No question set or held-out set exists yet. The held-out part of the planned [question set](../rag-plan.md#retrieval-evaluation) stays sealed until the configuration is frozen. |
-| Checks | Document checks, the Python lint, format, type and unit test commands, and the front-end lint, format, type, test and build commands in [`AGENTS.md`](../../AGENTS.md#validation-and-evidence). |
+| Checks | Document checks, the Python lint, format, type and unit test commands, and the front-end lint, format, type, test and build commands in [`AGENTS.md`](../../AGENTS.md#validation-and-evidence). The [CI workflow](../../.github/workflows/ci.yml) runs the Python and front-end commands; the document checks are done by hand. |
 
 ### Known gaps and deviations
 
@@ -45,8 +45,8 @@ None of these relaxes a safeguard. Each is resolved through its own issue.
 
 | Core section | Gap |
 | --- | --- |
-| 4.3 and 13 | No CI workflow. There is no local `SECURITY.md`; the account [security policy](https://github.com/chathuranga-sudusinghe/.github/blob/dev/SECURITY.md) applies. |
-| 13 | Branch and tag rules, secret scanning and push protection are configured, but no blocked action has been tested. Required checks and an up-to-date branch before merge are not configured. |
+| 4.3 and 13 | CI does not scan dependencies for known vulnerabilities. There is no local `SECURITY.md`; the account [security policy](https://github.com/chathuranga-sudusinghe/.github/blob/dev/SECURITY.md) applies. |
+| 13 | Branch and tag rules, secret scanning and push protection are configured, but no blocked action has been tested on its own. `CI gate` is a required check; the test of it is in [Verification](#verification). |
 | 13 | `CODEOWNERS` records ownership only. Code-owner approval is not required, by the Owner's decision of 2026-12-17: the project has one maintainer, and GitHub does not let authors approve their own pull requests. The Owner reviews each pull request before merging it. This is reviewed when a second maintainer joins, and before `v1.0.0`. |
 
 ### Test fixture classification
@@ -99,7 +99,7 @@ Local rules are stricter than the core where they differ: issue writes stay with
 
 ### Repository settings
 
-The Owner applied these on 2026-12-17, after the first push. "Read" means that the configuration was seen in the GitHub API output or in a screenshot of the settings page. "Reported" means that the Owner confirmed it. No blocked action has been tested.
+The Owner applied these on 2026-12-17, after the first push, and the ones for CI on 2026-12-18. "Read" means that the configuration was seen in the GitHub API output or in a screenshot of the settings page. "Reported" means that the Owner confirmed it. No blocked action has been tested on its own.
 
 | Setting | State | Evidence |
 | --- | --- | --- |
@@ -118,8 +118,11 @@ The Owner applied these on 2026-12-17, after the first push. "Read" means that t
 | The repository is opted out of the GitHub Archive Program | Applied | Read |
 | Signed-out browser: public page, first commit, README and security policy | Checked | Read |
 | Signed-out browser: license, release diagram, copyright and governance pages | Checked | Reported |
-| Required checks before merge | Open | Added with CI in Phase 1 |
-| Branch up to date with its target before merge | Open | Decided with the required checks |
+| Required check before merge: `CI gate`, from GitHub Actions | Applied | Read (`protected-branch-integrity`) |
+| Branch up to date with its target before merge | Applied | Read (`protected-branch-integrity`) |
+| Actions: only `actions/checkout`, `actions/setup-node` and `astral-sh/setup-uv` are allowed, pinned to a full commit SHA | Applied | Reported |
+| Actions: the workflow token is read-only by default, and workflows cannot create or approve pull requests | Applied | Read |
+| Actions: workflow runs from forks need approval for all external contributors | Applied | Reported |
 
 `main` does not exist yet. Its rules already apply to the name, so how to create the branch under them is checked before `v1.0.0`.
 
@@ -148,6 +151,8 @@ The exception does not cover the `v1.0.0` release or any use of institutional da
 | Pattern search for keys, tokens, passwords, email addresses and local paths | No finding on 2026-12-17. This is not a full secret scan |
 | Fresh Claude Code session loads `AGENTS.md` | Open |
 | Fresh Codex session loads `AGENTS.md` | Open |
+| First CI run on GitHub | Passed on 2026-12-18 for commit `0a471bd` ([run 50296980720](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50296980720)). The log shows Python 3.12.3, uv 0.13.12, Node.js 26.15.1 and npm 11.21.3. The token could read contents and metadata in the check jobs, and metadata only in the gate |
+| A failing check blocks a merge | Partly confirmed on 2026-12-18. A commit with a deliberate lint error made `Python` and `CI gate` fail ([run 50299375961](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50299375961)), GitHub listed `CI gate` as required and failing, and the pull request was blocked. The rule on who may update `dev` also reports a block, so the effect of the required check was not seen on its own |
 | Technical enforcement of Git and GitHub write restrictions | Unverified on each path |
 | Claude Code subagents that skip project instructions | Not used until verified |
 | Independent AI-assisted review of the first commit | Open |
@@ -155,8 +160,8 @@ The exception does not cover the `v1.0.0` release or any use of institutional da
 
 ### Open checks
 
-- The checks marked open above, and the settings marked open in [Repository settings](#repository-settings).
-- No CI workflow exists, so no required checks run on pull requests. CI is added in Phase 1.
+- The checks marked open above, and the two Actions settings marked reported in [Repository settings](#repository-settings), which have not been read since the Owner saved them.
+- Whether the internal standard's orchestration rules (M-50 to M-53) allow one CI file without reusable workflows.
 - The engineering criteria have no results until their phases run.
 
 ## Decisions
