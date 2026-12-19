@@ -4,7 +4,7 @@ Vora Academic Intelligence Platform (Vora AIP) follows the AI Agent Governance F
 
 ## Purpose and authority
 
-Vora AIP is a staff-facing academic records platform for student success. It is at an early stage. The Python and TypeScript projects are set up, the FastAPI service has only a health check, and CI runs the project checks. No application feature is built. The [current status table](docs/project-plan.md#current-status) lists what exists. The target is a FastAPI service on PostgreSQL, the only database, with a TypeScript user interface, an assistant with human approval, and AWS deployment; see the [production plan](docs/project-plan.md). No institutional data is used before the Phase 9 pilot gate, and data is never made public. The repository itself is public, so every push publishes its content.
+Vora AIP is a staff-facing academic records platform for student success. It is at an early stage. The Python and TypeScript projects are set up, the FastAPI service has only a health check, a Compose file defines a local PostgreSQL database without tables, and CI runs the project checks. No application feature is built. The [current status table](docs/project-plan.md#current-status) lists what exists. The target is a FastAPI service on PostgreSQL, the only database, with a TypeScript user interface, an assistant with human approval, and AWS deployment; see the [production plan](docs/project-plan.md). No institutional data is used before the Phase 9 pilot gate, and data is never made public. The repository itself is public, so every push publishes its content.
 
 Chathuranga Sudusinghe is the Owner and decides scope, acceptance, architecture, security, Git and GitHub operations, releases, deployment, licensing and publication. AI output is a proposal until the Owner accepts it.
 
@@ -129,6 +129,15 @@ AI tools may run exactly these five commands as routine checks. `npm run build` 
 ```bash
 npm run preview
 ```
+
+The following commands, also Tier 2 for AI tools and run from the repository root, start and stop the local PostgreSQL container on `127.0.0.1:5432`. The first start downloads the image. Every other `docker` command that starts, changes or removes something is Tier 2 as well:
+
+```bash
+docker compose up --detach --wait
+docker compose down
+```
+
+`docker compose down --volumes` permanently deletes the local database. It always needs its own approval. Once the database holds project data, all of these are Owner-only. `docker compose config` prints the password, from `.env` or from the shell, so AI tools run it only as `POSTGRES_PASSWORD=dummy docker compose --env-file /dev/null config`.
 
 The [CI workflow](.github/workflows/ci.yml) runs the same four Python and five front-end commands on pull requests to `dev` and `main` and on pushes to them. A change to a command is made in both files.
 

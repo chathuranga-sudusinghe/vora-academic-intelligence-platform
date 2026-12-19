@@ -366,6 +366,39 @@ Each entry starts its verification line with one status. The [standards baseline
 - **Purpose:** database roles, read-only assistant role, query time limits, connection limits for sizing the connection pools, backup and recovery targets, and row-level security for separating institutions (D29)
 - **Used in:** `docs/project-plan.md` (database roles, non-functional requirements, D29, BR22, Phases 2 and 3)
 
+### PostgreSQL: versioning policy
+
+- **Title:** PostgreSQL documentation, "Versioning Policy"
+- **Publisher:** PostgreSQL Global Development Group
+- **Version or date:** living page; 18.7 listed as the current minor release of 18
+- **Link:** https://www.postgresql.org/support/versioning/
+- **Access date:** 2026-12-19, through web search
+- **Verification:** Summary checked. Found: each major version is supported for 5 years; version 18 was first released on 25 September 2025 and has its final release on 14 November 2030
+- **Purpose:** how long PostgreSQL 18 is supported
+- **Used in:** `docs/project-plan.md` (D40)
+
+### pgvector 0.8.7 changelog
+
+- **Title:** pgvector changelog, and the 0.8.7 notice on the PostgreSQL announcement list
+- **Publisher:** pgvector project
+- **Version or date:** 0.8.7, 1 October 2026
+- **Link:** https://pgxn.org/dist/vector/CHANGELOG.html
+- **Access date:** 2026-12-19, through web search
+- **Verification:** Summary checked. Found: 0.8.7 fixes a buffer overflow in IVFFlat index builds, which the announcement names CVE-2026-103484 and says could allow arbitrary code execution, and an error in the `avg` aggregate. The CVE record was not opened
+- **Purpose:** why this pgvector release is used
+- **Used in:** `docker-compose.yml`; `docs/project-plan.md` (D40)
+
+### PostgreSQL Docker image
+
+- **Title:** Docker Official Image `postgres`, image description
+- **Publisher:** Docker Official Images (docker-library)
+- **Version or date:** living page; the PostgreSQL 18 image
+- **Link:** https://hub.docker.com/_/postgres; https://github.com/docker-library/postgres/pull/1259
+- **Access date:** 2026-12-19, through web search
+- **Verification:** Summary checked. Found: from version 18 the data is in `/var/lib/postgresql/18/docker` and the volume is `/var/lib/postgresql`; `POSTGRES_PASSWORD` is the only required variable. The search found no listing of the `pgvector/pgvector` image. On 2026-12-20 the registry gave the pinned digest for its `0.8.7-pg18` tag, and data kept in a volume at this path was still there after the container was created again
+- **Purpose:** the volume path and the password setting
+- **Used in:** `docker-compose.yml`
+
 ### Python asyncio
 
 - **Title:** Python documentation, `asyncio`, including "Developing with asyncio"
@@ -1445,6 +1478,50 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Verification:** To read before Phase 4
 - **Purpose:** name lookup to the load balancer
 - **Used in:** `docs/project-plan.md` (AWS deployment)
+
+### AWS: RDS for PostgreSQL release calendar
+
+- **Title:** Release calendars for Amazon RDS for PostgreSQL, and the announcement of major version 18
+- **Publisher:** Amazon Web Services
+- **Version or date:** living documentation; the announcement is of 14 November 2025
+- **Link:** https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html; https://aws.amazon.com/about-aws/whats-new/2025/11/amazon-rds-postgresql-major-version-18
+- **Access date:** 2026-12-19, through web search
+- **Verification:** Summary checked. Found: RDS offers PostgreSQL 18 since 14 November 2025, with standard support until 28 February 2031, and included pgvector 0.8.1 in 18.1 and 18.2. The calendar was seen in its copy on the AWS China site, whose list of minor versions may be out of date. The calendar listed no production release of PostgreSQL 19; its preview has its own entry below. The versions are checked again in Phase 4
+- **Purpose:** choosing a major version that the planned production service offers
+- **Used in:** `docs/project-plan.md` (D24, D40)
+
+### AWS: PostgreSQL 19 in the RDS preview environment
+
+- **Title:** RDS PostgreSQL now supports PostgreSQL 19.0 in the Amazon RDS Database Preview Environment
+- **Publisher:** Amazon Web Services
+- **Version or date:** November 2026
+- **Link:** https://aws.amazon.com/about-aws/whats-new/2026/11/postgresql-19-amazon-rds-database-preview-environment/
+- **Access date:** 2026-12-20, through web search
+- **Verification:** Summary checked. Found: PostgreSQL 19.0 is offered for evaluation in the preview environment. A preview database is deleted after at most 60 days, and its snapshots cannot be copied to production
+- **Purpose:** why PostgreSQL 19 is not chosen yet
+- **Used in:** `docs/project-plan.md` (D40)
+
+### Docker port publishing
+
+- **Title:** Docker documentation, "Port publishing and mapping"
+- **Publisher:** Docker Inc.
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://docs.docker.com/engine/network/port-publishing/
+- **Access date:** 2026-12-20, through web search
+- **Verification:** Summary checked. Found: in releases before 28.0.0, hosts on the same layer 2 network segment can reach ports published to localhost
+- **Purpose:** the lowest Docker Engine version for the local database
+- **Used in:** `README.md`
+
+### Docker Compose: variable interpolation
+
+- **Title:** Docker documentation, "Set, use, and manage variables in a Compose file with interpolation"
+- **Publisher:** Docker Inc.
+- **Version or date:** living documentation; no version recorded
+- **Link:** https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/
+- **Access date:** 2026-12-19, through web search
+- **Verification:** Summary checked. Found: `${VAR:?error}` stops with an error when the variable is missing or empty; Compose reads `.env` in the project folder, and a shell variable takes precedence over it
+- **Purpose:** refusing to start without a password
+- **Used in:** `docker-compose.yml`
 
 ### Docker Compose startup order
 

@@ -5,7 +5,7 @@
   Academic Records · Student Success · Human Oversight
 </p>
 
-Vora Academic Intelligence Platform (Vora AIP) is a staff-facing academic records platform for student success by Chathuranga Sudusinghe. It will run on FastAPI and PostgreSQL with a TypeScript user interface. The project is at an early stage: the Python and TypeScript projects, a minimal FastAPI service and CI are set up, and no application feature is built yet. The planned first release, `v1.0.0`, includes an assistant that answers from governed data and approved policy documents, shows its sources, and changes a record only after an authorized member of staff approves the exact change.
+Vora Academic Intelligence Platform (Vora AIP) is a staff-facing academic records platform for student success by Chathuranga Sudusinghe. It will run on FastAPI and PostgreSQL with a TypeScript user interface. The project is at an early stage: the Python and TypeScript projects, a minimal FastAPI service, a local PostgreSQL container and CI are set up, and no application feature is built yet. The planned first release, `v1.0.0`, includes an assistant that answers from governed data and approved policy documents, shows its sources, and changes a record only after an authorized member of staff approves the exact change.
 
 ## Contents
 
@@ -26,8 +26,8 @@ It addresses a working hypothesis: early signs that a student needs help often s
 
 | State | Scope |
 | --- | --- |
-| In this repository | Python project setup, a settings module, structured logging, a minimal FastAPI service with a health check, a TypeScript front-end project with one plain page, their tests, a CI workflow that runs the checks and scans the dependencies, and a Dependabot configuration. Requirements, decisions, university profile, workflows, database requirements, system design, roadmap, engineering requirements, standards baseline, governance procedures and license. |
-| Next | Phase 2: the PostgreSQL database, sign-in and the records API. |
+| In this repository | Python project setup, a settings module, structured logging, a minimal FastAPI service with a health check, a TypeScript front-end project with one plain page, their tests, a Docker Compose file for a local PostgreSQL database without tables, a CI workflow that runs the checks and scans the dependencies, and a Dependabot configuration. Requirements, decisions, university profile, workflows, database requirements, system design, roadmap, engineering requirements, standards baseline, governance procedures and license. |
+| Next | Phase 2: the database schema, sign-in and the records API. |
 | Planned for `v1.0.0` | PostgreSQL database, FastAPI service, TypeScript user interface, read-only assistant, policy answers with citations, one approved write with human review, public demo, and the first AWS deployment. |
 | After `v1.0.0` | At-risk insights and readiness for an institutional pilot. |
 
@@ -92,9 +92,9 @@ The planned assistant will be evaluated for retrieval and answer quality on a qu
 
 ## Technology stack and repository layout
 
-**In use:** Python 3.12, FastAPI, Pydantic, structlog, uv, TypeScript, React, Vite, npm and GitHub Actions.
+**In use:** Python 3.12, FastAPI, Pydantic, structlog, uv, TypeScript, React, Vite, npm and GitHub Actions. PostgreSQL 18 with pgvector runs in Docker for local development; no application code uses it yet.
 
-**Planned:** PostgreSQL with pgvector, LangGraph, the Claude API, Docker, Terraform and AWS.
+**Planned:** LangGraph, the Claude API, Terraform and AWS.
 
 | Path | Purpose |
 | --- | --- |
@@ -104,6 +104,7 @@ The planned assistant will be evaluated for retrieval and answer quality on a qu
 | `tests/unit/` | Tests that need no network, database or project data |
 | `pyproject.toml`, `uv.lock` | Python dependencies, tool settings and the exact locked versions |
 | `frontend/` | The TypeScript user interface, with its own `package.json` and `package-lock.json` |
+| `docker-compose.yml`, `.env.example` | The local PostgreSQL service and the setting it needs |
 | `data/raw/` | Local folder for the OULAD ZIP, which is not included |
 
 All Python code lives in one package, `vora_aip`, under `src/`, and the user interface in `frontend/`. See the [target layout](docs/project-plan.md#target-repository-layout).
@@ -173,6 +174,39 @@ The answer is `{"status":"ok"}`. Press Ctrl+C in the first terminal to stop the 
 
 The health check is the only application endpoint so far. Outside production, the API documentation is at `http://127.0.0.1:8000/docs`; that page loads its scripts from a public content delivery network.
 
+### Start the database
+
+PostgreSQL 18 with pgvector runs in Docker, for local development only. These steps need Linux or WSL, OpenSSL, and Docker Engine 28.0.0 or later with Compose. Before 28.0.0, other machines on the same local network segment can reach a port that is published on `127.0.0.1` only ([reference](docs/references.md#docker-port-publishing)). Port 5432 must be free. Run the commands from the repository root.
+
+First create `.env` with a random password. Git ignores this file, and the command does not replace an existing one:
+
+```bash
+(set -C; umask 077; password="$(openssl rand -hex 24)" && printf 'POSTGRES_PASSWORD=%s\n' "$password" > .env)
+```
+
+Start the database and wait until it is healthy. The first start downloads the image. A `POSTGRES_PASSWORD` set in the shell would replace the one in `.env`, so the first command clears it:
+
+```bash
+unset POSTGRES_PASSWORD
+docker compose up --detach --wait
+```
+
+It listens on `127.0.0.1:5432` only, with the database `vora_aip` and the user `postgres`. Without a password, Compose refuses to start. `docker compose config` prints the password, so do not share its output.
+
+Stop it and keep the data:
+
+```bash
+docker compose down
+```
+
+**Reset: this permanently deletes all data in the local database.** The next start creates an empty one:
+
+```bash
+docker compose down --volumes
+```
+
+The password is stored in the database on the first start. Changing it in `.env` later has no effect until a reset.
+
 ### Set up the front end
 
 The front end is a React page built with Vite. It shows the product name only, calls no API and loads nothing from another site. These steps need Linux or WSL and [nvm](https://github.com/nvm-sh/nvm). They were run with Node.js 26.15.1 and npm 11.21.3.
@@ -205,7 +239,8 @@ The page is at `http://127.0.0.1:4173/`. Press Ctrl+C to stop it. It is not serv
 ## Current limitations
 
 - The application features, database, user interface screens, assistant, approval workflow and public demo are planned, not built.
-- There is no container image or cloud deployment.
+- The local database has no tables, and the service does not connect to it yet.
+- There is no container image of the application and no cloud deployment.
 - The dependency scan finds only published vulnerabilities in the locked packages. It does not cover uv, Node.js or npm themselves, and `uv audit` is still a preview feature.
 - Performance, reliability and security targets are proposed and have not been measured.
 
