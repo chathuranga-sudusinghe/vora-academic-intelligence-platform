@@ -71,7 +71,7 @@ The general-purpose model obligations fall on the model provider, not on Vora AI
 | AWS Well-Architected Framework, with the Generative AI Lens (updated November 2025) and the Responsible AI Lens | Architecture review of the AWS design before Phase 4 and Phase 5. | Generative AI Lens: summary checked 2026-11-30 (AWS documentation page); read in full before Phase 4. Responsible AI Lens: to read before Phase 4 |
 | WCAG 2.2 (W3C Recommendation) | Accessibility target; conformance applies to full pages and complete processes. | To read before Phase 3 |
 | EU Data Act, Regulation (EU) 2023/2854, Chapter VI (switching between data processing services) | Whether its switching and exit rules apply to the hosted offering is checked for the procurement evidence pack (Phase 9). | To read before the Phase 9 procurement evidence pack |
-| Vora's internal Engineering and Cloud Standard (VORA-ENG-STD-001) | Internal engineering and cloud rules. | Partly read (see `references.md`) |
+| Vora's internal Engineering and Cloud Standard (VORA-ENG-STD-001) | Internal engineering and cloud rules. | Read (see `references.md`) |
 
 ## Requirements taken from this baseline
 

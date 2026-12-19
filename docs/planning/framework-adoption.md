@@ -58,6 +58,29 @@ The Owner approved the first in issue #15 and the second on 2026-12-19. The Depe
 | Issue first, and the branch name (core §4.1 and §5.3) | A version update pull request opened by Dependabot is its own record, and its `dependabot/...` branch name is accepted. It must pass CI, and the Owner reviews and squash-merges it. Any extra change needs a normal issue | An issue for each update would repeat the pull request | Before `v1.0.0`, or when automatic security updates are considered |
 | External service calls are gated and do not start from pull requests (core §6.1 and §13) | The two commands of the `Dependency scan` job are ordinary, ungated CI checks. Core §13 keeps §6.1 runs out of pull request events. The Owner reads §6.1 as covering runs started by AI tools, because it lists what "AI tools may perform" and ends with "any other agent-initiated outbound network access". These two commands are started by the CI workflow, so they are not §6.1 runs, and §13 lets ungated checks run on every pull request. They stay Tier 2 for AI tools. No other external call is covered. Both are free and use no secret. They send package names and versions; npm's fallback request may also send the contents of the lock file and details of the tools and environment. The lock files are already public, and `npm ci` in the front-end job already contacts the same npm service by default | A scan protects `dev` only if it runs before each merge | Before `v1.0.0`, or when a scanner, service or command changes |
 
+### Internal standard
+
+Vora's internal Engineering and Cloud Standard (`VORA-ENG-STD-001`, version 1.3) was read in full by 2026-12-19. The document is private, so only conclusions are recorded here.
+
+| Area | Result for Phase 1 |
+| --- | --- |
+| CI (M-07 to M-11) | Met. CI is its own workflow, uses no cloud credentials, gives each job read access or none and a timeout, and installs only from the lock files. M-12 starts with the first Terraform code |
+| Workflow structure (M-50 to M-53) | One CI file is allowed. M-50 to M-52 cover an orchestrator and deployment jobs, and there are none. M-53 is met |
+| Repository (M-03 to M-06) | Met, within the limits in [Repository settings](#repository-settings): ignore rules cover secrets and Terraform files, and `dev` is protected with `CI gate` as the named required check. No full secret scan of the history is recorded |
+| Front end and Node.js | No rule for Node.js, npm or TypeScript. The front-end defaults are in the [UI plan](../ui-plan.md#testing) |
+| Naming and tags (Part 7), new project checklist (15.1) | Apply from Phase 4, before the first production deployment |
+| Existing project checklist (15.2), shared resource ownership (16.2) | Not applicable now: the repository is new and owns no cloud resource |
+
+No mandatory rule needs an exception. The Owner accepted these departures from recommended defaults on 2026-12-19:
+
+| Default | Departure | Reason | Review |
+| --- | --- | --- | --- |
+| R-18, R-19, R-53, R-54: an orchestrator with reusable workflows and change detection, once there are more than two checking jobs | One CI file with three checking jobs and a gate. Every job runs every time | The jobs are short, and the one required check always reports | Phase 4, or earlier if runs become slow |
+| R-12: numbered `ADR-NNN` decision records | Decisions are numbered D1, D2 and so on in the [project plan](../project-plan.md#decisions) | One list is easier to follow at this size | When a decision needs a document of its own |
+| R-13: tests mirror the source folders | Tests are grouped by kind first, and `tests/unit/` is flat | There are only three test modules | Phase 2, when the package grows |
+
+P-05 asks a repository with several parts to name what would split it. Accepted on 2026-12-19: the front end moves to its own repository only if it needs its own release schedule or its own maintainers.
+
 ### Dependency findings
 
 The `Dependency scan` job fails on any known vulnerability in `uv.lock`, and on a high or critical one in `frontend/package-lock.json`. Low and moderate front-end findings appear in its log and are recorded here too. The Owner approves every exception and checks the review dates; CI does not. CI blocks a merge when a scanner returns an error, so it cannot catch a scanner that wrongly reports success.
@@ -140,7 +163,7 @@ The Owner applied these on 2026-12-17, after the first push, and the ones for CI
 | Dependency graph | Applied | Read |
 | Automatic Dependabot security updates, and grouped security updates | Off | Read |
 | Dependabot malware alerts, and automatic dependency submission | Off | Read |
-| Dependabot auto-triage rules: one rule is enabled | Open | Read; what the rule does was not checked. It matters because Dependabot alerts are the second check after `uv audit` |
+| Dependabot auto-triage rules: the GitHub preset "Dismiss low-impact alerts for development-scoped dependencies" is enabled, and "Dismiss package malware alerts" is disabled | Applied | Read on 2026-12-19. GitHub documents the [enabled preset](../references.md#dependabot-auto-triage-rules) for npm packages only, so it should not affect alerts for Python packages, for which Dependabot is the second check after `uv audit`. `npm audit` in CI still checks the npm development packages. The Owner decided on 2026-12-19 to keep the rule on |
 | Merging a linked pull request does not close its issue | Applied | Reported |
 | Closing keywords in commit messages | Open | Not verified; commits use non-closing references |
 | The repository is opted out of the GitHub Archive Program | Applied | Read |
@@ -161,7 +184,7 @@ The Owner applied these on 2026-12-17, after the first push, and the ones for CI
 | Account policy and this repository | Supported, with an exception | Ownership, license, workflow and authority agree. Branch and tag protection are configured but not tested, and code-owner approval is not required. |
 | Account policy and agent governance | Supported, with an exception | Both keep merges, releases and acceptance with the Owner. The local rules are stricter: issue writes also stay with the Owner. |
 | Engineering framework and agent governance | Supported | The framework sets what must be shown; `AGENTS.md` sets who may run each check. Runs on project data, models and evaluations stay Owner-only. |
-| Engineering framework and the project plan | Supported as a design | Every applicable family has a criterion, a design link and a phase. No result exists yet. |
+| Engineering framework and the project plan | Supported as a design | Every applicable family has a criterion, a design link and a phase. Only the Phase 1 results exist so far. |
 
 ## Exceptions
 
@@ -188,6 +211,7 @@ The exception does not cover the `v1.0.0` release or any use of institutional da
 | A failing dependency scan makes `CI gate` fail | Passed on 2026-12-19. Commit `a9caf8e` pointed `uv audit` at an address that refuses connections: `Dependency scan` and `CI gate` failed, while `Python` and `Front end` passed ([run 50448082412](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50448082412)). GitHub listed `CI gate` as required and failing, and the merge button was disabled |
 | CI on `dev` after the merge of the dependency scan | Passed on 2026-12-19 for commit `dd58a36` ([run 50450221944](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50450221944)) |
 | First Dependabot run for uv, npm and GitHub Actions | Passed on 2026-12-19: [uv](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50450224817), [npm](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50450224883) and [GitHub Actions](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50450224856). No pull request was opened. The uv log shows uv 0.13.7, which is inside this project's range. The uv and npm logs show newer versions held back by the 7-day wait, and the npm log shows updates of TypeScript ignored. Only extracts of these two logs were read, and the GitHub Actions log was not. The run covers direct dependencies only, so indirect ones are covered by the scan and the alerts |
+| CI for the Phase 1 acceptance | Passed on 2026-12-19 for commit `238d533` on `dev` ([run 50470609384](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50470609384)): all four jobs. The scan log shows that commit, uv 0.13.12, Node.js 26.15.1 and npm 11.21.3, no known vulnerability in 33 Python packages, and none in the front-end lock file |
 | Technical enforcement of Git and GitHub write restrictions | Unverified on each path |
 | Claude Code subagents that skip project instructions | Not used until verified |
 | Independent AI-assisted review of the first commit | Open |
@@ -196,8 +220,7 @@ The exception does not cover the `v1.0.0` release or any use of institutional da
 ### Open checks
 
 - The checks marked open above, and the two Actions settings marked reported in [Repository settings](#repository-settings), which have not been read since the Owner saved them.
-- Whether the internal standard's orchestration rules (M-50 to M-53) allow one CI file without reusable workflows.
-- The engineering criteria have no results until their phases run.
+- Apart from the [Phase 1 results](engineering-requirements.md#phase-1-results), the engineering criteria have no results until their phases run.
 
 ## Decisions
 
@@ -212,5 +235,8 @@ The exception does not cover the `v1.0.0` release or any use of institutional da
 | 2026-12-17 | Sign in with an institution identifier, limit exports to 50,000 rows at first, and use the shared Vora theme (D36 to D38) |
 | 2026-12-18 | Build the front end with React, Vite and npm on Node.js 26, and keep TypeScript on 6.0 for now (D39) |
 | 2026-12-19 | Scan both lock files in CI with `uv audit` and `npm audit`, and get monthly version updates from Dependabot (issue #15) |
+| 2026-12-19 | Move INT-1 from Phases 1 to 3 to Phases 2 and 3, and count the package build in `uv sync --locked` as the Python build of Phase 1 (issue #20) |
+| 2026-12-19 | Accept three departures from recommended defaults of the internal standard, and the condition for moving the front end to its own repository (see [Internal standard](#internal-standard), issue #20) |
+| 2026-12-19 | Keep the Dependabot preset that dismisses low-impact alerts for development packages (issue #20) |
 
 Reassess this record when a selected version changes, a new tool or execution path is used, the project's risks change, or `AGENTS.md` approaches its 32 KiB limit.
