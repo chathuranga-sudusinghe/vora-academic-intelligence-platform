@@ -31,7 +31,7 @@ Out of scope: the business rules, authorization and data access. They stay in th
 
 ## Today
 
-The TypeScript project in `frontend/` shows one plain page with the product name. It calls no API, loads nothing from another site and has one component test. Its checks pass locally, and the [CI workflow](../.github/workflows/ci.yml) is set up to run them. No screen of the product exists. The set-up steps are in the [README](../README.md#set-up-the-front-end).
+The TypeScript project in `frontend/` shows one plain page with the product name. It calls no API, loads nothing from another site and has one component test. Its checks pass locally and in the [CI workflow](../.github/workflows/ci.yml). No screen of the product exists. The set-up steps are in the [README](../README.md#set-up-the-front-end).
 
 ## Proposed architecture
 
@@ -175,7 +175,7 @@ The front end checks run on every pull request with no database and no network b
 
 PROPOSED.
 
-1. Set up the TypeScript project and its tooling (Phase 1, done), then its CI checks (Phase 1; written, with the first run on GitHub pending).
+1. Set up the TypeScript project, its tooling and its CI checks (Phase 1, done).
 2. Build the JSON API for sign-in and records, with tests (Phase 2).
 3. Build the theme, then the sign-in, records, module, staff access, dashboard and export screens (Phase 3).
 4. Build the assistant screens (Phase 5), the escalation queue (Phase 6) and the approval queue (Phase 7), each with the API it uses.

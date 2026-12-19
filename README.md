@@ -27,7 +27,7 @@ It addresses a working hypothesis: early signs that a student needs help often s
 | State | Scope |
 | --- | --- |
 | In this repository | Python project setup, a settings module, structured logging, a minimal FastAPI service with a health check, a TypeScript front-end project with one plain page, their tests, and a CI workflow that runs the checks. Requirements, decisions, university profile, workflows, database requirements, system design, roadmap, engineering requirements, standards baseline, governance procedures and license. |
-| Next | The rest of Phase 1: the first CI run on GitHub, the required check before a merge, and dependency vulnerability scanning. |
+| Next | The rest of Phase 1: dependency vulnerability scanning. |
 | Planned for `v1.0.0` | PostgreSQL database, FastAPI service, TypeScript user interface, read-only assistant, policy answers with citations, one approved write with human review, public demo, and the first AWS deployment. |
 | After `v1.0.0` | At-risk insights and readiness for an institutional pilot. |
 
