@@ -50,7 +50,7 @@ If the hypothesis holds, the cost falls on students, who fail or withdraw; on th
 
 Vora AIP is a staff-facing academic records platform for **student success**.
 
-**Today**, this repository holds the project setup for Python and TypeScript, a FastAPI service with a health check and a database readiness check only, a first migration that creates an empty schema, the CI checks, and the planning and governance documents. No application feature is built yet. The [current status](#current-status) lists each part.
+**Today**, this repository holds the project setup for Python and TypeScript, a FastAPI service with a health check and a database readiness check only, database roles, the tables for institutions, faculties and staff, the CI checks, and the planning and governance documents. No application feature is built yet. The [current status](#current-status) lists each part.
 
 **The target** is a web application for academic records with an assistant inside it. Staff will ask questions in plain English and get answers from governed data and approved policy documents, with sources shown. When the assistant proposes a change, nothing will be written until an authorized member of staff has seen the exact change and approved it, and every step will be audited.
 
@@ -179,6 +179,7 @@ Each date shows when Chathuranga Sudusinghe approved the decision.
 | D40. Use PostgreSQL 18, not 19. Local development runs the `pgvector/pgvector:0.8.7-pg18` image, pinned by digest | The planned production service, Amazon RDS (D24), offers PostgreSQL 18 for production, and 19 only in its preview environment, where a database is deleted after at most 60 days. The PostgreSQL project supports 18 until November 2030. pgvector 0.8.7 fixes a security flaw in index builds. The plain `postgres` image is simpler but has no pgvector, and an image built here would need its own upkeep. RDS may offer an older pgvector than 0.8.7, so its version is checked in Phase 4 | ACCEPTED 2026-12-19 |
 | D41. Use psycopg 3 as the PostgreSQL driver, with `psycopg_pool` for the connection pool and the ready-built `psycopg-binary` package | LangGraph's PostgreSQL checkpointer (D19) uses psycopg 3 too, so one driver is enough; asyncpg would be a second one. The ready-built package needs no compiler, but holds its own copy of the PostgreSQL client library, so security fixes come through package updates. Linking to the system library is compared again for the container image in Phase 4 | ACCEPTED 2026-12-20 |
 | D42. Change the database schema with Alembic, with each migration written in SQL | Alembic keeps the order and the current revision, and runs the steps in a transaction. It adds SQLAlchemy, which only the migrations use. Plain SQL files with an own runner are simpler and need no package, but need own code for ordering and recovery | ACCEPTED 2026-12-20 |
+| D43. Create the database roles with a set-up script and not with a migration. Migrations only give rights to roles that exist | A role belongs to the whole PostgreSQL server, so a migration that creates one fails on the second database of the same server. A migration would be simpler with one database, but the tests need their own. How the roles are created on AWS is decided in Phase 4 | PROPOSED |
 
 ## Target architecture
 
@@ -347,7 +348,7 @@ Rules that make the approval path safe to repeat:
 
 ## Database roles
 
-All roles are PROPOSED for the new PostgreSQL database.
+The schema owner, the migration identity and the web runtime exist for local development (D43): `vora_aip_owner`, `vora_aip_migrator` and `vora_aip_web`. The other roles are PROPOSED.
 
 | Role | Access |
 |---|---|
@@ -667,9 +668,10 @@ Status terms follow [core §8.1](governance/governance-core.md#81-status-terms).
 | Structured logging on standard output: JSON, and readable text in `local` | CI validated (Phase 1): [run 50470609384](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50470609384) |
 | TypeScript project setup: one plain page, lock file, checks and one component test | CI validated (Phase 1): [run 50470609384](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50470609384) |
 | PostgreSQL 18 with pgvector in Docker, for local development | Locally validated (Phase 2) on 2026-12-20: the container checks in the [adoption record](planning/framework-adoption.md#verification) |
-| Database connection: settings, pool with limits, and `GET /ready` | Locally validated (Phase 2) on 2026-12-20: the database checks in the [adoption record](planning/framework-adoption.md#verification) |
-| Alembic migrations: the first one creates an empty schema | Locally validated (Phase 2) on 2026-12-20: the same checks |
-| Database tables, roles and import | Target design (Phase 2) |
+| Database connection: settings, pool with limits, and `GET /ready` | CI validated (Phase 2) for the unit tests with a stand-in for the pool: [run 50548801268](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50548801268). The behaviour with a real database is Locally validated on 2026-12-20: the database checks in the [adoption record](planning/framework-adoption.md#verification). CI does not run them (D9) |
+| Alembic migrations: the first one creates an empty schema | Locally validated (Phase 2) on 2026-12-20: the same checks. CI checks the generated SQL only |
+| Database roles, and the tables for institutions, faculties and staff with row-level security | Locally validated (Phase 2) on 2026-12-20: the database checks in the [adoption record](planning/framework-adoption.md#verification). CI does not run them (D9) |
+| Other database tables and roles, and the import | Target design (Phase 2) |
 | FastAPI service: creation from validated settings, and the health check | CI validated (Phase 1) by tests in the same process: [run 50470609384](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50470609384). The start of the real server was checked locally only |
 | FastAPI service: every other route | Target design (from Phase 2) |
 | LangGraph assistant, RAG, approval workflow | Target design |

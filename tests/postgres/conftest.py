@@ -5,15 +5,26 @@ They change the schema of the database they run on, so they accept the test data
 """
 
 import os
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
+from pathlib import Path
 
+import psycopg
 import pytest
+from alembic import command
+from alembic.config import Config
 
-from vora_aip.config import Settings, load_settings
+from vora_aip.config import (
+    LOCAL_ENV_FILE,
+    MigrationSettings,
+    Settings,
+    load_migration_settings,
+    load_settings,
+)
+from vora_aip.db.pool import connection_parameters
 
 TEST_DATABASE = "vora_aip_test"
 LOCAL_HOSTS = ("127.0.0.1", "localhost", "::1")
-
+ALEMBIC_INI = Path(__file__).parents[2] / "alembic.ini"
 
 type Refusal = Callable[[Settings, Mapping[str, str]], str | None]
 
@@ -45,8 +56,62 @@ def settings() -> Settings:
     """Return the settings of the test database, or stop before anything connects."""
     if "VORA_AIP_DATABASE_NAME" not in os.environ:
         pytest.skip("needs PostgreSQL: VORA_AIP_DATABASE_NAME is not set")
-    loaded = load_settings()
+    loaded = load_settings(LOCAL_ENV_FILE)
     reason = find_refusal(loaded, os.environ)
     if reason is not None:
         pytest.exit(f"Refused to run the database tests: {reason}", returncode=1)
     return loaded
+
+
+@pytest.fixture
+def migration_settings(settings: Settings) -> MigrationSettings:
+    """Return the settings of the migrations, after the check that the database is the test one."""
+    return load_migration_settings(LOCAL_ENV_FILE)
+
+
+@pytest.fixture
+def alembic(migration_settings: MigrationSettings) -> Config:
+    """Return the set-up of the migrations for the test database."""
+    config = Config(ALEMBIC_INI)
+    config.attributes["settings"] = migration_settings
+    return config
+
+
+@pytest.fixture
+def owner(migration_settings: MigrationSettings) -> Iterator[psycopg.Connection]:
+    """Return a connection of the owner role to the test database, without the project schema."""
+    with psycopg.connect(
+        **connection_parameters(migration_settings),
+        options="-c role=vora_aip_owner",
+        autocommit=True,
+    ) as connection:
+        # The name is checked once more on the connection, because the next line deletes.
+        assert connection.info.dbname == TEST_DATABASE
+        connection.execute("DROP SCHEMA IF EXISTS vora_aip CASCADE")
+        connection.execute("DROP TABLE IF EXISTS public.alembic_version")
+        yield connection
+
+
+@pytest.fixture
+def institutions(owner: psycopg.Connection, alembic: Config) -> tuple[int, int]:
+    """Create the tables, and two invented institutions with one faculty and one account each."""
+    command.upgrade(alembic, "head")
+    for key in (1, 2):
+        # Row-level security applies to the owner too, so it sets the institution first.
+        owner.execute("SELECT set_config('vora_aip.institution_id', %s, false)", (str(key),))
+        owner.execute(
+            "INSERT INTO vora_aip.institutions"
+            " (institution_id, identifier, name, time_zone, is_simulated)"
+            " OVERRIDING SYSTEM VALUE VALUES (%s, %s, 'Invented', 'Europe/London', true)",
+            (key, f"invented-{key}"),
+        )
+        owner.execute(
+            "INSERT INTO vora_aip.faculties (institution_id, name) VALUES (%s, 'Invented')", (key,)
+        )
+        # Both institutions use the same user name.
+        owner.execute(
+            "INSERT INTO vora_aip.staff (institution_id, username, full_name, role)"
+            " VALUES (%s, 'invented.user', 'Invented User', 'staff')",
+            (key,),
+        )
+    return 1, 2

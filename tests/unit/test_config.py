@@ -3,11 +3,18 @@
 import logging
 import os
 import traceback
+from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
 
-from vora_aip.config import Settings, SettingsError, load_settings
+from vora_aip.config import (
+    Settings,
+    SettingsError,
+    load_migration_settings,
+    load_settings,
+    load_superuser_settings,
+)
 
 DATABASE = {
     "database_host": "database.invalid",
@@ -75,6 +82,65 @@ def test_database_settings_are_required(monkeypatch: pytest.MonkeyPatch, name: s
     monkeypatch.delenv(name)
     with pytest.raises(SettingsError, match=name):
         load_settings()
+
+
+def test_the_migrations_need_their_own_login(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("VORA_AIP_ENVIRONMENT", "local")
+
+    with pytest.raises(SettingsError) as caught:
+        load_migration_settings()
+
+    assert "VORA_AIP_MIGRATION_USER" in str(caught.value)
+    assert "VORA_AIP_MIGRATION_PASSWORD" in str(caught.value)
+
+
+def test_each_program_takes_only_its_own_settings_from_the_file(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    for name in [name for name in os.environ if name.startswith(("VORA_AIP_", "POSTGRES_"))]:
+        monkeypatch.delenv(name)
+    env_file = tmp_path / "invented.env"
+    env_file.write_text(
+        "POSTGRES_PASSWORD=invented-superuser\n"
+        "VORA_AIP_ENVIRONMENT=local\n"
+        "VORA_AIP_DATABASE_HOST=database.invalid\n"
+        "VORA_AIP_DATABASE_NAME=invented_name\n"
+        "VORA_AIP_DATABASE_USER=invented_web\n"
+        "VORA_AIP_DATABASE_PASSWORD=invented-web\n"
+        "VORA_AIP_MIGRATION_USER=invented_migrator\n"
+        "VORA_AIP_MIGRATION_PASSWORD=invented-migrator\n"
+    )
+    before = dict(os.environ)
+
+    service = load_settings(env_file)
+    migration = load_migration_settings(env_file)
+    superuser = load_superuser_settings(env_file)
+
+    assert service.database_password.get_secret_value() == "invented-web"
+    assert not any(name.startswith(("migration", "postgres")) for name in service.model_dump())
+    assert migration.migration_password.get_secret_value() == "invented-migrator"
+    assert "database_password" not in migration.model_dump()
+    assert list(superuser.model_dump()) == ["password"]
+    assert dict(os.environ) == before
+
+
+def test_the_environment_comes_before_the_file(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("VORA_AIP_ENVIRONMENT", "test")
+    env_file = tmp_path / "invented.env"
+    env_file.write_text("VORA_AIP_ENVIRONMENT=local\n")
+
+    assert load_settings(env_file).environment == "test"
+
+
+def test_the_service_does_not_need_the_login_of_the_migrations(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("VORA_AIP_ENVIRONMENT", "local")
+    monkeypatch.setenv("VORA_AIP_MIGRATION_PASSWORD", "invented-migration-password")
+
+    assert "invented-migration-password" not in str(load_settings().model_dump())
 
 
 def test_database_limits_have_defaults(monkeypatch: pytest.MonkeyPatch) -> None:

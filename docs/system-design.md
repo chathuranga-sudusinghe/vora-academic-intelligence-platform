@@ -2,7 +2,7 @@
 
 This document shows how the parts of Vora Academic Intelligence Platform (Vora AIP) fit together in code: the modules, the path of a request, the API routes and the error format. It sits between the [workflows](workflows.md), which say what people do, and the code. The services, the security boundaries and the reasons behind them are in the [project plan](project-plan.md#target-architecture).
 
-Status: Target design. Only the package, its settings and logging, the database connection pool, and the routes `GET /health` and `GET /ready` exist. Everything else here is PROPOSED unless it names an accepted decision from the [project plan](project-plan.md#decisions).
+Status: Target design. Only the package, its settings and logging, the database connection pool, the transaction for one institution, the first three tables, and the routes `GET /health` and `GET /ready` exist. Everything else here is PROPOSED unless it names an accepted decision from the [project plan](project-plan.md#decisions).
 
 ## Contents
 
@@ -87,7 +87,7 @@ The web service never waits for the model. If the model is unavailable, the ques
 
 ## Database context
 
-Row security returns nothing until a transaction has its context. Each kind of work sets it in one order:
+Row security returns nothing until a transaction has its context. `institution_transaction` in `vora_aip.db.transactions` sets the institution for one transaction, in the PostgreSQL setting `vora_aip.institution_id`. The staff member is added with the sessions. Each kind of work sets it in one order:
 
 | Work | Steps |
 |---|---|
@@ -253,7 +253,7 @@ Confirming the provisional marks of an assessment (W5) has no route until these 
 
 ### Connection pool
 
-Each process has one pool of asynchronous connections, which opens and closes with the service. Opening does not wait for the database, so the service starts and recovers without a restart. The limits are settings: 5 connections, 5 seconds to get one and 5 seconds for a statement. These are starting values, not measured ones.
+Each process has one pool of asynchronous connections, which opens and closes with the service. Opening does not wait for the database, so the service starts and recovers without a restart. The limits are settings: 5 connections, 5 seconds to get one and 5 seconds for a statement. These are starting values, not measured ones. The pool refuses a login that can bypass row security or take another role, and clears every setting of a connection when it comes back.
 
 ## Error format
 

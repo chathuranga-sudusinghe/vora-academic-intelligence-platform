@@ -2,7 +2,7 @@
 
 This document states what the PostgreSQL database of Vora Academic Intelligence Platform (Vora AIP) must store, protect and prove. It is written before the schema, so that Phase 2 can be built and checked against it. The ideas it takes from real universities and education standards are in the [university data practices](university-data-practices.md). The institution is [Vora University](university-profile.md), which is simulated, and the uses of the data are in the [workflows](workflows.md).
 
-Status: PROPOSED. No database exists yet. Table and column names are the intended ones, and the migrations fix them. The general [application design rules](project-plan.md#application-design-rules) and [database roles](project-plan.md#database-roles) are in the project plan and apply here.
+Status: PROPOSED, except for `institutions`, `faculties` and `staff`, which the migration `0002` creates. The other table and column names are the intended ones, and the migrations fix them. The general [application design rules](project-plan.md#application-design-rules) and [database roles](project-plan.md#database-roles) are in the project plan and apply here.
 
 ## Contents
 
@@ -162,7 +162,7 @@ These are added by the phase that needs them. Their rules are in the [assistant 
 
 ## Keys and integrity
 
-- **Generated keys.** Each table has its own generated key. A source key, such as the student number, is kept in its own column and is unique within the institution. So is a user name. The institution identifier is unique across the platform.
+- **Generated keys.** Each table has its own generated key. A source key, such as the student number, is kept in its own column and is unique within the institution. So is a user name, which is stored in lower case. The institution identifier is unique across the platform.
 - **Institution in every link.** Links between institution tables include `institution_id`, so a row can never point to another institution's row.
 - **One enrolment per presentation.** Student and presentation are unique together.
 - **One result per assessment.** Enrolment and assessment are unique together.
@@ -303,7 +303,7 @@ The dataset's publication describes 22 presentations, 32,593 enrolments and 10,6
 
 ## Build order
 
-1. Roles, institutions, faculties, staff, access and sessions, with row security from the first table.
+1. Roles, institutions, faculties, staff, access and sessions, with row security from the first table. A staff role is a checked column until a role needs its own settings.
 2. Reference lists, courses, students, enrolments and results.
 3. Activity records and derived tables.
 4. Audit events, import runs and idempotency keys.
@@ -318,6 +318,5 @@ Each step is one or more migrations, with tests on invented data. Step 4's audit
 |---|---|---|
 | Is `as_of_day` fixed, or can an administrator change it? | Fixed by the seed data at first | The `presentations` migration |
 | How small is a small group? | Fewer than 10 students, reviewed at the privacy check | The reporting views |
-| Are roles a column or a table? | A checked column until a role needs its own settings | The `staff` migration |
 | Which quality checks are critical? | Counts, keys, missing parents and totals. The outcome and withdrawal check is not | The importer |
 | How long is each kind of data kept? | Set per table, with the BR8 limits | v1.0.0 |

@@ -4,7 +4,7 @@ import asyncio
 
 from psycopg_pool import AsyncConnectionPool
 
-from vora_aip.config import Settings
+from vora_aip.config import MigrationSettings, Settings
 from vora_aip.db.pool import connection_parameters, create_pool
 
 SETTINGS = Settings.model_validate(
@@ -32,6 +32,23 @@ def test_the_connection_uses_the_settings() -> None:
         "connect_timeout": 4,
         "application_name": "vora_aip",
     }
+
+
+def test_the_migrations_use_their_own_login() -> None:
+    settings = MigrationSettings.model_validate(
+        {
+            "environment": "test",
+            "database_host": "database.invalid",
+            "database_name": "invented_name",
+            "migration_user": "invented_migrator",
+            "migration_password": "invented-migration-password",
+        }
+    )
+
+    parameters = connection_parameters(settings)
+
+    assert parameters["user"] == "invented_migrator"
+    assert parameters["password"] == "invented-migration-password"  # noqa: S105  # invented
 
 
 def test_the_pool_is_closed_and_has_its_limits() -> None:
