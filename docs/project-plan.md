@@ -669,7 +669,8 @@ Status terms follow [core §8.1](governance/governance-core.md#81-status-terms).
 | TypeScript front-end screens ([UI plan](ui-plan.md)) | Target design (from Phase 3) |
 | Public demo with simulated data (D15) | Target design |
 | At-risk insights | Target design |
-| Dependency scan in CI, and Dependabot version updates | Scan commands locally validated (Phase 1); no CI or Dependabot run yet |
+| Dependency scan in CI | CI validated (Phase 1): [run 50447826130](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50447826130) |
+| Dependabot version updates | Implemented (Phase 1); no Dependabot run yet |
 | CI for the Python and front-end checks | CI validated (Phase 1): [run 50296980720](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50296980720) |
 | AWS deployment through GitHub Actions | Target design |
 | Production operation | Target design |

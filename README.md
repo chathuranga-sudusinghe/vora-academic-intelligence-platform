@@ -27,7 +27,7 @@ It addresses a working hypothesis: early signs that a student needs help often s
 | State | Scope |
 | --- | --- |
 | In this repository | Python project setup, a settings module, structured logging, a minimal FastAPI service with a health check, a TypeScript front-end project with one plain page, their tests, a CI workflow that runs the checks and scans the dependencies, and a Dependabot configuration. Requirements, decisions, university profile, workflows, database requirements, system design, roadmap, engineering requirements, standards baseline, governance procedures and license. |
-| Next | Check the first dependency scan and Dependabot results, then the acceptance of Phase 1. |
+| Next | Check the first Dependabot results, then the acceptance of Phase 1. |
 | Planned for `v1.0.0` | PostgreSQL database, FastAPI service, TypeScript user interface, read-only assistant, policy answers with citations, one approved write with human review, public demo, and the first AWS deployment. |
 | After `v1.0.0` | At-risk insights and readiness for an institutional pilot. |
 

@@ -45,7 +45,7 @@ None of these relaxes a safeguard. Each is resolved through its own issue.
 
 | Core section | Gap |
 | --- | --- |
-| 4.3 and 13 | The dependency scan in CI has not run yet, and CI does not enforce the review date of a finding. There is no local `SECURITY.md`; the account [security policy](https://github.com/chathuranga-sudusinghe/.github/blob/dev/SECURITY.md) applies. |
+| 4.3 and 13 | CI does not enforce the review date of a finding. There is no local `SECURITY.md`; the account [security policy](https://github.com/chathuranga-sudusinghe/.github/blob/dev/SECURITY.md) applies. |
 | 13 | Branch and tag rules, secret scanning and push protection are configured, but no blocked action has been tested on its own. `CI gate` is a required check; the test of it is in [Verification](#verification). |
 | 13 | `CODEOWNERS` records ownership only. Code-owner approval is not required, by the Owner's decision of 2026-12-17: the project has one maintainer, and GitHub does not let authors approve their own pull requests. The Owner reviews each pull request before merging it. This is reviewed when a second maintainer joins, and before `v1.0.0`. |
 
@@ -70,7 +70,7 @@ The review date is at most 30 days after the decision. Closed findings stay in t
 
 | Advisory | Package and version | Severity | Owner | Decision | Review date |
 | --- | --- | --- | --- | --- | --- |
-| None: the first local scans, on 2026-12-19, found no known vulnerability | | | | | |
+| None: the first scans, locally and in CI on 2026-12-19, found no known vulnerability | | | | | |
 
 ### Test fixture classification
 
@@ -179,10 +179,10 @@ The exception does not cover the `v1.0.0` release or any use of institutional da
 | First CI run on GitHub | Passed on 2026-12-18 for commit `0a471bd` ([run 50296980720](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50296980720)). The log shows Python 3.12.3, uv 0.13.12, Node.js 26.15.1 and npm 11.21.3. The token could read contents and metadata in the check jobs, and metadata only in the gate |
 | A failing check blocks a merge | Partly confirmed on 2026-12-18. A commit with a deliberate lint error made `Python` and `CI gate` fail ([run 50299375961](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50299375961)), GitHub listed `CI gate` as required and failing, and the pull request was blocked. The rule on who may update `dev` also reports a block, so the effect of the required check was not seen on its own |
 | Dependency scan: both scans finish locally | Passed on 2026-12-19, run by the Owner with uv 0.13.12 and the lock files of commit `63da630`. `uv audit` found no known vulnerability in 33 packages, and `npm audit` found none |
-| Dependency scan: both scans finish in CI | Open |
+| Dependency scan: both scans finish in CI | Passed on 2026-12-19 for commit `d3b9942` ([run 50447826130](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50447826130)). The log shows uv 0.13.12, Node.js 26.15.1 and npm 11.21.3, no known vulnerability in 33 Python packages, and none in the front-end lock file |
 | Dependency scan: each command fails on a known high or critical vulnerability, and when its service cannot be reached | Passed locally on 2026-12-19, run by the Owner. With a throwaway lock file, `uv audit` reported 13 vulnerabilities in `urllib3` 1.24.1, including CVE-2019-11324, and `npm audit` a critical one in `lodash` 4.17.11; both ended with exit code 1. With an address that refuses connections, `uv audit` ended with exit code 2 and `npm audit` with 1. |
 | Dependency scan: a vulnerability service that answers incompletely | Open. Not tested; an open uv report says that `uv audit` can then show a clean result |
-| A failing dependency scan makes `CI gate` fail | Open |
+| A failing dependency scan makes `CI gate` fail | Passed on 2026-12-19. Commit `a9caf8e` pointed `uv audit` at an address that refuses connections: `Dependency scan` and `CI gate` failed, while `Python` and `Front end` passed ([run 50448082412](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50448082412)). GitHub listed `CI gate` as required and failing, and the merge button was disabled |
 | First Dependabot run for uv, npm and GitHub Actions | Open. This project needs uv 0.13. GitHub's list of supported versions showed 0.11, but changes in Dependabot's own repository point to 0.13.4 or later. The version in use is confirmed by the first run |
 | Technical enforcement of Git and GitHub write restrictions | Unverified on each path |
 | Claude Code subagents that skip project instructions | Not used until verified |
