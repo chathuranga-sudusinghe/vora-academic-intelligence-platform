@@ -1,57 +1,79 @@
 """Tests that run the migrations on the test database."""
 
-from collections.abc import Iterator
-from pathlib import Path
-
 import psycopg
 import pytest
 from alembic import command
 from alembic.config import Config
 from sqlalchemy.exc import DBAPIError
 
-from vora_aip.config import Settings
-from vora_aip.db.pool import connection_parameters
 
-ALEMBIC = Config(Path(__file__).parents[2] / "alembic.ini")
-
-
-@pytest.fixture
-def database(settings: Settings) -> Iterator[psycopg.Connection]:
-    """Return a connection to the test database, without the project schema."""
-    with psycopg.connect(**connection_parameters(settings), autocommit=True) as connection:
-        # The name is checked once more on the server, because the next line deletes.
-        assert connection.info.dbname == "vora_aip_test"
-        connection.execute("DROP SCHEMA IF EXISTS vora_aip CASCADE")
-        connection.execute("DROP TABLE IF EXISTS public.alembic_version")
-        yield connection
+def state(owner: psycopg.Connection) -> tuple[str, list[str], int, bool]:
+    """Return the revision, the tables, the number of policies and the schema right of the web."""
+    row = owner.execute(
+        "SELECT (SELECT version_num FROM public.alembic_version),"
+        " ARRAY(SELECT tablename::text FROM pg_tables WHERE schemaname = 'vora_aip' ORDER BY 1),"
+        " (SELECT count(*) FROM pg_policies WHERE schemaname = 'vora_aip'),"
+        " has_schema_privilege('vora_aip_web', 'vora_aip', 'USAGE')"
+    ).fetchone()
+    assert row is not None
+    return row
 
 
-def schema_exists(database: psycopg.Connection) -> bool:
+def schema_exists(owner: psycopg.Connection) -> bool:
     """Say whether the project schema exists."""
-    row = database.execute("SELECT to_regnamespace('vora_aip') IS NOT NULL").fetchone()
+    row = owner.execute("SELECT to_regnamespace('vora_aip') IS NOT NULL").fetchone()
     return row == (True,)
 
 
-def test_the_migrations_run_forward_back_and_forward_again(database: psycopg.Connection) -> None:
-    command.upgrade(ALEMBIC, "head")
-    assert schema_exists(database)
+def test_the_migrations_run_forward_back_and_forward_again(
+    owner: psycopg.Connection, alembic: Config
+) -> None:
+    command.upgrade(alembic, "head")
+    assert schema_exists(owner)
 
-    command.downgrade(ALEMBIC, "base")
-    assert not schema_exists(database)
+    command.downgrade(alembic, "base")
+    assert not schema_exists(owner)
 
-    command.upgrade(ALEMBIC, "head")
-    assert schema_exists(database)
+    command.upgrade(alembic, "head")
+    assert schema_exists(owner)
 
 
-def test_a_step_back_never_deletes_a_table(database: psycopg.Connection) -> None:
-    command.upgrade(ALEMBIC, "0001")
-    database.execute("CREATE TABLE vora_aip.invented (id integer)")
+def test_the_second_migration_creates_and_removes_its_tables(
+    owner: psycopg.Connection, alembic: Config
+) -> None:
+    before: tuple[str, list[str], int, bool] = ("0001", [], 0, False)
+    after = ("0002", ["faculties", "institutions", "staff"], 3, True)
+
+    command.upgrade(alembic, "0001")
+    assert state(owner) == before
+    command.upgrade(alembic, "0002")
+    assert state(owner) == after
+    command.downgrade(alembic, "0001")
+    assert state(owner) == before
+    command.upgrade(alembic, "0002")
+    assert state(owner) == after
+
+
+def test_a_step_back_never_deletes_a_table(owner: psycopg.Connection, alembic: Config) -> None:
+    command.upgrade(alembic, "0001")
+    owner.execute("CREATE TABLE vora_aip.invented (id integer)")
 
     with pytest.raises(DBAPIError) as caught:
-        command.downgrade(ALEMBIC, "base")
+        command.downgrade(alembic, "base")
     assert isinstance(caught.value.orig, psycopg.errors.DependentObjectsStillExist)
 
-    assert database.execute("SELECT count(*) FROM vora_aip.invented").fetchone() == (0,)
-    assert database.execute("SELECT version_num FROM public.alembic_version").fetchone() == (
-        "0001",
-    )
+    assert owner.execute("SELECT count(*) FROM vora_aip.invented").fetchone() == (0,)
+    assert owner.execute("SELECT version_num FROM public.alembic_version").fetchone() == ("0001",)
+
+
+def test_the_owner_role_owns_everything(owner: psycopg.Connection, alembic: Config) -> None:
+    command.upgrade(alembic, "head")
+
+    owners = owner.execute(
+        "SELECT DISTINCT pg_get_userbyid(relowner) FROM pg_class"
+        " WHERE relnamespace = 'vora_aip'::regnamespace"
+        " UNION SELECT tableowner FROM pg_tables WHERE tablename = 'alembic_version'"
+        " UNION SELECT pg_get_userbyid(nspowner) FROM pg_namespace WHERE nspname = 'vora_aip'"
+    ).fetchall()
+
+    assert owners == [("vora_aip_owner",)]

@@ -2,6 +2,7 @@
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Literal
 
 import structlog
@@ -79,9 +80,9 @@ def create_app(settings: Settings) -> FastAPI:
     return app
 
 
-def create_app_from_environment() -> FastAPI:
+def create_app_from_environment(env_file: Path | None = None) -> FastAPI:
     """Create the application for the server. It fails if a setting is missing or invalid."""
-    settings = load_settings()
+    settings = load_settings(env_file)
     configure_logging(settings)
     logger.info("service_starting", environment=settings.environment, log_level=settings.log_level)
     return create_app(settings)

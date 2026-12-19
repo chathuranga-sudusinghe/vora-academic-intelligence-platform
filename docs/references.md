@@ -685,6 +685,17 @@ Each entry starts its verification line with one status. The [standards baseline
 - **Purpose:** the time limits of the service and the migrations
 - **Used in:** `src/vora_aip/db/pool.py`; `migrations/env.py`
 
+### PostgreSQL 18: row security, roles and passwords
+
+- **Title:** PostgreSQL 18 documentation, "Row Security Policies", "Role Membership", "GRANT" and "CREATE ROLE"
+- **Publisher:** PostgreSQL Global Development Group
+- **Version or date:** PostgreSQL 18
+- **Link:** https://www.postgresql.org/docs/18/ddl-rowsecurity.html; https://www.postgresql.org/docs/18/role-membership.html; https://www.postgresql.org/docs/18/sql-grant.html; https://www.postgresql.org/docs/18/sql-createrole.html
+- **Access date:** 2026-12-20, through web search
+- **Verification:** Summary checked. Found: superusers and roles with `BYPASSRLS` always bypass row security, and a table owner does unless it is forced; a table without a policy shows no row; key and reference checks bypass row security; a membership with `INHERIT FALSE` and `SET TRUE` gives rights only after `SET ROLE`; a password in `CREATE ROLE` is sent in clear text and can reach the server log, so it is hashed first, and statement logging is off for the script. That a setting is empty, and not missing, after the transaction that set it is covered by the integration tests
+- **Purpose:** the database roles and the separation of institutions (D29, D43)
+- **Used in:** `scripts/set_up_database_roles.py`; `migrations/versions/0002_create_institutions_faculties_staff.py`; `src/vora_aip/db/`
+
 ### Python packages of the project
 
 - **Title:** the packages named in `pyproject.toml`, with the versions locked in `uv.lock`

@@ -1,5 +1,6 @@
 """Tests for the migrations. They print SQL or replace the connection, so they need no database."""
 
+import re
 import traceback
 from io import StringIO
 from pathlib import Path
@@ -12,6 +13,8 @@ from alembic.config import Config
 from alembic.script import ScriptDirectory
 from alembic.util import CommandError
 from psycopg.errors import FinishedPGconn
+
+from vora_aip.config import MigrationSettings
 
 ALEMBIC_INI = Path(__file__).parents[2] / "alembic.ini"
 
@@ -39,26 +42,42 @@ def test_the_first_migration_can_be_reversed() -> None:
     assert "DROP SCHEMA vora_aip;" in output.getvalue()
 
 
+def test_every_table_has_forced_row_security() -> None:
+    output = StringIO()
+
+    command.upgrade(Config(ALEMBIC_INI, output_buffer=output), "head", sql=True)
+
+    sql = output.getvalue()
+    tables = re.findall(r"CREATE TABLE vora_aip\.(\w+)", sql)
+    assert {"institutions", "faculties", "staff"} <= set(tables)
+    for table in tables:
+        assert f"ALTER TABLE vora_aip.{table} ENABLE ROW LEVEL SECURITY;" in sql
+        assert f"ALTER TABLE vora_aip.{table} FORCE ROW LEVEL SECURITY;" in sql
+        assert f"CREATE POLICY institution_isolation ON vora_aip.{table}" in sql
+
+
 def test_a_failed_connection_never_shows_the_password(monkeypatch: pytest.MonkeyPatch) -> None:
     password = "invented-password"  # noqa: S105  # not a real secret
-    for name, value in {
-        "ENVIRONMENT": "test",
-        "DATABASE_HOST": "database.invalid",
-        "DATABASE_NAME": "invented_name",
-        "DATABASE_USER": "invented_user",
-        "DATABASE_PASSWORD": password,
-    }.items():
-        monkeypatch.setenv(f"VORA_AIP_{name}", value)
+    config = Config(ALEMBIC_INI)
+    config.attributes["settings"] = MigrationSettings.model_validate(
+        {
+            "environment": "test",
+            "database_host": "database.invalid",
+            "database_name": "invented_name",
+            "migration_user": "invented_user",
+            "migration_password": password,
+        }
+    )
 
     def refuse(**_: object) -> None:
         # psycopg attaches the closed connection, with its password, to the error.
         connection: Any = FinishedPGconn(password=password.encode())
-        raise psycopg.OperationalError("invented refusal", pgconn=connection)
+        raise psycopg.OperationalError(f"invented refusal of {password}", pgconn=connection)
 
     monkeypatch.setattr("psycopg.connect", refuse)
 
-    with pytest.raises(CommandError, match="invented refusal") as caught:
-        command.upgrade(Config(ALEMBIC_INI), "head")
+    with pytest.raises(CommandError, match="Could not connect") as caught:
+        command.upgrade(config, "head")
 
     assert caught.value.__cause__ is None
     assert caught.value.__context__ is None

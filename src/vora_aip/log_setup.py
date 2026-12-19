@@ -22,7 +22,7 @@ from typing import Any, TextIO
 import structlog
 from structlog.typing import EventDict, Processor, WrappedLogger
 
-from vora_aip.config import Settings
+from vora_aip.config import CommonSettings
 
 type Renderer = Callable[[WrappedLogger, str, EventDict], str]
 
@@ -247,7 +247,7 @@ class _SafeHandler(logging.StreamHandler[TextIO]):
         return self._renderer(None, "error", report)
 
 
-def configure_logging(settings: Settings) -> None:
+def configure_logging(settings: CommonSettings) -> None:
     """Send the log records of the process through one output. It can be called again.
 
     It replaces the handlers of the root logger and of Uvicorn. A handler that another library adds

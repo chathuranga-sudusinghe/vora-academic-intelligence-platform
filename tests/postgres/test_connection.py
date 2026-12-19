@@ -9,7 +9,12 @@ import pytest
 from fastapi.testclient import TestClient
 from psycopg_pool import PoolTimeout
 
-from vora_aip.config import Settings
+from vora_aip.config import (
+    LOCAL_ENV_FILE,
+    MigrationSettings,
+    Settings,
+    load_superuser_settings,
+)
 from vora_aip.db.pool import connection_parameters, create_pool
 from vora_aip.log_setup import configure_logging
 from vora_aip.web.app import create_app
@@ -61,6 +66,47 @@ def test_a_refused_password_is_not_logged(
     output = capsys.readouterr()
     assert "database_unreachable" in output.out
     assert wrong not in output.out + output.err
+
+
+@pytest.mark.parametrize("login", ["superuser", "migrator"])
+def test_a_login_with_more_rights_is_refused(
+    settings: Settings,
+    migration_settings: MigrationSettings,
+    capsys: pytest.CaptureFixture[str],
+    login: str,
+) -> None:
+    if login == "superuser":
+        user, password = "postgres", load_superuser_settings(LOCAL_ENV_FILE).password
+    else:
+        user, password = migration_settings.migration_user, migration_settings.migration_password
+    other = changed(settings, database_user=user, database_password=password, log_level="INFO")
+    # The login itself works, so the check is the only reason for the refusal.
+    psycopg.connect(**connection_parameters(other)).close()
+    configure_logging(other)
+
+    with TestClient(create_app(other)) as client:
+        assert client.get("/ready").status_code == 503
+
+    assert "database_login_not_restricted" in capsys.readouterr().out
+
+
+def test_a_superuser_that_works_as_a_restricted_role_is_refused(settings: Settings) -> None:
+    superuser = changed(
+        settings,
+        database_user="postgres",
+        database_password=load_superuser_settings(LOCAL_ENV_FILE).password,
+    )
+
+    async def connect() -> None:
+        pool = create_pool(superuser)
+        assert isinstance(pool.kwargs, dict)
+        pool.kwargs["options"] = "-c role=vora_aip_web"
+        async with pool:
+            with pytest.raises(PoolTimeout):
+                async with pool.connection(timeout=1):
+                    pass
+
+    asyncio.run(connect())
 
 
 def test_the_pool_never_opens_more_than_its_limit(settings: Settings) -> None:

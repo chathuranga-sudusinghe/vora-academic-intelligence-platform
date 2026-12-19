@@ -26,8 +26,8 @@ It addresses a working hypothesis: early signs that a student needs help often s
 
 | State | Scope |
 | --- | --- |
-| In this repository | Python project setup, a settings module, structured logging, a minimal FastAPI service with a health check and a database readiness check, a migration tool with a first migration that creates an empty schema, a TypeScript front-end project with one plain page, their tests, a Docker Compose file for a local PostgreSQL database without tables, a CI workflow that runs the checks and scans the dependencies, and a Dependabot configuration. Requirements, decisions, university profile, workflows, database requirements, system design, roadmap, engineering requirements, standards baseline, governance procedures and license. |
-| Next | Phase 2: the database schema, sign-in and the records API. |
+| In this repository | Python project setup, a settings module, structured logging, a minimal FastAPI service with a health check and a database readiness check, database migrations with the tables for institutions, faculties and staff accounts, kept apart by row-level security, a TypeScript front-end project with one plain page, their tests, a Docker Compose file for a local PostgreSQL database, a script that creates its roles, a CI workflow that runs the checks and scans the dependencies, and a Dependabot configuration. Requirements, decisions, university profile, workflows, database requirements, system design, roadmap, engineering requirements, standards baseline, governance procedures and license. |
+| Next | Phase 2: the other tables, sign-in and the records API. |
 | Planned for `v1.0.0` | PostgreSQL database, FastAPI service, TypeScript user interface, read-only assistant, policy answers with citations, one approved write with human review, public demo, and the first AWS deployment. |
 | After `v1.0.0` | At-risk insights and readiness for an institutional pilot. |
 
@@ -102,6 +102,7 @@ The planned assistant will be evaluated for retrieval and answer quality on a qu
 | `docs/planning/` | Framework adoption record and engineering requirements |
 | `src/vora_aip/` | The Python package |
 | `migrations/`, `alembic.ini` | The database migrations, written in SQL, and where Alembic finds them |
+| `scripts/` | Scripts that are run by hand, such as the one that creates the database roles |
 | `tests/unit/` | Tests that need no network, database or project data |
 | `tests/postgres/` | Tests that need the local test database |
 | `pyproject.toml`, `uv.lock` | Python dependencies, tool settings and the exact locked versions |
@@ -137,8 +138,10 @@ Settings come from environment variables:
 | `VORA_AIP_DATABASE_HOST` | Host name or address of PostgreSQL | None: it must be set |
 | `VORA_AIP_DATABASE_PORT` | 1 to 65535 | `5432` |
 | `VORA_AIP_DATABASE_NAME` | Name of the database | None: it must be set |
-| `VORA_AIP_DATABASE_USER` | Name of the database user | None: it must be set |
-| `VORA_AIP_DATABASE_PASSWORD` | Password of that user | None: it must be set |
+| `VORA_AIP_DATABASE_USER` | Login of the service | None: it must be set |
+| `VORA_AIP_DATABASE_PASSWORD` | Password of that login | None: it must be set |
+| `VORA_AIP_MIGRATION_USER` | Login of the migrations. The service does not read it | None: the migrations need it |
+| `VORA_AIP_MIGRATION_PASSWORD` | Password of that login. The service does not read it | None: the migrations need it |
 | `VORA_AIP_DATABASE_POOL_MAX_SIZE` | Most connections that one process opens, 1 to 50 | `5` |
 | `VORA_AIP_DATABASE_CONNECT_TIMEOUT_SECONDS` | Longest wait for a connection, 2 to 60 | `5` |
 | `VORA_AIP_DATABASE_STATEMENT_TIMEOUT_MS` | Longest time for one statement of the service, 100 to 60000 | `5000` |
@@ -170,10 +173,18 @@ In `test` and `production` the same record is one line of JSON, for log systems 
 
 ### Start the service
 
-The service reads its settings from the environment, and locally they are in `.env`. Create that file as described in [Start the database](#start-the-database). The command loads it for this one process only:
+The service reads its settings from the environment. On a development machine they are in `.env`; create that file as described in [Start the database](#start-the-database). The service, the migrations and the role script each read the file themselves and take only their own settings, so no password is loaded into the terminal. A variable that is set in the terminal comes before the same one in the file.
+
+The commands from here on need the project's environment to be active, once in each terminal:
 
 ```bash
-(set -a; . ./.env && set +a && exec uv run --no-sync uvicorn --host 127.0.0.1 --port 8000 --factory vora_aip.web.app:create_app_from_environment)
+source .venv/bin/activate
+```
+
+Then start the service:
+
+```bash
+python -m vora_aip
 ```
 
 It listens on this machine only. In a second terminal, check that it runs:
@@ -196,17 +207,19 @@ These two checks are the only application endpoints so far. Outside production, 
 
 PostgreSQL 18 with pgvector runs in Docker, for local development only. These steps need Linux or WSL, OpenSSL, and Docker Engine 28.0.0 or later with Compose. Before 28.0.0, other machines on the same local network segment can reach a port that is published on `127.0.0.1` only ([reference](docs/references.md#docker-port-publishing)). Port 5432 must be free. Run the commands from the repository root.
 
-First create `.env` with a random password and the local settings of the service. Git ignores this file, and the command does not replace an existing one:
+First create `.env` with random passwords and the local settings. Git ignores this file, and the command does not replace an existing one:
 
 ```bash
-(set -C; umask 077; password="$(openssl rand -hex 24)" && { printf 'POSTGRES_PASSWORD=%s\n' "$password"; grep '^VORA_AIP_' .env.example; } > .env)
+(set -C; umask 077; grep -E '^[A-Z_]+=' .env.example | while IFS= read -r line; do case "$line" in *PASSWORD=) line="$line$(openssl rand -hex 24)";; esac; printf '%s\n' "$line"; done > .env)
 ```
 
-A `.env` from before the service used the database has the password only. Add the settings to it once:
+A `.env` from before the database roles existed needs an update. Keep its `POSTGRES_PASSWORD` line, because the database already uses that password, and replace the other lines with new ones:
 
 ```bash
-grep '^VORA_AIP_' .env.example >> .env
+(set -C; umask 077; { grep '^POSTGRES_PASSWORD=' .env && grep -E '^VORA_AIP_[A-Z_]+=' .env.example | while IFS= read -r line; do case "$line" in *PASSWORD=) line="$line$(openssl rand -hex 24)";; esac; printf '%s\n' "$line"; done; } > .env.new && mv .env.new .env)
 ```
+
+Then [create the database roles](#create-the-database-roles). The script also gives an existing schema to its new owner, so the data stays.
 
 Start the database and wait until it is healthy. The first start downloads the image. A `POSTGRES_PASSWORD` set in the shell would replace the one in `.env`, so the first command clears it:
 
@@ -229,25 +242,43 @@ docker compose down
 docker compose down --volumes
 ```
 
-The password is stored in the database on the first start. Changing it in `.env` later has no effect until a reset.
+`POSTGRES_PASSWORD` is stored in the database on the first start. Changing it in `.env` later has no effect until a reset.
 
-The service connects as `postgres`, the superuser, until the database roles exist. This is for local development only.
+### Create the database roles
+
+Neither the service nor the migrations use the superuser, because row-level security does not apply to it. Create their roles once, and again after a reset:
+
+```bash
+python scripts/set_up_database_roles.py
+```
+
+| Role | Can sign in | Rights |
+| --- | --- | --- |
+| `vora_aip_owner` | No | Owns the schema and the tables |
+| `vora_aip_migrator` | Yes | Runs the migrations, working as the owner |
+| `vora_aip_web` | Yes | The service. It reads and writes only what the migrations allow, within one institution |
+
+The script signs in as `postgres` with `POSTGRES_PASSWORD`. Running it again is safe, and puts a changed password from `.env` into the database. It accepts only the databases `vora_aip` and `vora_aip_test` on this machine, and never the environment `production`.
+
+At the end it looks for rights that it never gives, such as a role that owns a table or belongs to another role. If it finds one, it changes nothing and logs `database_roles_have_unexpected_rights` with the kind. Such a right comes from a change by hand: take it back, or reset the database. The rights on single tables come from the migrations, and the script does not check them.
+
+The service refuses a login that can bypass row-level security or take another role. `/ready` then stays at 503, and the log says `database_login_not_restricted`.
 
 ### Run the migrations
 
 Migrations change the structure of the database, step by step. They are in `migrations/versions/`, written in SQL. To read the SQL first, without a database:
 
 ```bash
-uv run --no-sync alembic upgrade head --sql
+alembic upgrade head --sql
 ```
 
 Apply every migration that has not run yet:
 
 ```bash
-(set -a; . ./.env && set +a && exec uv run --no-sync alembic upgrade head)
+alembic upgrade head
 ```
 
-The first migration creates the empty schema `vora_aip`. Alembic keeps the current revision in the table `public.alembic_version`. To go one step back, use `downgrade -1` in place of `upgrade head`. A step back never removes a schema that still holds tables. Run one migration command at a time: nothing stops two from running together.
+The database roles must exist first. The first migration creates the schema `vora_aip`, and the second the tables for institutions, faculties and staff. Alembic keeps the current revision in the table `public.alembic_version`. To go one step back, use `downgrade -1` in place of `upgrade head`. **A step back from a migration that created tables deletes them with their rows.** Run one migration command at a time: nothing stops two from running together.
 
 ### Run the database tests
 
@@ -257,13 +288,19 @@ These tests remove and create the project schema, so they need a database of the
 docker compose exec postgres createdb --username=postgres vora_aip_test
 ```
 
-Then run them:
+Give the roles their rights on it, also once:
 
 ```bash
-(set -a; . ./.env && VORA_AIP_ENVIRONMENT=test && VORA_AIP_DATABASE_NAME=vora_aip_test && set +a && exec uv run --no-sync pytest tests/postgres)
+VORA_AIP_DATABASE_NAME=vora_aip_test python scripts/set_up_database_roles.py
 ```
 
-They refuse every database except `vora_aip_test` on this machine. They also refuse to run while a variable of the PostgreSQL client library, such as `PGHOSTADDR`, is set, because it can send the connection to another server. The normal `pytest` command skips them.
+Then run the tests:
+
+```bash
+VORA_AIP_ENVIRONMENT=test VORA_AIP_DATABASE_NAME=vora_aip_test pytest tests/postgres
+```
+
+They refuse every database except `vora_aip_test` on this machine. They also refuse to run while a variable of the PostgreSQL client library, such as `PGHOSTADDR`, is set, because it can send the connection to another server. The tests of the role script sign in as the superuser, change the roles inside a transaction and undo it. The normal `pytest` command skips all of these tests.
 
 ### Set up the front end
 
@@ -297,7 +334,7 @@ The page is at `http://127.0.0.1:4173/`. Press Ctrl+C to stop it. It is not serv
 ## Current limitations
 
 - The application features, database, user interface screens, assistant, approval workflow and public demo are planned, not built.
-- The local database has an empty schema and no tables. The service connects to it as the superuser, because the database roles do not exist yet.
+- The database has only the tables for institutions, faculties and staff accounts, without data. No route uses them yet.
 - There is no container image of the application and no cloud deployment.
 - The dependency scan finds only published vulnerabilities in the locked packages. It does not cover uv, Node.js or npm themselves, and `uv audit` is still a preview feature.
 - Performance, reliability and security targets are proposed and have not been measured.
