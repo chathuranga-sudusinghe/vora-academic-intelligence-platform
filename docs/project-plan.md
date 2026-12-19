@@ -176,6 +176,7 @@ Each date shows when Chathuranga Sudusinghe approved the decision.
 | D37. Limit each export to 50,000 rows at first. A larger export is refused, not cut | A full enrolment export of the dataset fits, because it has 32,593 published enrolments, and one request cannot take an unlimited amount of data | ACCEPTED 2026-12-17 |
 | D38. Use the shared Vora logo and theme, with light, dark and system modes, as set out in the [UI plan](ui-plan.md#theme-and-logo) | Vora products look like one family | ACCEPTED 2026-12-17 |
 | D39. Build the front end as a React single-page application with Vite, managed with npm and a committed `package-lock.json`, on Node.js 26 LTS for build and test only. TypeScript stays on 6.0 until `typescript-eslint` supports TypeScript 7. The choices and the options not taken are in the [UI plan](ui-plan.md#tooling) | One production runtime, with sessions kept in FastAPI; npm ships with Node.js, so no other tool is needed; Node.js 26 has support until April 2029 | ACCEPTED 2026-12-18 |
+| D40. Use PostgreSQL 18, not 19. Local development runs the `pgvector/pgvector:0.8.7-pg18` image, pinned by digest | The planned production service, Amazon RDS (D24), offers PostgreSQL 18 for production, and 19 only in its preview environment, where a database is deleted after at most 60 days. The PostgreSQL project supports 18 until November 2030. pgvector 0.8.7 fixes a security flaw in index builds. The plain `postgres` image is simpler but has no pgvector, and an image built here would need its own upkeep. RDS may offer an older pgvector than 0.8.7, so its version is checked in Phase 4 | ACCEPTED 2026-12-19 |
 
 ## Target architecture
 
@@ -663,7 +664,8 @@ Status terms follow [core §8.1](governance/governance-core.md#81-status-terms).
 | Python project setup: package, settings module, lock file and first tests | CI validated (Phase 1): [run 50470609384](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50470609384) |
 | Structured logging on standard output: JSON, and readable text in `local` | CI validated (Phase 1): [run 50470609384](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50470609384) |
 | TypeScript project setup: one plain page, lock file, checks and one component test | CI validated (Phase 1): [run 50470609384](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50470609384) |
-| PostgreSQL database in Docker | Target design (Phase 2) |
+| PostgreSQL 18 with pgvector in Docker, for local development | Locally validated (Phase 2) on 2026-12-20: the container checks in the [adoption record](planning/framework-adoption.md#verification) |
+| Database schema, roles, migrations and import | Target design (Phase 2) |
 | FastAPI service: creation from validated settings, and the health check | CI validated (Phase 1) by tests in the same process: [run 50470609384](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50470609384). The start of the real server was checked locally only |
 | FastAPI service: every other route | Target design (from Phase 2) |
 | LangGraph assistant, RAG, approval workflow | Target design |

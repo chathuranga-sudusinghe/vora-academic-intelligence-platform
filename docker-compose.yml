@@ -1,0 +1,28 @@
+# Local development only: PostgreSQL 18 with pgvector.
+# The setup steps are in README.md, under "Start the database".
+services:
+  postgres:
+    # The digest fixes the exact image. Dependabot does not cover it, so the
+    # tag and the digest are updated by hand, together.
+    image: pgvector/pgvector:0.8.7-pg18@sha256:38681dc6eaf55308e2a4c6de392d131652dcfac70e1263e35cd9b5ea3fe39782
+    environment:
+      POSTGRES_DB: vora_aip
+      # Compose stops here if the password is missing or empty.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env, see README.md}
+    ports:
+      # This machine only. Without the address, Docker opens the port on every interface.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # PostgreSQL 18 images keep the data in a version folder below this one.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      # On first start the image runs a temporary server on a Unix socket only.
+      # Checking over TCP reports healthy only once the real server is up.
+      test: ["CMD", "pg_isready", "--host=127.0.0.1", "--username=postgres", "--dbname=vora_aip"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  postgres-data:
