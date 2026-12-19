@@ -147,7 +147,7 @@ jobs:
 
       # Fails on any known vulnerability.
       - name: Scan uv.lock
-        run: uv audit --locked --preview-features audit-command
+        run: uv audit --locked --preview-features audit-command --service-url http://127.0.0.1:9
 
       # Lists every known vulnerability and fails on a high or critical one.
       # It also runs when the scan above fails, so that one run shows both results.
