@@ -2,7 +2,7 @@
 
 This document records what universities and education standards do with student data, and which ideas Vora Academic Intelligence Platform (Vora AIP) takes from them. It supports the [database requirements](database-requirements.md) and the [workflows](workflows.md).
 
-Status: researched on 2026-12-17 through web search of the pages named in the [references](references.md#university-data-practices). The pages were not read in full, so each source is read before the phase that relies on it. Every idea is PROPOSED. Nothing is built, and using an idea is not a claim of compliance with a standard.
+Status: researched on 2026-12-17. Only summaries of the sources were checked; the [references](references.md#university-data-practices) say when each is read in full. Every idea is PROPOSED. None of them is built, and using an idea is not a claim of compliance with a standard.
 
 ## Contents
 
@@ -10,7 +10,7 @@ Status: researched on 2026-12-17 through web search of the pages named in the [r
 - [Ideas for v1.0.0](#ideas-for-v100)
 - [Ideas for later](#ideas-for-later)
 - [Not taken](#not-taken)
-- [How our names match the standards](#how-our-names-match-the-standards)
+- [How the names match the standards](#how-the-names-match-the-standards)
 
 ## What the sources agree on
 
@@ -25,7 +25,7 @@ Status: researched on 2026-12-17 through web search of the pages named in the [r
 | ID | Idea | Seen in | What Vora AIP would do | Requirement |
 |---|---|---|---|---|
 | U1 | Provisional and confirmed marks | University of Edinburgh, Sheffield Hallam University, York St John University, University of Strathclyde | Each result is `provisional`, `confirmed` or `not stated in source`. Screens and answers show which. A confirmed mark is changed only with a reason | DB12 |
-| U2 | History of a mark | Our addition, so that a correction can be explained later | Each change keeps the old score, the new score, the reason, the person and the time in a restricted table | DB12 |
+| U2 | History of a mark | Added by this project, so that a correction can be explained later | Each change keeps the old score, the new score, the reason, the person and the time in a restricted table | DB12 |
 | U3 | "Not known yet" as a value | HESA module outcome | An outcome is known, not known yet, or missing in the source. The three are never mixed | DB13 |
 | U4 | Data dictionary | Stony Brook University, George Washington University | Every column has a meaning, source, owner, sensitivity and allowed use. A check fails if a column has no entry | DB14 |
 | U5 | Data quality checks with limits | Northeastern University, Stony Brook University | Named checks run after each import. Their results are stored, and a failed critical check stops the data from being used | DB15 |
@@ -45,7 +45,7 @@ Status: researched on 2026-12-17 through web search of the pages named in the [r
 | U10 | Programmes of study, with each student's years and credits | HESA engagement and course session | When a source has this data. OULAD has modules only |
 | U11 | Standard import and export of courses and enrolments | 1EdTech Edu-API | A pilot that connects a student record system |
 | U12 | Standard learning events: who did what to which resource | 1EdTech Caliper Analytics | A pilot with a live learning platform |
-| U13 | Extension and support cases with their own status | Our addition, from the support workflows | After v1.0.0 |
+| U13 | Extension and support cases with their own status | Added by this project, from the support workflows | After v1.0.0 |
 | U14 | Links to a student's identifiers in other systems | Ed-Fi unique identifiers | With U11 |
 
 ## Not taken
@@ -57,7 +57,7 @@ Status: researched on 2026-12-17 through web search of the pages named in the [r
 | Copying the HESA return | Made for yearly statutory reporting. Vora AIP uses its ideas, not its file format |
 | Demographic fields in the engagement rule | Activity alone is enough, and the fields are [sensitive](database-requirements.md#sensitive-fields) |
 
-## How our names match the standards
+## How the names match the standards
 
 These are close matches for people who know the standards, not exact equivalents.
 

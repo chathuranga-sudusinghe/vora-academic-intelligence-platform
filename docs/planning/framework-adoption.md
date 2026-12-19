@@ -22,7 +22,7 @@ On 2026-12-17 each version below was the highest published stable release, and e
 
 | Area | Detail |
 | --- | --- |
-| Type and maturity | AI and ML engineering product, production-oriented, at an early stage. Only the Python project setup, a settings module, structured logging, a FastAPI service with a health check, a TypeScript front-end project with one plain page, a CI workflow for their checks with a dependency scan, and a Dependabot configuration exist. Reliability, performance and security targets in the [project plan](../project-plan.md) are proposed, not measured. |
+| Type and maturity | AI and ML engineering product, production-oriented, at an early stage. The Python and TypeScript projects, a FastAPI service with a health check, CI and dependency updates are set up; no application feature is built. The [current status](../project-plan.md#current-status) lists each part. Reliability, performance and security targets in the [project plan](../project-plan.md) are proposed, not measured. |
 | Rule sets (core §12) | General software engineering, AI agent and LLM features, Production service, Published engineering evidence and Python projects. Data science and analytics applies from Phase 8. |
 | Engineering requirements | [Engineering requirements](engineering-requirements.md) lists the applicable families, the criteria and the phase that supplies each result. |
 | Repository classification | Public portfolio with reserved rights, sole-owned, one maintainer. The repository is public from its creation, so everything pushed is published at once. |
@@ -34,7 +34,7 @@ On 2026-12-17 each version below was the highest published stable release, and e
 | Internal standard | Vora's internal `VORA-ENG-STD-001`, as recorded in the project plan. |
 | Branches and merges | Default and integration branch `dev`; stable branch `main`; no epic branches; merge methods per core §5.3. First release `v1.0.0` (D31). |
 | Issue closure | The Owner approves each issue's criteria. Closing keywords are not yet verified in this repository; until then the Owner closes the issue after verification. |
-| Tools | Claude Code 2.1.325 and Codex CLI 0.151.0, reported by the Owner on 2026-11-30 and used through the desktop apps. Codex loads at most 32 KiB of project instructions by default. Claude Code loads `AGENTS.md` unless a `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` here or in a parent directory, or its Project instructions setting, changes that. |
+| Tools | Claude Code 2.1.325 and Codex CLI 0.151.0, as of 2026-11-30, used through the desktop apps. Codex loads at most 32 KiB of project instructions by default. Claude Code loads `AGENTS.md` unless a `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` here or in a parent directory, or its Project instructions setting, changes that. |
 | Data provenance | OULAD, CC BY 4.0, not committed; access date and checksum not recorded. Demo data will be synthetic; none exists yet. |
 | Test seal | No question set or held-out set exists yet. The held-out part of the planned [question set](../rag-plan.md#retrieval-evaluation) stays sealed until the configuration is frozen. |
 | Checks | Document checks, the Python lint, format, type and unit test commands, and the front-end lint, format, type, test and build commands in [`AGENTS.md`](../../AGENTS.md#validation-and-evidence). The [CI workflow](../../.github/workflows/ci.yml) runs the Python and front-end commands and the two dependency scans; the document checks are done by hand. |
@@ -51,7 +51,7 @@ None of these relaxes a safeguard. Each is resolved through its own issue.
 
 ### Process deviations
 
-The Owner approved the first in issue #15 and the second on 2026-12-19, after an independent AI-assisted review found that the issue did not state it. The Dependabot exception takes effect when the pull request for issue #15 is merged. The scan decision took effect on 2026-12-19, so it covers the runs on that pull request, including the deliberate failure test. The permission tiers for AI tools and the Git, data and security rules stay the same.
+The Owner approved the first in issue #15 and the second on 2026-12-19. The Dependabot exception took effect on 2026-12-19, when the pull request for issue #15 was merged. The scan decision took effect on 2026-12-19, so it covers the runs on that pull request, including the deliberate failure test. The permission tiers for AI tools and the Git, data and security rules stay the same.
 
 | Rule | Deviation and limits | Reason | Review |
 | --- | --- | --- | --- |
@@ -191,7 +191,7 @@ The exception does not cover the `v1.0.0` release or any use of institutional da
 | Technical enforcement of Git and GitHub write restrictions | Unverified on each path |
 | Claude Code subagents that skip project instructions | Not used until verified |
 | Independent AI-assisted review of the first commit | Open |
-| Independent comparison of the [engineering requirements](engineering-requirements.md) with the v3.0.0 framework text, including the `PROTO` and `MODAL` exclusions | Open. The only check so far was made by the tool that drafted the record |
+| Independent comparison of the [engineering requirements](engineering-requirements.md) with the v3.0.0 framework text, including the `PROTO` and `MODAL` exclusions | Open. A first comparison was made on 2026-12-17; it was not independent |
 
 ### Open checks
 

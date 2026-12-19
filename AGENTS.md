@@ -4,7 +4,7 @@ Vora Academic Intelligence Platform (Vora AIP) follows the AI Agent Governance F
 
 ## Purpose and authority
 
-Vora AIP is a staff-facing academic records platform for student success. It is at an early stage: only the Python project setup, a settings module, structured logging, a FastAPI service with a health check, a TypeScript front-end project with one plain page and a CI workflow for their checks exist. The target is a FastAPI service on PostgreSQL, the only database, with a TypeScript user interface, an assistant with human approval, and AWS deployment; see the [production plan](docs/project-plan.md). No institutional data is used before the Phase 9 pilot gate, and data is never made public. The repository itself is public, so every push publishes its content.
+Vora AIP is a staff-facing academic records platform for student success. It is at an early stage. The Python and TypeScript projects are set up, the FastAPI service has only a health check, and CI runs the project checks. No application feature is built. The [current status table](docs/project-plan.md#current-status) lists what exists. The target is a FastAPI service on PostgreSQL, the only database, with a TypeScript user interface, an assistant with human approval, and AWS deployment; see the [production plan](docs/project-plan.md). No institutional data is used before the Phase 9 pilot gate, and data is never made public. The repository itself is public, so every push publishes its content.
 
 Chathuranga Sudusinghe is the Owner and decides scope, acceptance, architecture, security, Git and GitHub operations, releases, deployment, licensing and publication. AI output is a proposal until the Owner accepts it.
 

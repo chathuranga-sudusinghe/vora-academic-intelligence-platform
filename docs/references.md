@@ -2,7 +2,16 @@
 
 Sources that the documents in this repository rely on, grouped by topic. Each entry records the version, what was checked, why the source matters and where it is used. An entry is added when a document or code first relies on a source. A new version of a source gets its own entry.
 
-"Independent review" means a separate read-only AI-assisted review. Where an entry says a source was not read, it is read before the phase that depends on it starts. Where an entry has no verification line, the access date and purpose state what was checked.
+Each entry starts its verification line with one status. The [standards baseline](standards-baseline.md) uses the same terms.
+
+| Status | Meaning |
+| --- | --- |
+| Read | The sections this project relies on were read at the source |
+| Partly read | Some of those sections were read; the entry names what was read or what is left |
+| Summary checked | Only the publisher's summary, a catalogue entry or listing, or the text shown in search results was checked. The full text was not read |
+| To read before a named phase or gate | The source was not read, and its link may not have been opened. It is read before anything that depends on it is settled |
+
+"A review" in an entry means a separate read-only AI-assisted review. What it reported is marked that way and does not raise the status of the source. The reviews of 2026-11-30, 2026-12-02 and 2026-12-17 also suggested several of the sources that are still to be read.
 
 ## Data
 
@@ -12,8 +21,8 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Publisher:** *Scientific Data*; authors J. Kuzilek, M. Hlosta and Z. Zdrahal
 - **Version or date:** volume 4, article 170171, 2017
 - **Link:** https://doi.org/10.1038/sdata.2017.171; https://research.stem.open.ac.uk/ouanalyse/dataset/
-- **Access date:** not recorded. The download date and checksum are recorded with the Phase 2 importer (DATA-1)
-- **Verification:** checked through web search on 2026-12-17, not read in full: 22 presentations, 32,593 registered students, 10,655,280 activity rows, the CC BY 4.0 license, days counted from the start of the presentation, and B and J for starts in February and October, and region, highest education and deprivation band described for the time of the presentation
+- **Access date:** not recorded for the first use; 2026-12-17 through web search. The download date and checksum are recorded with the Phase 2 importer (DATA-1)
+- **Verification:** Summary checked. Found: 22 presentations, 32,593 registered students, 10,655,280 activity rows, the CC BY 4.0 license, days counted from the start of the presentation, and B and J for starts in February and October, and region, highest education and deprivation band described for the time of the presentation. The full text is read before the Phase 2 import
 - **Purpose:** source and license (CC BY 4.0) of the academic records the project will load
 - **Used in:** `docs/university-profile.md`; `docs/database-requirements.md`; the planned dataset importer, the attribution in `README.md`, and the project profile in `docs/planning/framework-adoption.md`
 
@@ -26,7 +35,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** collections 22056 and 2024/25
 - **Link:** https://codingmanual.hesa.ac.uk/22056/entity/ModuleInstance; https://codingmanual.hesa.ac.uk/22056/ModuleInstance/field/MODULEOUTCOME/; https://consultation.hesa.ac.uk/data-innovation/itt-record-2024-25-student-record/supporting_documents/Data_Model_202425_with_ITT.pdf
 - **Access date:** 2026-12-17, through web search
-- **Verification:** not read in full. Found: a module instance records one student's engagement with a module and its outcome, and a code for a result that is not known yet. The current collection year was not checked
+- **Verification:** Summary checked. Found: a module instance records one student's engagement with a module and its outcome, and a code for a result that is not known yet. The current collection year was not checked. The full text is read before Phase 2
 - **Purpose:** module and run separation, and the "not known yet" state (U3)
 - **Used in:** `docs/university-data-practices.md`; `docs/database-requirements.md`
 
@@ -37,7 +46,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** version 1.0, Candidate Final, March 2025; the current status was not checked
 - **Link:** https://www.1edtech.org/Edu-API; https://www.imsglobal.org/edu-api
 - **Access date:** 2026-12-17, through web search
-- **Verification:** not read in full. Found: courses, course offerings, academic sessions, organizations and enrolments, for exchange from student information systems
+- **Verification:** Summary checked. Found: courses, course offerings, academic sessions, organizations and enrolments, for exchange from student information systems. The full text is read before Phase 2
 - **Purpose:** academic sessions (U7), name matching and a later integration (U11)
 - **Used in:** `docs/university-data-practices.md`; `docs/database-requirements.md`
 
@@ -48,7 +57,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** 1.2, March 2020
 - **Link:** https://www.imsglobal.org/spec/caliper/v1p2
 - **Access date:** 2026-12-17, through web search
-- **Verification:** not read in full. Found: events are modelled as an actor, an action and an object
+- **Verification:** Summary checked. Found: events are modelled as an actor, an action and an object. The full text is read before the Phase 9 pilot gate
 - **Purpose:** learning events in a later integration (U12)
 - **Used in:** `docs/university-data-practices.md`; `docs/database-requirements.md`
 
@@ -59,7 +68,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** living documentation
 - **Link:** https://docs.ed-fi.org/reference/ed-fi-api/technical-articles/key-structure-in-the-ed-fi-ods-api
 - **Access date:** 2026-12-17, through web search
-- **Verification:** not read in full. Found: natural keys enforce uniqueness, with separate unique identifiers for people. The standard is mainly for schools
+- **Verification:** Summary checked. Found: natural keys enforce uniqueness, with separate unique identifiers for people. The standard is mainly for schools. The full text is read before the Phase 9 pilot gate
 - **Purpose:** identifier design (U14) and the reason the model is not adopted
 - **Used in:** `docs/university-data-practices.md`; `docs/database-requirements.md`
 
@@ -70,7 +79,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** living pages and policies; York St John 2025/26
 - **Link:** https://registryservices.ed.ac.uk/student-systems/support-guidance/professional-services/student-admin-colleges-schools/assessment-hub/publishing-provisional-marks; https://shu.ac.uk/myhallam/university-life/university-rules-and-regulations/assessment-policies-and-regulations/principles-and-procedures-for-assessment/13---grades-and-results; https://www.yorksj.ac.uk/media/content-assets/registry/policies/code-of-practice-for-assessment/46.Recording-and-notification-of-results-policy-202526.pdf; https://www.strath.ac.uk/media/ps/cs/gmap/academicaffairs/policies/Procedure_for_Returning_Marks_and_Disseminating_Results.pdf
 - **Access date:** 2026-12-17, through web search
-- **Verification:** not read in full. Found at all four: marks stay provisional until a board confirms them
+- **Verification:** Summary checked. Found at all four: marks stay provisional until a board confirms them. The full text is read before Phase 2
 - **Purpose:** provisional and confirmed marks (U1)
 - **Used in:** `docs/university-data-practices.md`; `docs/database-requirements.md`
 
@@ -81,7 +90,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** January 2024
 - **Link:** https://cdn.taso.org.uk/wp-content/uploads/2024-01-15_TASO_IPE_Nottm-Trent-Uni_LearnerAnalytics_Report_01_15_2024.pdf
 - **Access date:** 2026-12-17, through web search
-- **Verification:** not read in full. Found: a first alert after 10 consecutive days with no engagement in term time. An independent review reported 14 days for students after their first year; this is not verified. The separate impact report found is marked as a draft that must not be cited, so it is not used
+- **Verification:** Summary checked. Found: a first alert after 10 consecutive days with no engagement in term time. A review reported 14 days for students after their first year; this is not verified. The separate impact report found is marked as a draft that must not be cited, so it is not used. The full text is read before Phase 5
 - **Purpose:** the no-engagement rule (U8) and the Phase 8 baseline
 - **Used in:** `docs/university-data-practices.md`; `docs/database-requirements.md`
 
@@ -92,7 +101,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** living pages
 - **Link:** https://www.stonybrook.edu/datagovernance/structure-standards/; https://uds.northeastern.edu/data-governance/policy/; https://it.gwu.edu/node/12431
 - **Access date:** 2026-12-17, through web search
-- **Verification:** not read in full. Found: data stewards, dictionaries with clear definitions, quality limits and a way to report data issues
+- **Verification:** Summary checked. Found: data stewards, dictionaries with clear definitions, quality limits and a way to report data issues. The full text is read before Phase 2
 - **Purpose:** the data dictionary (U4) and quality checks (U5)
 - **Used in:** `docs/university-data-practices.md`; `docs/database-requirements.md`
 
@@ -103,7 +112,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** living guidance
 - **Link:** https://www.jisc.ac.uk/guides/records-retention-management
 - **Access date:** 2026-12-17, through web search
-- **Verification:** not read in full. Found: retention schedules for universities to adapt. The periods themselves were not seen
+- **Verification:** Summary checked. Found: retention schedules for universities to adapt. The periods themselves were not seen. The full text is read before Phase 5
 - **Purpose:** retention periods per record type (U9, BR8)
 - **Used in:** `docs/university-data-practices.md`; `docs/database-requirements.md`
 
@@ -114,7 +123,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** current documentation; the constraints are available from PostgreSQL 18
 - **Link:** https://www.postgresql.org/docs/current/ddl-temporal-tables.html
 - **Access date:** 2026-12-17, through web search
-- **Verification:** not read in full. Found: keys that stop periods from overlapping (`WITHOUT OVERLAPS`) and foreign keys on periods (`PERIOD`). They may need the `btree_gist` extension, which must be available on the chosen host
+- **Verification:** Summary checked. Found: keys that stop periods from overlapping (`WITHOUT OVERLAPS`) and foreign keys on periods (`PERIOD`). They may need the `btree_gist` extension, which must be available on the chosen host. The full text is read before Phase 2
 - **Purpose:** staff access periods without overlaps (U6)
 - **Used in:** `docs/university-data-practices.md`; `docs/database-requirements.md`
 
@@ -127,7 +136,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** version 1.3, effective 2026-09-14, last reviewed 2026-09-17
 - **Link:** none; the document is private
 - **Access date:** 2026-11-28
-- **Verification:** read: Parts 0, 2, 4, 5, 6 (6.1 to 6.5), 8, 9, 10 (10.1 to 10.3), 11, 12, 13, 14 and 16.1; Parts 1, 3, 7, 15 and 16.2 were not read
+- **Verification:** Partly read: Parts 0, 2, 4, 5, 6 (6.1 to 6.5), 8, 9, 10 (10.1 to 10.3), 11, 12, 13, 14 and 16.1. Parts 1, 3, 7, 15 and 16.2 are read before Phase 1 is accepted
 - **Purpose:** Vora's internal rules for the cloud platform (AWS, M-01, M-02), the recommended stack (R-01 to R-07), separate CI, deployment and Terraform workflows (M-07 to M-33, R-29), the shared state platform and its ownership (M-34 to M-36), domains and certificates (M-38 to M-41, R-49), the GitHub Actions orchestration model (M-50 to M-53), cloud identity and project access boundaries (M-54 to M-65, R-64), the security baseline (M-66 to M-70), environments (M-71 to M-74, R-71), releases (M-75 to M-77, R-25, R-73), observability and cost (M-78 to M-80, R-75, R-80) and deviations (Part 16). Rules are mandatory, recommended or project-specific, and the project records its own choices.
 - **Used in:** `docs/project-plan.md` (decisions D5 and D6, AWS deployment, delivery pipelines, governance, Phase 4), `docs/planning/framework-adoption.md`
 
@@ -138,7 +147,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** not recorded
 - **Link:** none; the document is private
 - **Access date:** 2026-11-28, rules AIM-63 and AIM-64 only
-- **Verification:** partly verified: only AIM-63 and AIM-64 were read (a system is approved when an approval scope recorded in the register passes its check; being listed does not make it approved). The rest of the policy was not read.
+- **Verification:** Partly read: AIM-63 and AIM-64 (a system is approved when an approval scope recorded in the register passes its check; being listed does not make it approved). The rest is read before Phase 5
 - **Purpose:** registering and approving the product's use of the Claude API and LangSmith in the Approved AI Systems Register before use
 - **Used in:** `docs/project-plan.md` (governance, decisions D16 and D26, Phase 5)
 
@@ -148,8 +157,8 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Publisher:** Vora, internal operating documents (private repository)
 - **Version or date:** version 1.2, as listed in the repository; content not read
 - **Link:** none; the document is private
-- **Access date:** not read
-- **Verification:** not verified
+- **Access date:** none yet
+- **Verification:** To read before Phase 6, before any document is ingested
 - **Purpose:** the boundaries for the policy corpus before Phase 6 ingests anything
 - **Used in:** `docs/project-plan.md` (governance, Phase 6); `docs/rag-plan.md`
 
@@ -160,7 +169,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** v3.2.0; tag `v3.2.0`, commit `409d624d8fefa2fe3a36835530df7f5a558be6d4`
 - **Link:** https://github.com/chathuranga-sudusinghe/ai-agent-governance-framework/tree/v3.2.0
 - **Access date:** 2026-12-17
-- **Verification:** read through the GitHub API at the tagged commit on 2026-12-17; the release was confirmed as the highest published stable version and the tag was resolved to the commit. Read: `docs/governance-core.md`, `docs/project-adoption.md`, `docs/ai-tool-governance.md` and the changelog
+- **Verification:** Read at the tagged commit, through the GitHub API, on 2026-12-17; the release was confirmed as the highest published stable version and the tag was resolved to the commit. Read: `docs/governance-core.md`, `docs/project-adoption.md`, `docs/ai-tool-governance.md` and the changelog
 - **Purpose:** the governance this repository's `AGENTS.md` follows
 - **Used in:** `AGENTS.md`; `docs/governance/`; `docs/planning/framework-adoption.md`
 
@@ -171,7 +180,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** v3.0.0; tag `v3.0.0`, commit `88e7282fa96a0220a0846884f336ae12cbb0afe8`
 - **Link:** https://github.com/chathuranga-sudusinghe/ai-ml-engineering-framework/tree/v3.0.0
 - **Access date:** 2026-12-17
-- **Verification:** read through the GitHub API at the tagged commit on 2026-12-17; the release was confirmed as the highest published stable version and the tag was resolved to the commit. Read: `framework/` (requirements, profiles, lifecycle, evidence, verification and acceptance), `docs/project-adoption.md` and `templates/project-adoption-record.md`
+- **Verification:** Read at the tagged commit, through the GitHub API, on 2026-12-17; the release was confirmed as the highest published stable version and the tag was resolved to the commit. Read: `framework/` (requirements, profiles, lifecycle, evidence, verification and acceptance), `docs/project-adoption.md` and `templates/project-adoption-record.md`
 - **Purpose:** the engineering requirements applied to this project
 - **Used in:** `docs/planning/engineering-requirements.md`; `docs/planning/framework-adoption.md`; `README.md`
 
@@ -182,7 +191,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** v1.2.0; tag `v1.2.0`, commit `41ac62fe7359991391c0762fc62d3fc160713f85`
 - **Link:** https://github.com/chathuranga-sudusinghe/.github/tree/v1.2.0
 - **Access date:** 2026-12-17
-- **Verification:** read through the GitHub API at the tagged commit on 2026-12-17; the release was confirmed as the highest published stable version and the tag was resolved to the commit. Read at the tag: `docs/repository-security.md`, the classification, sole-owned, contribution and framework adoption sections of `GOVERNANCE.md`, and the setup and adoption sections of `docs/repository-setup-checklist.md`. `COPYRIGHT.md` was read on `dev`
+- **Verification:** Read at the tagged commit, through the GitHub API, on 2026-12-17; the release was confirmed as the highest published stable version and the tag was resolved to the commit. Read at the tag: `docs/repository-security.md`, the classification, sole-owned, contribution and framework adoption sections of `GOVERNANCE.md`, and the setup and adoption sections of `docs/repository-setup-checklist.md`. `COPYRIGHT.md` was read on `dev`
 - **Purpose:** repository policy, the sole-owned designation and the licensing standard
 - **Used in:** `docs/planning/framework-adoption.md`; `LICENSE`; `README.md`; `CONTRIBUTING.md`
 
@@ -193,7 +202,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** living documentation
 - **Link:** https://developers.openai.com/codex/guides/agents-md
 - **Access date:** 2026-11-30
-- **Verification:** Checked through web search of the official page: one instruction file per directory from the project root to the working directory, `AGENTS.override.md` before `AGENTS.md`, and a combined default limit of 32 KiB (`project_doc_max_bytes`). The advanced configuration page was not read
+- **Verification:** Summary checked: the official page. Found: one instruction file per directory from the project root to the working directory, `AGENTS.override.md` before `AGENTS.md`, and a combined default limit of 32 KiB (`project_doc_max_bytes`). The advanced configuration page was not read
 - **Purpose:** the size limit that `AGENTS.md` must stay within for Codex
 - **Used in:** `docs/planning/framework-adoption.md`
 
@@ -204,7 +213,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** living documentation; support for `AGENTS.md` from Claude Code 2.1.277
 - **Link:** https://code.claude.com/docs/en/memory#agentsmd
 - **Access date:** 2026-11-30
-- **Verification:** The official page was found through web search on 2026-11-30; its text was not read for this document. The independent reviews of 2026-11-30 and 2026-12-02 report that its "AGENTS.md" section confirms support from 2.1.277, the three ancestor-file conditions (`CLAUDE.md`, `.claude/CLAUDE.md`, `CLAUDE.local.md`), and exceptions through settings and the plugin state; this matches the framework's tool guidance. These are documented defaults; loading in this repository is an open check in the adoption record
+- **Verification:** To read before the open check on loading `AGENTS.md` in the adoption record is closed. The official page was found through web search on 2026-11-30. Reviews on 2026-11-30 and 2026-12-02 reported that its "AGENTS.md" section confirms support from 2.1.277, the three ancestor-file conditions (`CLAUDE.md`, `.claude/CLAUDE.md`, `CLAUDE.local.md`), and exceptions through settings and the plugin state; this matches the framework's tool guidance
 - **Purpose:** the documented conditions under which Claude Code loads `AGENTS.md`
 - **Used in:** `docs/planning/framework-adoption.md`
 
@@ -214,8 +223,8 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Publisher:** Tom Preston-Werner and contributors
 - **Version or date:** 2.0.0
 - **Link:** https://semver.org/
-- **Access date:** not read for this document
-- **Verification:** link reported by the independent review of 2026-12-17; not verified for this document
+- **Access date:** none yet
+- **Verification:** To read before `v1.0.0`
 - **Purpose:** version numbers from v1.0.0
 - **Used in:** `docs/project-plan.md` (MVP and first release)
 
@@ -225,8 +234,8 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Publisher:** Conventional Commits contributors
 - **Version or date:** 1.0.0
 - **Link:** https://www.conventionalcommits.org/en/v1.0.0/
-- **Access date:** not read for this document
-- **Verification:** link reported by the independent review of 2026-12-17; not verified for this document
+- **Access date:** none yet
+- **Verification:** To read before Phase 1 is accepted. The format is already used for commits
 - **Purpose:** commit message format
 - **Used in:** `AGENTS.md`; `CONTRIBUTING.md`
 
@@ -239,6 +248,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** revision 4; the online page read was dated 26 August 2025
 - **Link:** https://pages.nist.gov/800-63-4/sp800-63b.html; https://pages.nist.gov/800-63-4/sp800-63b/session/
 - **Access date:** 2026-11-26 and 2026-11-27
+- **Verification:** Read: the passages of the online page that support the limits and cookie rules in the purpose. No other section is recorded as read
 - **Purpose:** session limits and session cookies. At AAL2 the overall reauthentication timeout SHOULD be no more than 24 hours and the inactivity timeout SHOULD be no more than 1 hour (Section 2); the planned limits are 8 hours and 30 minutes. The session secret has at least 64 bits of entropy, the cookie is opaque and SHALL carry `Secure`, `HttpOnly` and `SameSite` SHOULD be set, and a session ends at a timeout or at sign-out (Section 5)
 - **Used in:** `docs/project-plan.md` (application design rules)
 
@@ -250,7 +260,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Link:** https://github.com/OWASP/ASVS/tree/v5.0.0; https://asvs.owasp.org/
 - **Access date:** chapter V7 read on 2026-11-26 and 2026-11-27
 - **Purpose:** the Level 2 security target, and the session requirements: V7.1.1 (document the limits), V7.2.4 (a new token at sign-in), V7.3.1 (inactivity timeout), V7.3.2 (absolute lifetime) and V7.4.1 (an ended session cannot be used again)
-- **Verification:** chapter V7 was read; the Level 2 definition and the other chapters were not
+- **Verification:** Partly read: chapter V7. The project page was checked on 2026-11-30 for the release and its three levels. The Level 2 requirements for sign-in, access control and the API are read before Phase 2, and the rest before Phase 4
 - **Used in:** `docs/project-plan.md` (non-functional requirements, application design rules, Phase 9); `docs/ui-plan.md` (security); `docs/standards-baseline.md`
 
 ### OWASP Session Management Cheat Sheet
@@ -260,7 +270,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** no version or date shown on the page
 - **Link:** https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
 - **Access date:** 2026-11-27
-- **Verification:** the session ID and storage passages were read in full; the timeout, logout and expiry passages were read only through a summary
+- **Verification:** Partly read: the session ID and storage passages were read in full; the timeout, logout and expiry passages were read only through a summary, and are read before Phase 2
 - **Purpose:** idle timeouts of 15 to 30 minutes for low-risk applications and an absolute timeout example of 4 to 8 hours, random session IDs that carry no user data, storing a hash of the ID, and ending the session on the server
 - **Used in:** `docs/project-plan.md` (application design rules)
 
@@ -271,6 +281,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** no version or date shown on the page
 - **Link:** https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html
 - **Access date:** 2026-11-27
+- **Verification:** Partly read: the sheet was used for the headers in the purpose. How much of it was read was not recorded, so these headers are checked against it again before Phase 2
 - **Purpose:** response security headers: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, CSP `frame-ancestors` where supported, an explicit `Referrer-Policy`, and `Cache-Control: no-store` for sensitive responses. The planned application uses `Referrer-Policy: same-origin`, which is stricter than the sheet's example value.
 - **Used in:** `docs/project-plan.md` (application design rules)
 
@@ -280,8 +291,8 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Publisher:** OWASP Foundation
 - **Version or date:** living documentation; no version recorded
 - **Link:** https://cheatsheetseries.owasp.org/
-- **Access date:** not read
-- **Verification:** not verified
+- **Access date:** none yet
+- **Verification:** To read before Phase 2
 - **Purpose:** keeping sessions in `HttpOnly` cookies rather than browser storage, the CSRF header, the Content Security Policy and safe rendering in the front end
 - **Used in:** `docs/ui-plan.md` (security)
 
@@ -292,7 +303,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** no version or date recorded
 - **Link:** https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
 - **Access date:** 2026-12-17, through web search
-- **Verification:** not read in full. Found: a failed sign-in gives one generic message, whether the user name or password is wrong, the account does not exist, or it is locked or disabled. The independent review of 2026-12-17 reports that the page also covers differences in timing and response. It is read before the Phase 2 sign-in issue
+- **Verification:** Summary checked. Found: a failed sign-in gives one generic message, whether the user name or password is wrong, the account does not exist, or it is locked or disabled. A review on 2026-12-17 reported that the page also covers differences in timing and response. It is read before the Phase 2 sign-in issue
 - **Purpose:** one message for every failed sign-in, including an unknown institution, which is this project's extension of the rule
 - **Used in:** `docs/system-design.md` (API rules, error format); `docs/workflows.md` (W1)
 
@@ -303,7 +314,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** no version or date recorded
 - **Link:** https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html
 - **Access date:** 2026-12-17, through web search
-- **Verification:** not read in full. Found: a reset code is random, long, linked to one person, stored securely, used once and expires; attempts are limited; the person is not signed in automatically; existing sessions can be ended automatically
+- **Verification:** Summary checked. Found: a reset code is random, long, linked to one person, stored securely, used once and expires; attempts are limited; the person is not signed in automatically; existing sessions can be ended automatically. The full text is read before Phase 2
 - **Purpose:** the life of a set-up code. Stopping the old password as soon as a code is issued is this project's choice
 - **Used in:** `docs/workflows.md` (W16); `docs/database-requirements.md` (DB20)
 
@@ -314,7 +325,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** no version or date recorded
 - **Link:** https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html
 - **Access date:** 2026-12-17, through web search
-- **Verification:** not read in full. Found: the `Origin` header must match the target origin, and a missing header or a `null` origin is no evidence of a same-origin request. The page also allows a fallback to the `Referer` header, which this project does not use
+- **Verification:** Summary checked. Found: the `Origin` header must match the target origin, and a missing header or a `null` origin is no evidence of a same-origin request. The page also allows a fallback to the `Referer` header, which this project does not use. The full text is read before Phase 2
 - **Purpose:** the check on the three routes used before a session exists
 - **Used in:** `docs/system-design.md` (API rules)
 
@@ -324,8 +335,8 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Publisher:** National Institute of Standards and Technology (US)
 - **Version or date:** Version 1.1, February 2022
 - **Link:** https://csrc.nist.gov/pubs/sp/800/218/final
-- **Access date:** not read
-- **Verification:** not verified; read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before Phase 4
 - **Purpose:** secure development practices for the codebase
 - **Used in:** `docs/standards-baseline.md`
 
@@ -337,8 +348,8 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Publisher:** pgvector project
 - **Version or date:** not recorded
 - **Link:** https://github.com/pgvector/pgvector
-- **Access date:** not read
-- **Verification:** not verified
+- **Access date:** none yet
+- **Verification:** To read before Phase 2
 - **Purpose:** vector storage in PostgreSQL; exact and approximate search and filtering
 - **Used in:** `docs/project-plan.md` (decisions, architecture, Phase 6); `docs/rag-plan.md`
 
@@ -348,8 +359,8 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Publisher:** PostgreSQL Global Development Group
 - **Version or date:** current release; the version to deploy is not yet chosen
 - **Link:** https://www.postgresql.org/docs/current/ddl-priv.html; https://www.postgresql.org/docs/current/ddl-rowsecurity.html; https://www.postgresql.org/docs/current/runtime-config-client.html; https://www.postgresql.org/docs/current/continuous-archiving.html
-- **Access date:** not read
-- **Verification:** not verified
+- **Access date:** none yet
+- **Verification:** To read before Phase 2
 - **Purpose:** database roles, read-only assistant role, query time limits, connection limits for sizing the connection pools, backup and recovery targets, and row-level security for separating institutions (D29)
 - **Used in:** `docs/project-plan.md` (database roles, non-functional requirements, D29, BR22, Phases 2 and 3)
 
@@ -359,8 +370,8 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Publisher:** Python Software Foundation
 - **Version or date:** living documentation; no version recorded
 - **Link:** https://docs.python.org/3/library/asyncio.html; https://docs.python.org/3/library/asyncio-dev.html
-- **Access date:** not read
-- **Verification:** not verified
+- **Access date:** none yet
+- **Verification:** To read before Phase 2
 - **Purpose:** asynchronous input and output, and keeping blocking work off the event loop (D10)
 - **Used in:** `docs/project-plan.md` (concurrency and stability, Phases 2 and 5)
 
@@ -370,8 +381,8 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Publisher:** FastAPI project
 - **Version or date:** living documentation; no version recorded
 - **Link:** https://fastapi.tiangolo.com/async/
-- **Access date:** not read
-- **Verification:** not verified
+- **Access date:** none yet
+- **Verification:** To read before Phase 2
 - **Purpose:** asynchronous routes and the thread pool used for synchronous ones (D10)
 - **Used in:** `docs/project-plan.md` (concurrency and stability)
 
@@ -382,7 +393,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** living documentation; the package read was FastAPI 0.168.1
 - **Link:** https://fastapi.tiangolo.com/advanced/opentelemetry/
 - **Access date:** 2026-12-17; the page through web search, the installed source directly
-- **Verification:** traces, metrics and logs are on by default, and `FASTAPI_OTEL_AUTO_CONFIGURE` with an endpoint address can add an export to another service. An explicit value in the code overrides that variable
+- **Verification:** Partly read: traces, metrics and logs are on by default, and `FASTAPI_OTEL_AUTO_CONFIGURE` with an endpoint address can add an export to another service. An explicit value in the code overrides that variable
 - **Purpose:** why the application turns this feature off until a decision says what may be collected
 - **Used in:** `src/vora_aip/web/app.py`
 
@@ -393,7 +404,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** living documentation; the package used was FastAPI 0.168.1
 - **Link:** https://fastapi.tiangolo.com/tutorial/metadata/
 - **Access date:** 2026-12-17, through web search
-- **Verification:** not read in full. Found: `openapi_url=None` turns off the schema and both documentation pages. The unit tests check this
+- **Verification:** Summary checked. Found: `openapi_url=None` turns off the schema and both documentation pages. The unit tests check this
 - **Purpose:** no public schema in production
 - **Used in:** `src/vora_aip/web/app.py`
 
@@ -404,7 +415,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** living documentation; the package used was Starlette 1.10.0
 - **Link:** https://starlette.dev/testclient/
 - **Access date:** 2026-12-17, through web search
-- **Verification:** not read in full. Found: the client needs `httpx2`, and `httpx` is deprecated for it. The installed source shows the same
+- **Verification:** Summary checked. Found: the client needs `httpx2`, and `httpx` is deprecated for it. The installed source shows the same
 - **Purpose:** the choice of `httpx2` for the tests
 - **Used in:** `pyproject.toml`; `tests/unit/test_app.py`
 
@@ -415,7 +426,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** living documentation; the package used was Uvicorn 0.58.0
 - **Link:** https://uvicorn.dev/settings/
 - **Access date:** 2026-12-17, through web search
-- **Verification:** not read in full. Found: `--factory` calls a function that returns the application, and the default address is `127.0.0.1`
+- **Verification:** Summary checked. Found: `--factory` calls a function that returns the application, and the default address is `127.0.0.1`
 - **Purpose:** the command that starts the service
 - **Used in:** `AGENTS.md`; `README.md`
 
@@ -426,7 +437,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** 26.1.0
 - **Link:** https://www.structlog.org/en/stable/standard-library.html
 - **Access date:** 2026-12-17; the page through web search, the installed source directly
-- **Verification:** the page was not read in full. Found: `ProcessorFormatter` formats records from structlog and from Python's `logging` in one place. The installed source shows that the library's own exception formatter always includes the exception message, so the project uses its own
+- **Verification:** Partly read: the page was not read in full. Found: `ProcessorFormatter` formats records from structlog and from Python's `logging` in one place. The installed source shows that the library's own exception formatter always includes the exception message, so the project uses its own
 - **Purpose:** one safe output for every log record: JSON, and readable text in the `local` environment. The simpler option, Python's `logging` alone, was not chosen because named fields and JSON output would need more code of the project's own
 - **Used in:** `src/vora_aip/log_setup.py`; `AGENTS.md`
 
@@ -437,7 +448,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** Python 3 documentation, living document
 - **Link:** https://docs.python.org/3/howto/logging.html; https://docs.python.org/3/library/logging.html
 - **Access date:** 2026-12-17, through web search
-- **Verification:** not read in full. Found: one logger for each module, named with `__name__`, and one handler on the highest logger, so that no record is written twice
+- **Verification:** Summary checked. Found: one logger for each module, named with `__name__`, and one handler on the highest logger, so that no record is written twice
 - **Purpose:** module loggers and a single handler
 - **Used in:** `src/vora_aip/log_setup.py`; `AGENTS.md`
 
@@ -448,7 +459,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** Uvicorn 0.58.0; Starlette 1.10.0
 - **Link:** https://pypi.org/project/uvicorn/; https://pypi.org/project/starlette/
 - **Access date:** 2026-12-17, the installed source
-- **Verification:** Uvicorn sets up its handlers before it creates the application. Its access log holds the client address and the query string. Starlette sends a failed start-up or shutdown as a traceback in plain text, which Uvicorn logs as an ordinary message. When the port is in use, Uvicorn logs the exception itself as the message. The unit tests cover the request, start-up and shutdown cases through the code of both libraries, and the port case with the same kind of record. The optional WebSocket support, which is not installed, also logs client addresses and query strings, so it needs a review before it is added
+- **Verification:** Read: Uvicorn sets up its handlers before it creates the application. Its access log holds the client address and the query string. Starlette sends a failed start-up or shutdown as a traceback in plain text, which Uvicorn logs as an ordinary message. When the port is in use, Uvicorn logs the exception itself as the message. The unit tests cover the request, start-up and shutdown cases through the code of both libraries, and the port case with the same kind of record. The optional WebSocket support, which is not installed, also logs client addresses and query strings, so it needs a review before it is added
 - **Purpose:** why the access log is off and why that text is replaced
 - **Used in:** `src/vora_aip/log_setup.py`
 
@@ -459,7 +470,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** Python 3.12.3
 - **Link:** https://docs.python.org/3.12/library/asyncio-eventloop.html#error-handling-api
 - **Access date:** 2026-12-17, the installed source; the page was not read
-- **Verification:** the message for a failed callback holds the arguments of the callback. A record that cannot be formatted is printed with its message and arguments to standard error. Both were reproduced, and the unit tests cover them
+- **Verification:** Partly read: the message for a failed callback holds the arguments of the callback. A record that cannot be formatted is printed with its message and arguments to standard error. Both were reproduced, and the unit tests cover them
 - **Purpose:** why some messages are replaced by a fixed text
 - **Used in:** `src/vora_aip/log_setup.py`
 
@@ -470,7 +481,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** living documentation; no version recorded
 - **Link:** https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
 - **Access date:** 2026-12-17, through web search
-- **Verification:** not read in full. Found: tokens, passwords, connection strings and sensitive personal data are kept out of logs, and line breaks in event data are neutralized
+- **Verification:** Summary checked. Found: tokens, passwords, connection strings and sensitive personal data are kept out of logs, and line breaks in event data are neutralized
 - **Purpose:** what the logs leave out, and the test that a line break cannot create a second record
 - **Used in:** `src/vora_aip/log_setup.py`; `AGENTS.md`
 
@@ -481,7 +492,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** living documentation
 - **Link:** https://fastapi.tiangolo.com/tutorial/handling-errors/
 - **Access date:** 2026-12-17, through web search
-- **Verification:** not read in full. Found: an application can replace the default response for invalid request data with its own handler, and an example response that includes the received body. That example uses a custom handler. The independent review of 2026-12-17 reports, from the FastAPI default handler source and the Pydantic error fields, that the default error can also contain the submitted input. A Phase 2 test confirms it
+- **Verification:** Summary checked. Found: an application can replace the default response for invalid request data with its own handler, and an example response that includes the received body. That example uses a custom handler. A review on 2026-12-17 reported, from the FastAPI default handler source and the Pydantic error fields, that the default error can also contain the submitted input. A Phase 2 test checks this. The full text is read before Phase 2
 - **Purpose:** one error format for every route
 - **Used in:** `docs/system-design.md` (error format)
 
@@ -491,8 +502,8 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Publisher:** FastAPI
 - **Version or date:** branch `master`; no release recorded
 - **Link:** https://github.com/fastapi/fastapi/blob/master/fastapi/exception_handlers.py
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-12-17: the default handler returns the validation errors in the response. Checked by a test against the pinned version in Phase 2
+- **Access date:** none yet
+- **Verification:** To read before Phase 2. A review on 2026-12-17 reported that the default handler returns the validation errors in the response. A Phase 2 test checks this against the pinned version
 - **Purpose:** why the default error body is replaced
 - **Used in:** `docs/system-design.md` (error format)
 
@@ -502,8 +513,8 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Publisher:** Pydantic
 - **Version or date:** living documentation; no version recorded
 - **Link:** https://docs.pydantic.dev/latest/errors/errors/
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-12-17: an error can carry the submitted input. Checked by the same Phase 2 test
+- **Access date:** none yet
+- **Verification:** To read before Phase 2. A review on 2026-12-17 reported that an error can carry the submitted input. The same Phase 2 test checks this
 - **Purpose:** why the default error body is replaced
 - **Used in:** `docs/system-design.md` (error format)
 
@@ -514,7 +525,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** July 2023, Proposed Standard; obsoletes RFC 7807
 - **Link:** https://www.rfc-editor.org/rfc/rfc9457
 - **Access date:** 2026-12-17, through web search
-- **Verification:** not read in full. Found: the title, date, status, the five standard fields in section 3.1 and extension fields in section 3.2. The independent review of 2026-12-17 reports checking the media type `application/problem+json` in the text
+- **Verification:** Summary checked. Found: the title, date, status, the five standard fields in section 3.1 and extension fields in section 3.2. A review on 2026-12-17 reported checking the media type `application/problem+json` in the text. The full text is read before Phase 2
 - **Purpose:** the error format of the API
 - **Used in:** `docs/system-design.md` (error format)
 
@@ -525,7 +536,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** June 2022, Internet Standard
 - **Link:** https://www.rfc-editor.org/rfc/rfc9110#section-15.5.2
 - **Access date:** 2026-12-17, through web search
-- **Verification:** not read in full. Found: a 401 response must send a `WWW-Authenticate` header with at least one challenge. How browsers treat a scheme name of the project's own was not checked, and is tested in Phase 2
+- **Verification:** Summary checked. Found: a 401 response must send a `WWW-Authenticate` header with at least one challenge. How browsers treat a scheme name of the project's own was not checked, and is tested in Phase 2. The full text is read before Phase 2
 - **Purpose:** the header on 401 responses
 - **Used in:** `docs/system-design.md` (error format)
 
@@ -535,8 +546,8 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Publisher:** OpenAPI Initiative
 - **Version or date:** 3.1.0
 - **Link:** https://spec.openapis.org/oas/v3.1.0
-- **Access date:** not read
-- **Verification:** not verified
+- **Access date:** none yet
+- **Verification:** To read before Phase 2
 - **Purpose:** the API description that FastAPI produces, from which the front end's TypeScript types are generated
 - **Used in:** `docs/ui-plan.md` (proposed architecture); `docs/system-design.md` (API contract)
 
@@ -546,8 +557,8 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Publisher:** Pydantic
 - **Version or date:** living documentation; no version recorded
 - **Link:** https://docs.pydantic.dev/latest/concepts/models/
-- **Access date:** not read
-- **Verification:** not verified
+- **Access date:** none yet
+- **Verification:** To read before Phase 2
 - **Purpose:** validating API inputs, tool arguments, tool results, frozen proposals and structured model output
 - **Used in:** `docs/project-plan.md` (non-functional requirements, assistant workflow and approvals)
 
@@ -558,7 +569,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** PostgreSQL 19 manual
 - **Link:** https://www.postgresql.org/docs/19/sql-createfunction.html
 - **Access date:** 2026-12-17, through web search
-- **Verification:** not read in full. Found: keep untrusted schemas out of `search_path`, put `pg_temp` last, and remove the default right of `PUBLIC` to run the function in the transaction that creates it. The page of the pinned version is read in Phase 2
+- **Verification:** Summary checked. Found: keep untrusted schemas out of `search_path`, put `pg_temp` last, and remove the default right of `PUBLIC` to run the function in the transaction that creates it. The page of the pinned version is read in Phase 2
 - **Purpose:** the functions that run before the institution is known
 - **Used in:** `docs/system-design.md` (database context)
 
@@ -568,8 +579,8 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Publisher:** PostgreSQL Global Development Group
 - **Version or date:** current release
 - **Link:** https://www.postgresql.org/docs/current/sql-createview.html
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before Phase 2
 - **Purpose:** view ownership and row security for institution isolation
 - **Used in:** `docs/project-plan.md` (database roles)
 
@@ -580,7 +591,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** current release; `SKIP LOCKED` available since PostgreSQL 9.5
 - **Link:** https://www.postgresql.org/docs/current/sql-select.html#SQL-FOR-UPDATE-SHARE
 - **Access date:** 2026-12-02
-- **Verification:** Checked through web search on 2026-12-02: the syntax (`FOR UPDATE` with `NOWAIT` or `SKIP LOCKED`), that skipped rows give an incomplete view, and that the option suits queue-like tables. The page text was not read in full. The independent review of 2026-12-02 reports checking the official text directly: the current manual's "The Locking Clause" and the PostgreSQL 9.5 release notes confirm queue suitability, skipped rows and the version that introduced the option; the manual does not cover leases or publication
+- **Verification:** Summary checked. Found: the syntax (`FOR UPDATE` with `NOWAIT` or `SKIP LOCKED`), that skipped rows give an incomplete view, and that the option suits queue-like tables. A review on 2026-12-02 reported checking the official text directly: the current manual's "The Locking Clause" and the PostgreSQL 9.5 release notes confirm queue suitability, skipped rows and the version that introduced the option; the manual does not cover leases or publication. The full text is read before Phase 5
 - **Purpose:** the atomic claim in the durable work queue
 - **Used in:** `docs/project-plan.md` (decision D33, BR25, model-call resilience and work queue)
 
@@ -590,8 +601,8 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Publisher:** PostgreSQL Global Development Group
 - **Version or date:** current release
 - **Link:** https://www.postgresql.org/docs/current/ddl-partitioning.html; https://www.postgresql.org/docs/current/routine-vacuuming.html
-- **Access date:** not read
-- **Verification:** not verified for this document. The independent review of 2026-12-02 reports that "Partition Maintenance" describes detaching a partition (including without blocking) and the lock an ordinary drop takes, and that "Recovering Disk Space" explains that vacuum makes space reusable rather than returning it to the operating system. Read before the cleanup design is implemented
+- **Access date:** none yet
+- **Verification:** To read before the cleanup design in Phase 5. A review on 2026-12-02 reported that "Partition Maintenance" describes detaching a partition (including without blocking) and the lock an ordinary drop takes, and that "Recovering Disk Space" explains that vacuum makes space reusable rather than returning it to the operating system
 - **Purpose:** removing old queue data by dropping time partitions, and how space is reclaimed after deletes
 - **Used in:** `docs/project-plan.md` (model-call resilience and work queue)
 
@@ -601,8 +612,8 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Publisher:** PostgreSQL Global Development Group
 - **Version or date:** current release; built in from PostgreSQL 13
 - **Link:** https://www.postgresql.org/docs/current/functions-uuid.html
-- **Access date:** not read
-- **Verification:** not verified
+- **Access date:** none yet
+- **Verification:** To read before Phase 5
 - **Purpose:** the claim token in the work-queue example
 - **Used in:** `docs/project-plan.md` (model-call resilience and work queue)
 
@@ -613,7 +624,7 @@ Sources that the documents in this repository rely on, grouped by topic. Each en
 - **Version or date:** as locked on 2026-12-17
 - **Link:** https://pypi.org/project/ followed by the package name
 - **Access date:** 2026-12-17
-- **Verification:** the version and the license of each installed package were read from its metadata. The license of `uv_build` was found on its PyPI page through web search. The license of `colorama` was reported by the independent review of 2026-12-17 and not checked here. The license of `httpx2-jsfetch` was found through web search in its source repository (https://github.com/hoodmane/httpx2-jsfetch), and the independent review of 2026-12-17 reported the same from its PyPI metadata; its PyPI page was not opened here. The license texts were not read
+- **Verification:** Partly read: the version and the license of each installed package were read from its metadata. The license of `uv_build` was found on its PyPI page through web search. The license of `colorama` was reported by a review on 2026-12-17 and not checked here. The license of `httpx2-jsfetch` was found through web search in its source repository (https://github.com/hoodmane/httpx2-jsfetch), and a review on 2026-12-17 reported the same from its PyPI metadata; its PyPI page was not opened here. The license texts were not read
 - **Purpose:** see the table
 - **Used in:** `pyproject.toml`; `uv.lock`; `src/vora_aip/`; `tests/unit/`
 
@@ -668,7 +679,7 @@ Needed by those packages:
 - **Version or date:** living documentation; the tool used was uv 0.13.0
 - **Link:** https://docs.astral.sh/uv/concepts/build-backend/; https://docs.astral.sh/uv/reference/settings/
 - **Access date:** 2026-12-17, through web search
-- **Verification:** not read in full. Found: `uv_build` with a limit on the next minor version, the `src/` layout as the default, and `no-build`, which refuses to build other projects' source packages while the project itself is still built
+- **Verification:** Summary checked. Found: `uv_build` with a limit on the next minor version, the `src/` layout as the default, and `no-build`, which refuses to build other projects' source packages while the project itself is still built
 - **Purpose:** building the package, and running no third-party build script during an install
 - **Used in:** `pyproject.toml`
 
@@ -679,7 +690,7 @@ Needed by those packages:
 - **Version or date:** living documentation; the package used was pydantic-settings 2.16.4
 - **Link:** https://docs.pydantic.dev/latest/concepts/pydantic_settings/
 - **Access date:** 2026-12-17, through web search
-- **Verification:** not read in full. Found: how a name prefix works, and that a misspelled environment variable is ignored without an error. For this reason `VORA_AIP_ENVIRONMENT` has no default. The refusal of bad values is covered by the unit tests. The installed source shows that the library logs raw values in its debug mode, so its logger is turned off and a test checks this
+- **Verification:** Summary checked. Found: how a name prefix works, and that a misspelled environment variable is ignored without an error. For this reason `VORA_AIP_ENVIRONMENT` has no default. The refusal of bad values is covered by the unit tests. The installed source shows that the library logs raw values in its debug mode, so its logger is turned off and a test checks this
 - **Purpose:** reading settings from the environment
 - **Used in:** `src/vora_aip/config.py`
 
@@ -690,7 +701,7 @@ Needed by those packages:
 - **Version or date:** stable documentation; the package used was pytest 9.2.0
 - **Link:** https://docs.pytest.org/en/stable/reference/customize.html; https://docs.pytest.org/en/stable/explanation/goodpractices.html
 - **Access date:** 2026-12-17, through web search
-- **Verification:** not read in full. Found: the `[tool.pytest]` table from version 9, the `importlib` import mode recommended for new projects, and the `src/` layout
+- **Verification:** Summary checked. Found: the `[tool.pytest]` table from version 9, the `importlib` import mode recommended for new projects, and the `src/` layout
 - **Purpose:** the test configuration
 - **Used in:** `pyproject.toml`
 
@@ -702,7 +713,7 @@ Needed by those packages:
 - **Link:** https://docs.astral.sh/uv/concepts/projects/sync/; https://docs.astral.sh/uv/reference/cli/#uv-lock
 - **Access date:** 2026-12-02
 - **Sections relied on:** "Locking and syncing", the `--locked` option of `uv sync`, and "Automatic lock and sync"; the command reference, `uv lock --check`
-- **Verification:** checked through search results on 2026-12-02: `--locked` asserts that the lock file is up to date and exits with an error when it is missing or needs updating; `--group` includes a dependency group, and `uv.lock` holds the groups. Reported by the independent review of 2026-12-02, which read the command reference for `uv lock --check` and cited "Automatic lock and sync": `uv run` syncs the environment before running, and `--locked` protects only the lock file
+- **Verification:** Summary checked. Found: `--locked` asserts that the lock file is up to date and exits with an error when it is missing or needs updating; `--group` includes a dependency group, and `uv.lock` holds the groups. Reported by a review on 2026-12-02, which read the command reference for `uv lock --check` and cited "Automatic lock and sync": `uv run` syncs the environment before running, and `--locked` protects only the lock file
 - **Purpose:** a committed `uv.lock` generated from `pyproject.toml`, and installs with `uv sync --locked` in local setup, CI and container builds (D11); checks use `uv run --no-sync`, because `uv run` alone can install packages
 - **Used in:** `docs/project-plan.md` (D11, delivery pipelines, target repository layout, Phase 1); `AGENTS.md`
 
@@ -714,8 +725,8 @@ Needed by those packages:
 - **Publisher:** Microsoft
 - **Version or date:** living documentation; no version recorded
 - **Link:** https://www.typescriptlang.org/tsconfig/#strict
-- **Access date:** not read
-- **Verification:** not verified. The type check of the front end runs with `strict` on
+- **Access date:** none yet
+- **Verification:** To read before Phase 1 is accepted. The type check of the front end runs with `strict` on
 - **Purpose:** the type-checking setting for the front end (D14)
 - **Used in:** `frontend/tsconfig.json`; `docs/ui-plan.md` (proposed architecture, tooling, testing); `docs/project-plan.md` (decisions)
 
@@ -726,7 +737,7 @@ Needed by those packages:
 - **Version or date:** living documentation; Node.js 26.15.1 was the latest LTS release on 2026-12-18
 - **Link:** https://nodejs.org/en/about/previous-releases; https://github.com/nodejs/release
 - **Access date:** 2026-12-18, through web search
-- **Verification:** not read in full. Found: Node.js 26 has been the active LTS release since 2026-10-28, moves to maintenance in October 2027 and reaches its end of life on 2029-04-30. Node.js 24 has been in maintenance since 2026-10-20 and reaches its end of life on 2028-04-30. The list of releases that `nvm` reads from nodejs.org showed 26.15.1 as the latest LTS release
+- **Verification:** Summary checked. Found: Node.js 26 has been the active LTS release since 2026-10-28, moves to maintenance in October 2027 and reaches its end of life on 2029-04-30. Node.js 24 has been in maintenance since 2026-10-20 and reaches its end of life on 2028-04-30. The list of releases that `nvm` reads from nodejs.org showed 26.15.1 as the latest LTS release
 - **Purpose:** choosing Node.js 26 (D14, D39)
 - **Used in:** `frontend/.nvmrc`; `frontend/package.json`; `docs/ui-plan.md` (tooling); `docs/project-plan.md` (decisions)
 
@@ -737,7 +748,7 @@ Needed by those packages:
 - **Version or date:** 2026-12-17
 - **Link:** https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability
 - **Access date:** 2026-12-18, through web search
-- **Verification:** not read in full. Found: Node.js 26 releases up to 26.15.0 are affected, 26.15.1 has the fix, and Node.js 24 and 22 are not affected. The independent review of 2026-12-18 reported the same first fixed release
+- **Verification:** Summary checked. Found: Node.js 26 releases up to 26.15.0 are affected, 26.15.1 has the fix, and Node.js 24 and 22 are not affected. A review on 2026-12-18 reported the same first fixed release
 - **Purpose:** the lowest Node.js release that the front end accepts
 - **Used in:** `frontend/package.json`; `frontend/.nvmrc`; `AGENTS.md`; `README.md`; `docs/ui-plan.md` (tooling)
 
@@ -747,8 +758,8 @@ Needed by those packages:
 - **Publisher:** Meta
 - **Version or date:** living documentation; the package used was React 19.3.1
 - **Link:** https://react.dev/
-- **Access date:** not read
-- **Verification:** not verified
+- **Access date:** none yet
+- **Verification:** To read before Phase 3
 - **Purpose:** the component framework (D14, D39)
 - **Used in:** `frontend/src/`; `docs/ui-plan.md` (proposed architecture, tooling, testing); `docs/project-plan.md` (decisions)
 
@@ -759,7 +770,7 @@ Needed by those packages:
 - **Version or date:** living documentation; the package used was Vite 8.4.4
 - **Link:** https://vite.dev/guide/; https://vite.dev/blog/announcing-vite8
 - **Access date:** 2026-12-18, the announcement through web search; the guide was not read
-- **Verification:** not read in full. Found: Vite 8 is the current major version, and `@vitejs/plugin-react` 6 works only with Vite 8. The lock file confirms both: Vite 8.4.4 needs Node.js `^20.19.0 || >=22.12.0`, and the plugin's peer range is `vite: ^8.0.0`
+- **Verification:** Summary checked. Found: Vite 8 is the current major version, and `@vitejs/plugin-react` 6 works only with Vite 8. The lock file confirms both: Vite 8.4.4 needs Node.js `^20.19.0 || >=22.12.0`, and the plugin's peer range is `vite: ^8.0.0`
 - **Purpose:** the build tool (D14, D39)
 - **Used in:** `frontend/vite.config.ts`; `frontend/package.json`; `docs/ui-plan.md` (proposed architecture, tooling, testing); `docs/project-plan.md` (decisions)
 
@@ -770,7 +781,7 @@ Needed by those packages:
 - **Version or date:** living documentation; the tool used was npm 11.21.3
 - **Link:** https://docs.npmjs.com/cli/commands/npm-ci
 - **Access date:** 2026-12-18
-- **Verification:** the description was read for the CI issue: `npm ci` needs a lock file, stops when it does not match `package.json`, and never writes to either file. On 2026-12-18, `npm ci` installed 212 packages from `package-lock.json` with no change to it
+- **Verification:** Read: the description was read for the CI issue: `npm ci` needs a lock file, stops when it does not match `package.json`, and never writes to either file. On 2026-12-18, `npm ci` installed 212 packages from `package-lock.json` with no change to it
 - **Purpose:** installs only from the committed lock file (D14)
 - **Used in:** `.github/workflows/ci.yml`; `README.md`; `AGENTS.md`; `docs/ui-plan.md` (proposed architecture, tooling, testing); `docs/project-plan.md` (decisions)
 
@@ -780,8 +791,8 @@ Needed by those packages:
 - **Publisher:** npm, Inc. (GitHub)
 - **Version or date:** living documentation; the tool used was npm 11.21.3
 - **Link:** https://docs.npmjs.com/cli/configuring-npm/package-json; https://docs.npmjs.com/cli/using-npm/config
-- **Access date:** not read
-- **Verification:** not verified from the pages. On 2026-12-18, `npm ci` with Node.js 24.19.0 stopped with `EBADDEVENGINES` before it installed anything. The lock file shows that the only package with an install script is `fsevents`, which is for macOS only. `npm config get ignore-scripts` in `frontend/` returned `true`. `engine-strict` was not tested on its own, because `devEngines` stopped the install first. The independent review of 2026-12-18 found in the npm 11.21.3 source that npm skips the project's own `engines` check when `devEngines` is present; this was not confirmed separately
+- **Access date:** none yet
+- **Verification:** To read before Phase 1 is accepted. Checked by use instead: on 2026-12-18, `npm ci` with Node.js 24.19.0 stopped with `EBADDEVENGINES` before it installed anything. The lock file shows that the only package with an install script is `fsevents`, which is for macOS only. `npm config get ignore-scripts` in `frontend/` returned `true`. `engine-strict` was not tested on its own, because `devEngines` stopped the install first. A review on 2026-12-18 found in the npm 11.21.3 source that npm skips the project's own `engines` check when `devEngines` is present; this was not confirmed separately
 - **Purpose:** refusing a Node.js release before 26.15.1 and another major version of Node.js or npm, and running no package install script
 - **Used in:** `frontend/package.json`; `frontend/.npmrc`; `AGENTS.md`; `README.md`; `docs/ui-plan.md` (tooling)
 
@@ -792,7 +803,7 @@ Needed by those packages:
 - **Version or date:** 2026-03-23 (6.0); July 2026 (7)
 - **Link:** https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/; https://devblogs.microsoft.com/typescript/?p=5246
 - **Access date:** 2026-12-18, through web search
-- **Verification:** not read in full. Found: 6.0 is the last version written in JavaScript; TypeScript 7 is the native compiler and does not offer the 6.0 programming interface that tools use. A report from December 2025, not from Microsoft, said that 6.0 would receive only security fixes, serious regressions and fixes for 6.0 and 7 compatibility after its release. No end date for 6.0 was found
+- **Verification:** Summary checked. Found: 6.0 is the last version written in JavaScript; TypeScript 7 is the native compiler and does not offer the 6.0 programming interface that tools use. A report from December 2025, not from Microsoft, said that 6.0 would receive only security fixes, serious regressions and fixes for 6.0 and 7 compatibility after its release. No end date for 6.0 was found
 - **Purpose:** holding TypeScript on 6.0, and when to review this (D39)
 - **Used in:** `frontend/package.json`; `docs/ui-plan.md` (tooling); `docs/project-plan.md` (decisions, risks)
 
@@ -803,7 +814,7 @@ Needed by those packages:
 - **Version or date:** 8.76.0
 - **Link:** https://www.npmjs.com/package/typescript-eslint; https://github.com/typescript-eslint/typescript-eslint/issues/12518
 - **Access date:** 2026-12-18; the package metadata in `package-lock.json`, the issue through web search
-- **Verification:** the lock file shows the peer ranges `typescript: >=4.8.4 <6.1.0` and `eslint: ^8.57.0 || ^9.0.0 || ^10.0.0`. The issue was not read; search results say support is planned for TypeScript 7.1 or later
+- **Verification:** Summary checked: search results for the issue say that support is planned for TypeScript 7.1 or later. The issue is read before any move to TypeScript 7. Separately, the lock file shows the peer ranges `typescript: >=4.8.4 <6.1.0` and `eslint: ^8.57.0 || ^9.0.0 || ^10.0.0`
 - **Purpose:** why TypeScript stays on 6.0, and that ESLint 10 is supported (D39)
 - **Used in:** `frontend/package.json`; `frontend/eslint.config.js`; `docs/ui-plan.md` (tooling)
 
@@ -814,7 +825,7 @@ Needed by those packages:
 - **Version or date:** 7.1.1
 - **Link:** https://www.npmjs.com/package/eslint-plugin-react-hooks; https://github.com/react/react/pull/35720
 - **Access date:** 2026-12-18, through web search
-- **Verification:** not read in full. Found: ESLint 10 support was added in 7.1.0, and from version 7 the `recommended` set also turns on the React Compiler rules. The lock file shows the peer range includes `eslint: ^10.0.0`. Pull requests of other projects, such as https://github.com/MaterializeInc/materialize/pull/39311, came up in the same search: they report that the separate plugin `eslint-plugin-react` does not support ESLint 10 yet. This was not confirmed at its source
+- **Verification:** Summary checked. Found: ESLint 10 support was added in 7.1.0, and from version 7 the `recommended` set also turns on the React Compiler rules. The lock file shows the peer range includes `eslint: ^10.0.0`. Pull requests of other projects, such as https://github.com/MaterializeInc/materialize/pull/39311, came up in the same search: they report that the separate plugin `eslint-plugin-react` does not support ESLint 10 yet. This was not confirmed at its source
 - **Purpose:** the hooks rules, and why only two rules are turned on
 - **Used in:** `frontend/eslint.config.js`; `docs/ui-plan.md` (tooling)
 
@@ -825,7 +836,7 @@ Needed by those packages:
 - **Version or date:** as locked on 2026-12-18
 - **Link:** https://www.npmjs.com/package/ followed by the package name
 - **Access date:** 2026-12-18
-- **Verification:** the version, license, Node.js range, platform and install-script flag of each package were read from `package-lock.json`, which records the registry metadata. Every package comes from `registry.npmjs.org` with an integrity hash. `npm audit` reported no known vulnerability on 2026-12-18. The license texts were not read. `lightningcss` (MPL-2.0) and `caniuse-lite` (CC-BY-4.0) are used only to build and are not part of the built page
+- **Verification:** Partly read: the version, license, Node.js range, platform and install-script flag of each package were read from `package-lock.json`, which records the registry metadata. Every package comes from `registry.npmjs.org` with an integrity hash. `npm audit` reported no known vulnerability on 2026-12-18. The license texts were not read. `lightningcss` (MPL-2.0) and `caniuse-lite` (CC-BY-4.0) are used only to build and are not part of the built page
 - **Purpose:** see the tables
 - **Used in:** `frontend/package.json`; `frontend/package-lock.json`; `frontend/`
 
@@ -1059,8 +1070,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** Microsoft
 - **Version or date:** living documentation; no version recorded
 - **Link:** https://playwright.dev/docs/intro
-- **Access date:** not read
-- **Verification:** not verified
+- **Access date:** none yet
+- **Verification:** To read before Phase 3
 - **Purpose:** end-to-end tests (D14)
 - **Used in:** `docs/ui-plan.md` (proposed architecture, tooling, testing); `docs/project-plan.md` (decisions)
 
@@ -1071,7 +1082,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** living guidance
 - **Link:** https://www.gov.uk/guidance/accessibility-requirements-for-public-sector-websites-and-apps
 - **Access date:** 2026-11-30
-- **Verification:** Checked through web search: scope including most higher education institutions, WCAG 2.2 AA named, accessibility statement required. Legislation text not read
+- **Verification:** Summary checked. Found: scope including most higher education institutions, WCAG 2.2 AA named, accessibility statement required. Legislation text not read. The full text is read before Phase 3
 - **Purpose:** accessibility target and statement for UK universities
 - **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (BR20); `docs/ui-plan.md` (accessibility)
 
@@ -1082,7 +1093,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** living guidance
 - **Link:** https://jisc.ac.uk/guides/practical-steps-to-meeting-accessibility-regulations
 - **Access date:** 2026-11-30
-- **Verification:** Checked through web search: names WCAG 2.2 AA and advises listing unmet criteria in the statement. Sector guidance, not law
+- **Verification:** Summary checked. Found: names WCAG 2.2 AA and advises listing unmet criteria in the statement. Sector guidance, not law. The full text is read before Phase 3
 - **Purpose:** what UK universities expect in an accessibility statement
 - **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (BR20)
 
@@ -1092,8 +1103,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** UK legislation (legislation.gov.uk)
 - **Version or date:** 2018
 - **Link:** https://www.legislation.gov.uk/uksi/2018/852/pdfs/uksi_20180852_en.pdf
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before the Phase 4 accessibility check
 - **Purpose:** scope and obligations for UK public-sector institutions
 - **Used in:** `docs/project-plan.md` (BR20); `docs/standards-baseline.md`
 
@@ -1103,8 +1114,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** European Union, Official Journal
 - **Version or date:** 26 October 2016
 - **Link:** https://eur-lex.europa.eu/eli/dir/2016/2102/oj
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before the Phase 4 accessibility check
 - **Purpose:** accessibility obligations of EU public-sector institutions
 - **Used in:** `docs/project-plan.md` (BR20); `docs/ui-plan.md`; `docs/standards-baseline.md`
 
@@ -1114,8 +1125,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** European Commission, Official Journal
 - **Version or date:** 2021
 - **Link:** https://eur-lex.europa.eu/eli/dec_impl/2021/1339/oj
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before the Phase 4 accessibility check
 - **Purpose:** the EU route to a presumption of conformity for accessibility evidence
 - **Used in:** `docs/project-plan.md` (BR20); `docs/ui-plan.md`; `docs/standards-baseline.md`
 
@@ -1125,8 +1136,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** W3C
 - **Version or date:** W3C Recommendation
 - **Link:** https://www.w3.org/TR/WCAG22/
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before Phase 3
 - **Purpose:** the accessibility target and what conformance covers
 - **Used in:** `docs/project-plan.md` (BR20); `docs/ui-plan.md`; `docs/standards-baseline.md`
 
@@ -1137,7 +1148,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** the WCAG 2.2 page for 1.4.3; the WCAG 2.1 page for 1.4.11
 - **Link:** https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html; https://www.w3.org/WAI/WCAG21/Understanding/non-text-contrast.html
 - **Access date:** 2026-12-17, through web search
-- **Verification:** not read in full. Found: 4.5:1 for text other than large text, 3:1 for what identifies a control, ratios treated as thresholds, and an exception for text in a logo that does not extend to other brand colours. The 2.2 page for 1.4.11 is read before the first screen
+- **Verification:** Summary checked. Found: 4.5:1 for text other than large text, 3:1 for what identifies a control, ratios treated as thresholds, and an exception for text in a logo that does not extend to other brand colours. The 2.2 page for 1.4.11 is read before the first screen
 - **Purpose:** the contrast limits for the theme. The ratios were calculated from the colour values with the WCAG relative luminance formula
 - **Used in:** `docs/ui-plan.md` (theme and logo)
 
@@ -1148,7 +1159,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** the release is chosen and recorded when the font is added
 - **Link:** https://github.com/rsms/inter; https://rsms.me/inter/
 - **Access date:** 2026-12-17, through web search
-- **Verification:** found: SIL Open Font License 1.1, bundling with a product allowed, and hosting the files yourself supported. The license text was not read
+- **Verification:** Summary checked. Found: SIL Open Font License 1.1, bundling with a product allowed, and hosting the files yourself supported. The license text was not read. The full text is read before the typeface is added
 - **Purpose:** the typeface of the interface and the right to serve it
 - **Used in:** `docs/ui-plan.md` (theme and logo)
 
@@ -1159,7 +1170,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** branch `dev` at `a3f3e9436d1c3d6d255d34abd9501378603794cc`
 - **Link:** https://github.com/chathuranga-sudusinghe/vora-office-intelligence-automation/tree/a3f3e9436d1c3d6d255d34abd9501378603794cc/frontend/src
 - **Access date:** 2026-12-17
-- **Verification:** the colour values and the theme choice were read in the files named
+- **Verification:** Read: the colour values and the theme choice were read in the files named
 - **Purpose:** the shared Vora colours, typeface and themes (D38)
 - **Used in:** `docs/ui-plan.md` (theme and logo)
 
@@ -1170,7 +1181,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** living guidance
 - **Link:** https://accessibility.education.gov.uk/standards/accessibility-regulations
 - **Access date:** 2026-11-30
-- **Verification:** Found through web search on 2026-11-30 among the official pages on the 2018 regulations; summary only (application dates for websites and mobile applications). Guidance, not law
+- **Verification:** Summary checked (application dates for websites and mobile applications). Guidance, not law. The full text is read before Phase 3
 - **Purpose:** when the regulations applied to websites and mobile applications
 - **Used in:** `docs/standards-baseline.md`
 
@@ -1182,8 +1193,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** LangChain
 - **Version or date:** living documentation; no version recorded
 - **Link:** https://docs.langchain.com/oss/python/langgraph/interrupts; https://docs.langchain.com/oss/python/langgraph/persistence
-- **Access date:** not read
-- **Verification:** the "Interrupts" page is reported by the independent review of 2026-11-30; neither page was read for this document. Both are read before Phase 5, including the statement that a resumed node may re-run code that came before the pause
+- **Access date:** none yet
+- **Verification:** To read before Phase 5, including the statement that a resumed node may re-run code that came before the pause, which a review on 2026-11-30 reported from the "Interrupts" page
 - **Purpose:** pause and resume for human approval, PostgreSQL checkpoints, idempotency of side effects
 - **Used in:** `docs/project-plan.md` (decisions, assistant workflow and approvals, Phases 5 and 7)
 
@@ -1193,8 +1204,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** Anthropic
 - **Version or date:** living documentation; no version recorded
 - **Link:** https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools; https://platform.claude.com/docs/en/about-claude/pricing; https://platform.claude.com/docs/en/about-claude/models/overview; https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data
-- **Access date:** not read
-- **Verification:** not verified
+- **Access date:** none yet
+- **Verification:** To read before Phase 5
 - **Purpose:** tool definitions for the assistant, cost limits, what the provider keeps, and the current model list for confirming the model ID in D21
 - **Used in:** `docs/project-plan.md` (decisions, non-functional requirements, risks, Phase 5)
 
@@ -1204,8 +1215,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** Cambridge University Press (Manning, Raghavan and Schütze)
 - **Version or date:** 2008; online edition
 - **Link:** https://nlp.stanford.edu/IR-book/html/htmledition/evaluation-in-information-retrieval-1.html
-- **Access date:** not read
-- **Verification:** not verified
+- **Access date:** none yet
+- **Verification:** To read before Phase 6
 - **Purpose:** definitions of precision and recall over the top K ranked results, used for Hit@K, Recall@K and Precision@K (decision D12). Not used for MRR@K, which has its own entry
 - **Used in:** `docs/project-plan.md` (decisions, non-functional requirements, retrieval evaluation, Phase 6); `docs/rag-plan.md`
 
@@ -1215,8 +1226,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** LangChain, Inc.
 - **Version or date:** living documentation; no version recorded
 - **Link:** https://docs.smith.langchain.com/
-- **Access date:** not read
-- **Verification:** not verified
+- **Access date:** none yet
+- **Verification:** To read before Phase 5
 - **Purpose:** tracing and evaluation of the LangGraph assistant in a private account, access control, data region and retention settings (decision D16)
 - **Used in:** `docs/project-plan.md` (decisions); `docs/rag-plan.md` (security and privacy)
 
@@ -1226,8 +1237,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** National Institute of Standards and Technology (NIST)
 - **Version or date:** 2000
 - **Link:** https://trec.nist.gov/pubs/trec8/papers/qa_report.pdf
-- **Access date:** not read
-- **Verification:** not verified
+- **Access date:** none yet
+- **Verification:** To read before Phase 6
 - **Purpose:** the definition of mean reciprocal rank, used for MRR@K (decision D12)
 - **Used in:** `docs/project-plan.md` (decisions); `docs/rag-plan.md` (retrieval evaluation)
 
@@ -1238,7 +1249,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** 2026 edition, released August 2026
 - **Link:** https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/
 - **Access date:** 2026-11-30
-- **Verification:** Checked through web search of the project pages; release date reported as 3 or 4 August 2026. Full text not read.
+- **Verification:** Summary checked: the project pages; release date reported as 3 or 4 August 2026. The full text is read before the first assistant release
 - **Purpose:** LLM security checklist
 - **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (non-functional requirements, risks, Phase 9); `docs/rag-plan.md`; `docs/ui-plan.md` (security)
 
@@ -1249,7 +1260,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** 27 November 2023
 - **Link:** https://www.ncsc.gov.uk/collection/guidelines-secure-ai-system-development
 - **Access date:** 2026-11-30
-- **Verification:** Checked through web search of the NCSC pages: four stages (secure design, development, deployment, operation and maintenance). Full text not read
+- **Verification:** Summary checked: the NCSC pages. Found: four stages (secure design, development, deployment, operation and maintenance). The full text is read before the first assistant release
 - **Purpose:** secure AI development and operation
 - **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (BR19, non-functional requirements, Phase 9)
 
@@ -1259,8 +1270,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** OWASP GenAI Security Project
 - **Version or date:** living page
 - **Link:** https://genai.owasp.org/initiatives/
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before Phase 7
 - **Purpose:** the Phase 7 threat model
 - **Used in:** `docs/project-plan.md` (Phase 7); `docs/standards-baseline.md`
 
@@ -1270,8 +1281,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** LangChain, Inc.
 - **Version or date:** living documentation
 - **Link:** https://docs.langchain.com/langsmith/mask-inputs-outputs
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before Phase 5
 - **Purpose:** the trace policy
 - **Used in:** `docs/project-plan.md` (D16, outbound data)
 
@@ -1281,8 +1292,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** Anthropic
 - **Version or date:** living documentation
 - **Link:** https://platform.claude.com/docs/en/models/opus-5-5/whats-new-opus-5-5
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before Phase 5. A review on 2026-11-30 reported that the model ID appears in Anthropic's model documentation
 - **Purpose:** the model ID in D21
 - **Used in:** `docs/project-plan.md` (D21)
 
@@ -1292,8 +1303,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** Anthropic
 - **Version or date:** living documentation
 - **Link:** https://platform.claude.com/docs/en/api/errors
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-12-02: the API documents 529 `overloaded_error` among its HTTP errors. Not verified for this document
+- **Access date:** none yet
+- **Verification:** To read before Phase 5. A review on 2026-12-02 reported that the API documents 529 `overloaded_error` among its HTTP errors
 - **Purpose:** the provider-specific list of retryable responses
 - **Used in:** `docs/project-plan.md` (model-call resilience and work queue)
 
@@ -1306,7 +1317,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** living documentation
 - **Link:** https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/retry-backoff.html
 - **Access date:** 2026-12-02
-- **Verification:** Checked through web search on 2026-12-02: retries for transient errors, backoff to avoid degrading the service, and that retried operations should be idempotent. The page text was not read in full. The independent review of 2026-12-02 reports checking the official text directly: "Applicability" and "Issues and considerations"
+- **Verification:** Summary checked. Found: retries for transient errors, backoff to avoid degrading the service, and that retried operations should be idempotent. A review on 2026-12-02 reported checking the official text directly: "Applicability" and "Issues and considerations". The full text is read before Phase 5
 - **Purpose:** retry rules and the idempotency of retried work
 - **Used in:** `docs/project-plan.md` (decision D33, BR25, model-call resilience and work queue)
 
@@ -1317,7 +1328,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** living documentation
 - **Link:** https://docs.aws.amazon.com/wellarchitected/latest/framework/rel_mitigate_interaction_failure_limit_retries.html
 - **Access date:** 2026-12-02
-- **Verification:** Checked through web search on 2026-12-02: exponential backoff with jitter, a maximum number of attempts, and that all three are needed together. The page text was not read in full. The independent review of 2026-12-02 reports checking the official text directly: "Common anti-patterns" and "Implementation guidance", including avoiding retries at several layers
+- **Verification:** Summary checked. Found: exponential backoff with jitter, a maximum number of attempts, and that all three are needed together. A review on 2026-12-02 reported checking the official text directly: "Common anti-patterns" and "Implementation guidance", including avoiding retries at several layers. The full text is read before Phase 5
 - **Purpose:** the retry limit, backoff and jitter
 - **Used in:** `docs/project-plan.md` (decision D33, BR25, model-call resilience and work queue)
 
@@ -1328,7 +1339,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** published 2019-12-05
 - **Link:** https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
 - **Access date:** 2026-12-02
-- **Verification:** Found through web search on 2026-12-02; summary only. The independent review of 2026-12-02 reports checking the official text directly: the sections "Failures Happen" and "Retries and backoff" support bounded retries, backoff with jitter, and caution when retrying calls with side effects, for which idempotency tokens are one remedy. They do not say that only idempotent operations may be retried
+- **Verification:** Summary checked. A review on 2026-12-02 reported checking the official text directly: the sections "Failures Happen" and "Retries and backoff" support bounded retries, backoff with jitter, and caution when retrying calls with side effects, for which idempotency tokens are one remedy. They do not say that only idempotent operations may be retried. The full text is read before Phase 5
 - **Purpose:** background for timeouts and jittered backoff
 - **Used in:** `docs/project-plan.md` (decision D33, BR25, model-call resilience and work queue)
 
@@ -1339,7 +1350,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** living documentation
 - **Link:** https://learn.microsoft.com/azure/architecture/patterns/circuit-breaker
 - **Access date:** 2026-12-02
-- **Verification:** Checked through web search on 2026-12-02: the closed, open and half-open states, a time-based failure counter, and combining the pattern with retries. The page text was not read in full. The independent review of 2026-12-02 reports checking the official text directly: "Solution" and "Problems and considerations" (page updated 2025-03-21), including consulting the breaker during retries; sharing its state across tasks is this project's choice
+- **Verification:** Summary checked. Found: the closed, open and half-open states, a time-based failure counter, and combining the pattern with retries. A review on 2026-12-02 reported checking the official text directly: "Solution" and "Problems and considerations" (page updated 2025-03-21), including consulting the breaker during retries; sharing its state across tasks is this project's choice. The full text is read before Phase 5
 - **Purpose:** the circuit breaker in the model gateway
 - **Used in:** `docs/project-plan.md` (decision D33, BR25, model-call resilience and work queue)
 
@@ -1350,7 +1361,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** June 2022
 - **Link:** https://www.rfc-editor.org/rfc/rfc9110#section-10.2.3
 - **Access date:** 2026-12-02
-- **Verification:** Checked through web search on 2026-12-02: the section location and that the field holds a delay in seconds or an HTTP date. The normative text was not read. The independent review of 2026-12-02 reports checking the official text directly: section 10.2.3 allows an HTTP date or a number of seconds; the review also cites section 15.6.2 on 501 (Not Implemented)
+- **Verification:** Summary checked. Found: the section location and that the field holds a delay in seconds or an HTTP date. A review on 2026-12-02 reported checking the official text directly: section 10.2.3 allows an HTTP date or a number of seconds; it also cites section 15.6.2 on 501 (Not Implemented). The full text is read before Phase 5
 - **Purpose:** the format of `Retry-After` and the meaning of status codes such as 501; which responses are retried is this project's policy
 - **Used in:** `docs/project-plan.md` (decision D33, BR25, model-call resilience and work queue)
 
@@ -1360,8 +1371,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** Anthropic
 - **Version or date:** living documentation
 - **Link:** https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python#retries
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-12-02: the SDK retries some errors, including 5xx, by default. Not verified for this document
+- **Access date:** none yet
+- **Verification:** To read before Phase 5. A review on 2026-12-02 reported that the SDK retries some errors, including 5xx, by default
 - **Purpose:** turning off the SDK's own retries so that the model gateway controls every attempt
 - **Used in:** `docs/project-plan.md` (model-call resilience and work queue)
 
@@ -1373,8 +1384,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** Amazon Web Services
 - **Version or date:** living documentation; no version recorded
 - **Link:** https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc.html
-- **Access date:** not read
-- **Verification:** not verified; the page address was not opened
+- **Access date:** none yet
+- **Verification:** To read before Phase 4
 - **Purpose:** short-lived credentials for the workflows
 - **Used in:** `docs/project-plan.md` (delivery pipelines)
 
@@ -1384,8 +1395,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** Amazon Web Services
 - **Version or date:** living documentation; no version recorded
 - **Link:** https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html
-- **Access date:** not read
-- **Verification:** not verified; the page address was not opened
+- **Access date:** none yet
+- **Verification:** To read before Phase 4
 - **Purpose:** the container services
 - **Used in:** `docs/project-plan.md` (AWS deployment)
 
@@ -1395,8 +1406,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** Amazon Web Services
 - **Version or date:** living documentation; no version recorded
 - **Link:** https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-extensions.html
-- **Access date:** not read
-- **Verification:** not verified; the page address was not opened
+- **Access date:** none yet
+- **Verification:** To read before Phase 4
 - **Purpose:** whether the chosen RDS for PostgreSQL version offers pgvector
 - **Used in:** `docs/project-plan.md` (AWS deployment, Phase 4)
 
@@ -1406,8 +1417,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** Amazon Web Services
 - **Version or date:** living documentation; no version recorded
 - **Link:** https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html
-- **Access date:** not read
-- **Verification:** not verified; the page address was not opened
+- **Access date:** none yet
+- **Verification:** To read before Phase 4
 - **Purpose:** secrets read at run time
 - **Used in:** `docs/project-plan.md` (AWS deployment)
 
@@ -1417,8 +1428,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** Amazon Web Services
 - **Version or date:** living documentation; no version recorded
 - **Link:** https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html
-- **Access date:** not read
-- **Verification:** not verified; the page address was not opened
+- **Access date:** none yet
+- **Verification:** To read before Phase 4
 - **Purpose:** the HTTPS listener and its certificate
 - **Used in:** `docs/project-plan.md` (AWS deployment)
 
@@ -1428,8 +1439,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** Amazon Web Services
 - **Version or date:** living documentation; no version recorded
 - **Link:** https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-to-elb-load-balancer.html
-- **Access date:** not read
-- **Verification:** not verified; the page address was not opened
+- **Access date:** none yet
+- **Verification:** To read before Phase 4
 - **Purpose:** name lookup to the load balancer
 - **Used in:** `docs/project-plan.md` (AWS deployment)
 
@@ -1439,8 +1450,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** Docker Inc.
 - **Version or date:** living documentation; no version recorded
 - **Link:** https://docs.docker.com/compose/how-tos/startup-order/
-- **Access date:** not read
-- **Verification:** not verified
+- **Access date:** none yet
+- **Verification:** To read before Phase 2
 - **Purpose:** candidate for Phase 2: starting services only after the local PostgreSQL container is healthy. Not yet a requirement
 - **Used in:** `docs/project-plan.md` (decisions, Phase 2)
 
@@ -1451,7 +1462,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** living documentation; no version recorded
 - **Link:** https://docs.github.com/en/actions/reference/security/secure-use; https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles
 - **Access date:** 2026-12-18
-- **Verification:** relevant sections read: least privilege for the workflow token, pinning to a full commit SHA, the risk of `pull_request_target`, and lock files, which GitHub now prefers to SHA pins and which also cover actions called by other actions
+- **Verification:** Read: least privilege for the workflow token, pinning to a full commit SHA, the risk of `pull_request_target`, and lock files, which GitHub now prefers to SHA pins and which also cover actions called by other actions
 - **Purpose:** permissions, triggers and action pins
 - **Used in:** `.github/workflows/ci.yml`; `docs/project-plan.md` (delivery pipelines)
 
@@ -1462,7 +1473,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** living documentation; no version recorded
 - **Link:** https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax; https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching; https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks
 - **Access date:** 2026-12-18
-- **Verification:** relevant sections read: a permission that is not listed is set to none; concurrency groups; cache scope and cache poisoning; a workflow skipped by a path filter leaves its check pending, while a skipped job counts as passed, so a gate job needs `always()`
+- **Verification:** Read: a permission that is not listed is set to none; concurrency groups; cache scope and cache poisoning; a workflow skipped by a path filter leaves its check pending, while a skipped job counts as passed, so a gate job needs `always()`
 - **Purpose:** permissions, concurrency, no cache, no path filters and the gate job
 - **Used in:** `.github/workflows/ci.yml`; `docs/project-plan.md` (delivery pipelines)
 
@@ -1473,7 +1484,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** living documentation; no version recorded
 - **Link:** https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository
 - **Access date:** 2026-12-18
-- **Verification:** read: allowed actions, the full-SHA requirement, approval of fork runs, and default token permissions
+- **Verification:** Read: allowed actions, the full-SHA requirement, approval of fork runs, and default token permissions
 - **Purpose:** the Actions settings of this repository
 - **Used in:** `docs/planning/framework-adoption.md` (repository settings)
 
@@ -1484,7 +1495,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** 2026-09-17; images 20261129.29.1 (24.04) and 20261214.36.1 (26.04)
 - **Link:** https://github.blog/changelog/2026-09-17-ubuntu-26-generally-available-and-latest-migration; https://github.com/actions/runner-images
 - **Access date:** 2026-12-18
-- **Verification:** read: `ubuntu-latest` moved to 26.04 between October 19 and November 19, 2026. The system Python is 3.12.3 on 24.04 and 3.14.4 on 26.04. How long 24.04 will be supported was not checked
+- **Verification:** Read: `ubuntu-latest` moved to 26.04 between October 19 and November 19, 2026. The system Python is 3.12.3 on 24.04 and 3.14.4 on 26.04. How long 24.04 will be supported was not checked
 - **Purpose:** the runner image
 - **Used in:** `.github/workflows/ci.yml`; `docs/project-plan.md` (delivery pipelines)
 
@@ -1495,7 +1506,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** v7.0.1, commit `3d3c42e5aac5ba805825da76410c181273ba90b1`; v7.2.0, commit `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`; v10.4.2, commit `36300bab3f61b84e19f32b6bd26b7897f3c7e951`. Each was the latest release
 - **Link:** https://github.com/actions/checkout/releases/tag/v7.0.1; https://github.com/actions/setup-node/releases/tag/v7.2.0; https://github.com/astral-sh/setup-uv/releases/tag/v10.4.2
 - **Access date:** 2026-12-18
-- **Verification:** the release pages show these commits, and `action.yml` was read at each one. All three run on Node.js and call no other action. `setup-node` caches by itself when a `package.json` in the repository root names npm (read in `src/main.ts`); this repository has none there, so turning the cache off is a precaution. `setup-uv` caches by itself on GitHub runners. `setup-uv` v10.4.2 holds checksums for uv up to 0.13.12. The rest of the actions' source code was not reviewed
+- **Verification:** Partly read: the release pages show these commits, and `action.yml` was read at each one. All three run on Node.js and call no other action. `setup-node` caches by itself when a `package.json` in the repository root names npm (read in `src/main.ts`); this repository has none there, so turning the cache off is a precaution. `setup-uv` caches by itself on GitHub runners. `setup-uv` v10.4.2 holds checksums for uv up to 0.13.12. The rest of the actions' source code was not reviewed
 - **Purpose:** checking out the repository and installing Node.js and uv
 - **Used in:** `.github/workflows/ci.yml`
 
@@ -1506,7 +1517,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** fixed in uv 0.13.4, released 2026-10-20
 - **Link:** https://github.com/astral-sh/uv/security/advisories/GHSA-hq85-5cpj-mr62
 - **Access date:** 2026-12-18
-- **Verification:** read: uv before 0.13.4 trusts a root certificate authority whose intermediate keys were compromised. The severity is high
+- **Verification:** Read: uv before 0.13.4 trusts a root certificate authority whose intermediate keys were compromised. The severity is high
 - **Purpose:** the lowest uv release to use, and the uv version in CI
 - **Used in:** `README.md`; `.github/workflows/ci.yml`
 
@@ -1517,7 +1528,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** living documentation; the tool used was uv 0.13.12
 - **Link:** https://docs.astral.sh/uv/reference/cli/; https://docs.astral.sh/uv/reference/settings/; https://docs.astral.sh/uv/concepts/preview/; https://github.com/astral-sh/uv/issues/22102
 - **Access date:** 2026-12-19, through web search
-- **Verification:** the pages were not read in full. The built-in help of uv 0.13.12 was read: `--locked`, the OSV service as the default, `--ignore-until-fixed`, and no severity option. Found through search: the command is a preview feature; `ignore-until-fixed` leaves out a vulnerability only while it has no fix; the issue, open in the results, reports a clean result when the service returns fewer answers than it was asked for. On 2026-12-19 the command ended with exit code 1 for a known vulnerability and 2 when the service could not be reached. Its output also covers adverse project statuses; which service supplies them was not checked
+- **Verification:** Partly read: the pages were not read in full. The built-in help of uv 0.13.12 was read: `--locked`, the OSV service as the default, `--ignore-until-fixed`, and no severity option. Found through search: the command is a preview feature; `ignore-until-fixed` leaves out a vulnerability only while it has no fix; the issue, open in the results, reports a clean result when the service returns fewer answers than it was asked for. On 2026-12-19 the command ended with exit code 1 for a known vulnerability and 2 when the service could not be reached. Its output also covers adverse project statuses; which service supplies them was not checked
 - **Purpose:** scanning `uv.lock` for known vulnerabilities (INT-3)
 - **Used in:** `.github/workflows/ci.yml`; `AGENTS.md`; `CONTRIBUTING.md`; `docs/project-plan.md` (delivery pipelines); `docs/planning/framework-adoption.md` (dependency findings)
 
@@ -1528,7 +1539,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** living documentation; the tool used is npm 11.21.3
 - **Link:** https://docs.npmjs.com/cli/audit/; https://docs.npmjs.com/cli/v11/commands/npm-audit/
 - **Access date:** 2026-12-19, through web search
-- **Verification:** not read in full, and the search did not show the page for version 11. Found: the command exits with an error code when it finds a vulnerability; `--audit-level` sets the lowest level that fails and does not filter the report; `--package-lock-only` uses the lock file and ignores `node_modules`. On 2026-12-19 the command ended with exit code 1 for a critical vulnerability, and also when the registry could not be reached. Found through search, partly in other projects: npm uses a bulk request with package names and versions first and a second request as a fallback, and `npm ci` sends an audit request by default. The independent review of 2026-12-19 read the version 11 page and reported that the fallback sends the full lock file tree and details of the environment; this was not confirmed separately
+- **Verification:** Summary checked; the search did not show the page for version 11. Found: the command exits with an error code when it finds a vulnerability; `--audit-level` sets the lowest level that fails and does not filter the report; `--package-lock-only` uses the lock file and ignores `node_modules`. On 2026-12-19 the command ended with exit code 1 for a critical vulnerability, and also when the registry could not be reached. Found through search, partly in other projects: npm uses a bulk request with package names and versions first and a second request as a fallback, and `npm ci` sends an audit request by default. A review on 2026-12-19 read the version 11 page and reported that the fallback sends the full lock file tree and details of the environment; this was not confirmed separately
 - **Purpose:** scanning `package-lock.json` for known vulnerabilities (INT-3)
 - **Used in:** `.github/workflows/ci.yml`; `AGENTS.md`; `CONTRIBUTING.md`; `docs/project-plan.md` (delivery pipelines); `docs/ui-plan.md` (tooling)
 
@@ -1539,7 +1550,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** living documentation; no version recorded
 - **Link:** https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference; https://docs.github.com/en/code-security/reference/supply-chain-security/supported-ecosystems-and-repositories; https://docs.astral.sh/uv/guides/integration/dependabot/; https://github.com/dependabot/dependabot-core/pull/16639; https://github.com/MyCookie/tuner/issues/172
 - **Access date:** 2026-12-19, through web search
-- **Verification:** not read in full. Found: `uv` is a supported ecosystem, listed with version 0.11; `monthly` is a valid interval; `default-days` sets the wait after a release, from 1 to 90 days; groups take `minor`, `patch` and `major`; `ignore` takes `version-update:semver-*` values. A change in Dependabot's repository moves its uv to 0.13.4, and a note of another project from November 2026 reports 0.13.7; the log of the first run in this repository, on 2026-12-19, also shows uv 0.13.7. The independent review of 2026-12-19 reported that the wait is documented for all three ecosystems. Not confirmed: the `commit-message` option
+- **Verification:** Summary checked. Found: `uv` is a supported ecosystem, listed with version 0.11; `monthly` is a valid interval; `default-days` sets the wait after a release, from 1 to 90 days; groups take `minor`, `patch` and `major`; `ignore` takes `version-update:semver-*` values. A change in Dependabot's repository moves its uv to 0.13.4, and a note of another project from November 2026 reports 0.13.7; the log of the first run in this repository, on 2026-12-19, also shows uv 0.13.7. A review on 2026-12-19 reported that the wait is documented for all three ecosystems. Not confirmed: the `commit-message` option
 - **Purpose:** monthly version updates
 - **Used in:** `.github/dependabot.yml`; `CONTRIBUTING.md`; `docs/project-plan.md` (delivery pipelines); `docs/planning/framework-adoption.md` (verification)
 
@@ -1550,7 +1561,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** living documentation; no version recorded
 - **Link:** https://docs.github.com/en/actions/reference/workflows-and-actions/expressions
 - **Access date:** 2026-12-19, through web search
-- **Verification:** not read in full. Found: a step runs only after the earlier steps succeed unless its condition has a status function, and `!cancelled()` is recommended for a step that runs whether or not they succeed
+- **Verification:** Summary checked. Found: a step runs only after the earlier steps succeed unless its condition has a status function, and `!cancelled()` is recommended for a step that runs whether or not they succeed
 - **Purpose:** running the second scan when the first one fails
 - **Used in:** `.github/workflows/ci.yml`
 
@@ -1561,7 +1572,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** living documentation; no version recorded
 - **Link:** https://google.github.io/osv-scanner/configuration/
 - **Access date:** 2026-12-19, through web search
-- **Verification:** not read. Search results of the issue proposal say that it can ignore an advisory with a reason and an end date
+- **Verification:** Summary checked: only search results for an issue proposal, which say that the scanner can ignore an advisory with a reason and an end date. Whether the released scanner does so is not confirmed. Its documentation is read before it is used
 - **Purpose:** the fallback scanner, not used
 - **Used in:** `docs/project-plan.md` (delivery pipelines)
 
@@ -1571,8 +1582,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** GitHub
 - **Version or date:** living documentation; no version recorded
 - **Link:** https://docs.github.com/en/actions/tutorials/use-containerized-services/create-postgresql-service-containers
-- **Access date:** not read
-- **Verification:** not verified
+- **Access date:** none yet
+- **Verification:** To read before Phase 2
 - **Purpose:** the same database as a service container in CI
 - **Used in:** `docs/project-plan.md` (delivery pipelines, Phase 2)
 
@@ -1583,7 +1594,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** Generative AI Lens published April 2025, updated 19 November 2025
 - **Link:** https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html
 - **Access date:** 2026-11-30
-- **Verification:** Checked through web search of the AWS documentation page. Lens content not read
+- **Verification:** Summary checked: the AWS documentation page. The full text is read before Phase 4
 - **Purpose:** architecture reviews before Phases 4 and 5
 - **Used in:** `docs/standards-baseline.md`
 
@@ -1593,8 +1604,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** Amazon Web Services
 - **Version or date:** living documentation
 - **Link:** https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html; https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-target-groups.html; https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-troubleshooting.html
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before Phase 4
 - **Purpose:** egress control, TLS to the tasks and the hostname check before cutover
 - **Used in:** `docs/project-plan.md` (AWS deployment)
 
@@ -1604,8 +1615,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** Amazon Web Services
 - **Version or date:** November 2025
 - **Link:** https://docs.aws.amazon.com/wellarchitected/latest/responsible-ai-lens/responsible-ai-lens.html
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before Phase 4
 - **Purpose:** architecture review before Phases 4 and 5
 - **Used in:** `docs/standards-baseline.md`
 
@@ -1615,8 +1626,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** GitHub
 - **Version or date:** living documentation
 - **Link:** https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/control-deployments
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before Phase 4
 - **Purpose:** making the release evidence a deployment prerequisite
 - **Used in:** `docs/project-plan.md` (delivery pipelines)
 
@@ -1627,7 +1638,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** undated online documentation
 - **Link:** https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository
 - **Access date:** 2026-12-17
-- **Verification:** found through web search on 2026-12-17; summary only, the page was not read in full. Search results from GitHub's documentation say that rulesets work on public repositories with GitHub Free, and on private ones only with a paid plan
+- **Verification:** Summary checked. Search results from GitHub's documentation say that rulesets work on public repositories with GitHub Free, and on private ones only with a paid plan
 - **Purpose:** when the branch rules can be applied
 - **Used in:** `docs/planning/framework-adoption.md`
 
@@ -1638,7 +1649,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** undated online documentation
 - **Link:** https://docs.github.com/en/get-started/archiving-your-github-personal-account-and-public-repositories/opting-into-or-out-of-the-github-archive-program-for-your-public-repository
 - **Access date:** 2026-12-17
-- **Verification:** found through web search on 2026-12-17; summary only, the page was not read in full. It says that administrators of a public repository change "Preserve this repository" under Features, and that opting out covers future archives
+- **Verification:** Summary checked. It says that administrators of a public repository change "Preserve this repository" under Features, and that opting out covers future archives
 - **Purpose:** the archive setting
 - **Used in:** `docs/planning/framework-adoption.md`
 
@@ -1649,7 +1660,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** undated online documentation
 - **Link:** https://docs.github.com/en/code-security/secret-scanning/enabling-secret-scanning-features/enabling-push-protection-for-your-repository
 - **Access date:** 2026-12-17
-- **Verification:** found through web search on 2026-12-17; summary only, the page was not read in full. Search results from GitHub's documentation say that secret scanning runs on public repositories without charge and that push protection must be enabled for a repository
+- **Verification:** Summary checked. Search results from GitHub's documentation say that secret scanning runs on public repositories without charge and that push protection must be enabled for a repository
 - **Purpose:** repository security settings
 - **Used in:** `docs/planning/framework-adoption.md`
 
@@ -1662,7 +1673,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** Regulation of 13 June 2024, as amended by the Digital Omnibus on AI (2026)
 - **Link:** https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-50; https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-6; https://ai-act-service-desk.ec.europa.eu/en/ai-act/annex-3; https://ai-act-service-desk.ec.europa.eu/en/education-and-vocational-training; https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act
 - **Access date:** 2026-11-30
-- **Verification:** Checked through web search of the official pages: Article 50(1) disclosure duty and its application from 2 August 2026; Annex III point 3(b) wording; Article 6(3) exception unavailable for profiling. Full article text not read
+- **Verification:** Summary checked: the official pages. Found: Article 50(1) disclosure duty and its application from 2 August 2026; Annex III point 3(b) wording; Article 6(3) exception unavailable for profiling. Article 50(1) and 50(5) are read in full before Phase 5, and the rest before the first EU assistant release
 - **Purpose:** AI disclosure requirement; classification question for the at-risk model
 - **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (BR14, D27, risks); `docs/ui-plan.md` (security)
 
@@ -1673,7 +1684,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** published 24 July 2026; in force 27 July 2026
 - **Link:** https://eur-lex.europa.eu/eli/reg/2026/1744/oj; https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ%3AL_202601744
 - **Access date:** 2026-11-30
-- **Verification:** the EUR-Lex entry and its in-force status were checked through web search. The dates in amended Article 113 (2 December 2027 for Annex III systems, 2 August 2028 for Annex I systems) and the amended Article 4 wording are reported by several law firms and by the independent review from the Official Journal text; the operative text was not read for this document.
+- **Verification:** Summary checked: the EUR-Lex entry and its in-force status were checked through web search. The dates in amended Article 113 (2 December 2027 for Annex III systems, 2 August 2028 for Annex I systems) and the amended Article 4 wording are reported by several law firms and by a review that cited the Official Journal; the operative text was not read. The full text is read before the first EU assistant release
 - **Purpose:** timing of the high-risk obligations; the AI-literacy duty
 - **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (BR21)
 
@@ -1684,7 +1695,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** Edition 1, 2023-12-18
 - **Link:** https://www.iso.org/standard/42001
 - **Access date:** 2026-11-30
-- **Verification:** Checked: official listing only (scope, edition, date). Paid standard; clauses not read
+- **Verification:** Summary checked: the official listing (scope, edition, date). The clauses were not read. The project aligns with it from freely available information, with no purchase. Certification or an audit is a separate decision
 - **Purpose:** AI management system alignment
 - **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (BR17, D30)
 
@@ -1695,7 +1706,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** 2023 edition
 - **Link:** https://www.iso.org/committee/6794475/x/catalogue/ (the ISO/IEC JTC 1/SC 42 catalogue, as reported by review)
 - **Access date:** 2026-11-30 (secondary listings only)
-- **Verification:** Secondary listings only; the ISO catalogue entry is reported by the independent review of 2026-11-30; not verified for this document. Paid standard; clauses not read
+- **Verification:** Summary checked: secondary listings only; the ISO catalogue entry is not confirmed yet. The clauses were not read. The project aligns with it from freely available information, with no purchase. Certification or an audit is a separate decision
 - **Purpose:** the method for the AI risk register
 - **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (BR17, D30)
 
@@ -1706,7 +1717,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** 2023 edition
 - **Link:** https://www.iso.org/committee/6794475/x/catalogue/ (the ISO/IEC JTC 1/SC 42 catalogue, as reported by review)
 - **Access date:** 2026-11-30 (secondary listings only)
-- **Verification:** Secondary listings only; the ISO catalogue entry is reported by the independent review of 2026-11-30; not verified for this document. Paid standard; clauses not read
+- **Verification:** Summary checked: secondary listings only; the ISO catalogue entry is not confirmed yet. The clauses were not read. The project aligns with it from freely available information, with no purchase. Certification or an audit is a separate decision
 - **Purpose:** the life-cycle stages the roadmap gates follow
 - **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (BR18, BR19)
 
@@ -1717,7 +1728,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** 2023 edition
 - **Link:** https://www.iso.org/committee/6794475/x/catalogue/ (the ISO/IEC JTC 1/SC 42 catalogue, as reported by review)
 - **Access date:** 2026-11-30 (secondary listings only)
-- **Verification:** Secondary listings only; the ISO catalogue entry is reported by the independent review of 2026-11-30; not verified for this document. Paid standard; clauses not read
+- **Verification:** Summary checked: secondary listings only; the ISO catalogue entry is not confirmed yet. The clauses were not read. The project aligns with it from freely available information, with no purchase. Certification or an audit is a separate decision
 - **Purpose:** quality characteristics for the requirements and the evaluation
 - **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (non-functional requirements)
 
@@ -1728,7 +1739,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** January 2023
 - **Link:** https://www.nist.gov/itl/ai-risk-management-framework
 - **Access date:** 2026-11-30
-- **Verification:** Named as the parent framework in the NIST AI 600-1 publication page found through web search; the AI RMF page itself was not read
+- **Verification:** To read before Phase 5. The NIST AI 600-1 publication page names it as the parent framework
 - **Purpose:** the Govern, Map, Measure and Manage functions that structure the AI risk register
 - **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (BR17, D30, governance)
 
@@ -1739,7 +1750,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** 26 July 2024
 - **Link:** https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf
 - **Access date:** 2026-11-30
-- **Verification:** Checked through web search of the NIST publication page: date, purpose and its 12 risks. Full text not read
+- **Verification:** Summary checked: the NIST publication page. Found: date, purpose and its 12 risks. The full text is read before Phase 5
 - **Purpose:** generative AI risks checked against the assistant; re-evaluation on model changes
 - **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (BR17, BR18, governance)
 
@@ -1749,8 +1760,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** ISO and IEC
 - **Version or date:** 2022 edition
 - **Link:** https://www.iso.org/standard/27001
-- **Access date:** not read
-- **Verification:** not verified; read before the design or gate that depends on it. Paid standard
+- **Access date:** none yet
+- **Verification:** To read before the supplier assurance decision (D28), from freely available information, with no purchase. Certification or an audit is a separate decision
 - **Purpose:** supplier assurance (D28)
 - **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (D28)
 
@@ -1760,8 +1771,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** ISO and IEC
 - **Version or date:** 2022 edition
 - **Link:** https://www.iso.org/standard/75652.html
-- **Access date:** not read
-- **Verification:** not verified; read before the design or gate that depends on it; the catalogue page (edition 3, February 2022) was confirmed through web search on 2026-11-30. Paid standard
+- **Access date:** 2026-11-30, the catalogue entry through web search
+- **Verification:** Summary checked: the catalogue entry (edition 3, February 2022), through web search on 2026-11-30. The clauses were not read. The project aligns with it from freely available information, with no purchase. Certification or an audit is a separate decision
 - **Purpose:** security controls behind supplier assurance (D28)
 - **Used in:** `docs/standards-baseline.md`
 
@@ -1771,8 +1782,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** National Cyber Security Centre (UK)
 - **Version or date:** living page
 - **Link:** https://www.ncsc.gov.uk/cyberessentials/overview
-- **Access date:** not read
-- **Verification:** not verified; read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before the supplier assurance decision (D28)
 - **Purpose:** supplier assurance for UK public-sector institutions (D28)
 - **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (D28)
 
@@ -1782,8 +1793,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** European Union, Official Journal
 - **Version or date:** 13 June 2024
 - **Link:** https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before the first EU assistant release (Article 5, for the D27 screen) and before Phase 8 (Articles 22, 25 to 27, 49, 72 and 73, for the legal assessment). Annex III has its own entry
 - **Purpose:** prohibited uses, provider and deployer duties, registration, post-market monitoring and incident reporting if the at-risk model is high-risk
 - **Used in:** `docs/project-plan.md` (D27); `docs/standards-baseline.md`
 
@@ -1793,8 +1804,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** European Commission
 - **Version or date:** publication dated 20 July 2026; policy page updated 25 November 2026, as reported
 - **Link:** https://digital-strategy.ec.europa.eu/en/library/guidelines-transparency-obligations-providers-and-deployers-ai-systems; https://digital-strategy.ec.europa.eu/en/policies/guidelines-ai-transparency-obligations
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before Phase 5 (the parts on Article 50(1) and 50(5)) and before the first EU assistant release (Article 50(2))
 - **Purpose:** the Article 50(1) disclosure and the Article 50(2) marking assessment
 - **Used in:** `docs/project-plan.md` (BR14); `docs/standards-baseline.md`
 
@@ -1804,8 +1815,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** European Commission
 - **Version or date:** draft, 2026
 - **Link:** https://digital-strategy.ec.europa.eu/en/library/draft-commission-guidelines-classification-high-risk-ai-systems
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before the D27 screen, before the first EU assistant release, and again in their final version before the Phase 8 legal assessment
 - **Purpose:** the D27 screen and the Phase 8 legal assessment; a final version is checked before use
 - **Used in:** `docs/project-plan.md` (D27); `docs/standards-baseline.md`
 
@@ -1815,8 +1826,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** European Commission
 - **Version or date:** living page; version not recorded
 - **Link:** https://digital-strategy.ec.europa.eu/en/faqs/ai-literacy-questions-answers
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before the first assistant release
 - **Purpose:** proportionate AI-literacy measures
 - **Used in:** `docs/project-plan.md` (BR21); `docs/standards-baseline.md`
 
@@ -1826,8 +1837,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** UK legislation (legislation.gov.uk)
 - **Version or date:** 2010
 - **Link:** https://www.legislation.gov.uk/ukpga/2010/15/part/6
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before Phase 8
 - **Purpose:** equality review for the Phase 8 intervention protocol
 - **Used in:** `docs/project-plan.md` (Phase 8); `docs/standards-baseline.md`
 
@@ -1837,8 +1848,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** Jisc
 - **Version or date:** current edition, as reported
 - **Link:** https://www.jisc.ac.uk/guides/code-of-practice-for-learning-analytics
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before Phase 8
 - **Purpose:** the Phase 8 intervention protocol
 - **Used in:** `docs/project-plan.md` (Phase 8); `docs/standards-baseline.md`
 
@@ -1848,8 +1859,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** ISO
 - **Version or date:** 2018 edition
 - **Link:** https://www.iso.org/standard/31000
-- **Access date:** not read for this document
-- **Verification:** Catalogue page reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it. Paid standard; clauses not read
+- **Access date:** none yet
+- **Verification:** To read before Phase 5, from freely available information, with no purchase
 - **Purpose:** the risk-management basis that ISO/IEC 23894 builds on
 - **Used in:** `docs/standards-baseline.md`
 
@@ -1861,8 +1872,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** to be identified with the institution
 - **Version or date:** not applicable until a pilot institution and its jurisdiction are known
 - **Link:** none yet
-- **Access date:** not read
-- **Verification:** unresolved: no institution or jurisdiction exists yet (decision D4)
+- **Access date:** none yet
+- **Verification:** To read before the pilot gate. No institution or jurisdiction exists yet (decision D4)
 - **Purpose:** the privacy obligations, data protection impact assessment and provider agreement checked at the first institutional pilot gate
 - **Used in:** `docs/project-plan.md` (pilot-ready assumptions, non-functional requirements, Phase 9)
 
@@ -1873,7 +1884,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** Living guidance; under review after the Data (Use and Access) Act 2025
 - **Link:** https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/artificial-intelligence/guidance-on-ai-and-data-protection/
 - **Access date:** 2026-11-30
-- **Verification:** Checked through web search of the official pages: scope, fairness, DPIA and review status. Full text not read
+- **Verification:** Summary checked: the official pages. Found: scope, fairness, DPIA and review status. The full text is read before Phase 8
 - **Purpose:** fairness and DPIA support
 - **Used in:** `docs/standards-baseline.md`
 
@@ -1884,7 +1895,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** living guidance; Royal Assent 19 June 2025
 - **Link:** https://www.gov.uk/guidance/data-use-and-access-act-2025-data-protection-and-privacy-changes
 - **Access date:** 2026-11-30
-- **Verification:** Checked through web search of the official page. Act text not read
+- **Verification:** Summary checked: the official page. The text of the Act was not read. The full text is read before Phase 5
 - **Purpose:** the data protection changes, including automated decision-making
 - **Used in:** `docs/standards-baseline.md`
 
@@ -1895,7 +1906,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** living page; all data protection provisions in force by June 2026, as reported by the ICO
 - **Link:** https://ico.org.uk/about-the-ico/what-we-do/legislation-we-cover/data-use-and-access-act-2025/the-data-use-and-access-act-2025-what-does-it-mean-for-organisations
 - **Access date:** 2026-11-30
-- **Verification:** Checked through web search of the official page. Final ICO guidance on automated decision-making not read
+- **Verification:** Summary checked: the official page. Final ICO guidance on automated decision-making not read. The full text is read before Phase 5
 - **Purpose:** commencement status and the significant-decision rules behind BR24
 - **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (BR24)
 
@@ -1906,7 +1917,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Version or date:** Living guidance
 - **Link:** https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/international-transfers/appropriate-safeguards/what-are-standard-data-protection-clauses-the-uk-idta-and-the-addendum
 - **Access date:** 2026-11-30
-- **Verification:** Checked through web search of the official page. Provider certifications under the UK-US data bridge not checked
+- **Verification:** Summary checked: the official page. Provider certifications under the UK-US data bridge not checked. The full text is read before the pilot gate
 - **Purpose:** transfer mechanism for US sub-processors
 - **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (BR15, Phase 9)
 
@@ -1916,8 +1927,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** UK legislation (legislation.gov.uk)
 - **Version or date:** current revised text
 - **Link:** https://www.legislation.gov.uk/eur/2016/679
-- **Access date:** not read
-- **Verification:** not verified; read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before Phase 5 (the principles, including minimisation and retention, and automated decisions, for DATA-3 and BR24) and before the v1.0.0 demo gates (the rest)
 - **Purpose:** UK processor terms, DPIA, automated decisions and transfers
 - **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (BR8, BR15, BR23, BR24)
 
@@ -1927,8 +1938,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** European Union, Official Journal
 - **Version or date:** 27 April 2016
 - **Link:** https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=CELEX%3A32016R0679
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before Phase 5 (the principles, including minimisation and retention, and automated decisions, for DATA-3 and BR24) and before the v1.0.0 demo gates (the rest)
 - **Purpose:** roles, lawful basis, rights, processor terms, security, DPIA and transfers
 - **Used in:** `docs/project-plan.md` (BR8, BR15, BR23, BR24); `docs/standards-baseline.md`
 
@@ -1938,8 +1949,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** Information Commissioner's Office (UK)
 - **Version or date:** living guidance
 - **Link:** https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/accountability-and-governance/contracts-and-liabilities-between-controllers-and-processors-multi/what-needs-to-be-included-in-the-contract/
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before the pilot gate
 - **Purpose:** processor terms
 - **Used in:** `docs/project-plan.md` (BR15); `docs/standards-baseline.md`
 
@@ -1949,8 +1960,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** Information Commissioner's Office (UK)
 - **Version or date:** living guidance
 - **Link:** https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/international-transfers/a-guide-to-international-transfers; https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/international-transfers/appropriate-safeguards/what-are-the-rules-on-appropriate-safeguards/
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before the pilot gate
 - **Purpose:** restricted transfers and their safeguards
 - **Used in:** `docs/project-plan.md` (BR15); `docs/standards-baseline.md`
 
@@ -1960,8 +1971,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** Department for Science, Innovation and Technology (UK)
 - **Version or date:** not recorded
 - **Link:** https://www.gov.uk/government/publications/uk-us-data-bridge-supporting-documents/uk-us-data-bridge-factsheet-for-uk-organisations
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before the pilot gate
 - **Purpose:** transfers to certified US organisations
 - **Used in:** `docs/standards-baseline.md`
 
@@ -1971,8 +1982,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** European Commission
 - **Version or date:** living page
 - **Link:** https://commission.europa.eu/law/law-topic/data-protection/international-dimension-data-protection/adequacy-decisions_en
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before the pilot gate
 - **Purpose:** EU transfers, including the EU-US Data Privacy Framework
 - **Used in:** `docs/standards-baseline.md`
 
@@ -1982,8 +1993,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** Information Commissioner's Office (UK)
 - **Version or date:** living page
 - **Link:** https://ico.org.uk/about-the-ico/what-we-do/our-plans-for-new-and-updated-guidance/technology/
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before Phase 5
 - **Purpose:** status of the guidance on automated decision-making
 - **Used in:** `docs/standards-baseline.md`
 
@@ -1993,8 +2004,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** UK legislation (legislation.gov.uk)
 - **Version or date:** Act of 19 June 2025
 - **Link:** https://www.legislation.gov.uk/ukpga/2025/18/section/80
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before Phase 5
 - **Purpose:** the rules for significant decisions based solely on automated processing
 - **Used in:** `docs/project-plan.md` (BR24); `docs/standards-baseline.md`
 
@@ -2004,8 +2015,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** UK legislation (legislation.gov.uk)
 - **Version or date:** 2026
 - **Link:** https://www.legislation.gov.uk/uksi/2026/82/made
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before Phase 5
 - **Purpose:** when section 80 took effect
 - **Used in:** `docs/standards-baseline.md`
 
@@ -2015,8 +2026,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** Information Commissioner's Office (UK)
 - **Version or date:** June 2026
 - **Link:** https://ico.org.uk/about-the-ico/media-centre/news-and-blogs/2026/06/new-data-protection-complaints-law-now-in-force/
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before the v1.0.0 demo gates
 - **Purpose:** complaints handling in the privacy acceptance record
 - **Used in:** `docs/project-plan.md` (BR23); `docs/standards-baseline.md`
 
@@ -2026,8 +2037,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** Information Commissioner's Office (UK)
 - **Version or date:** living guidance
 - **Link:** https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guide-to-pecr/cookies-and-similar-technologies/
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before the v1.0.0 demo gates
 - **Purpose:** the demo's cookie and bot-check behaviour
 - **Used in:** `docs/project-plan.md` (public demo)
 
@@ -2037,8 +2048,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** European Union, Official Journal
 - **Version or date:** 13 December 2023
 - **Link:** https://eur-lex.europa.eu/eli/reg/2023/2854/oj/eng
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before the Phase 9 procurement evidence pack
 - **Purpose:** whether the switching rules apply to the hosted offering
 - **Used in:** `docs/project-plan.md` (Phase 9); `docs/standards-baseline.md`
 
@@ -2048,8 +2059,8 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** Information Commissioner's Office (UK), with The Alan Turing Institute
 - **Version or date:** living guidance
 - **Link:** https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/artificial-intelligence/explaining-decisions-made-with-ai/
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document
+- **Access date:** none yet
+- **Verification:** To read before Phase 8
 - **Purpose:** explaining at-risk reasons and assistant outputs to staff and students
 - **Used in:** `docs/standards-baseline.md`; `docs/project-plan.md` (BR24, Phase 8)
 
@@ -2059,7 +2070,7 @@ Needed by those packages (223 in the lock file; the platform packages are groupe
 - **Publisher:** UK legislation (legislation.gov.uk)
 - **Version or date:** 2003, as amended
 - **Link:** https://www.legislation.gov.uk/uksi/2003/2426/regulation/6/made
-- **Access date:** not read for this document
-- **Verification:** reported by the independent review of 2026-11-30; not verified for this document. It is read before the design or gate that depends on it
+- **Access date:** none yet
+- **Verification:** To read before the v1.0.0 demo gates
 - **Purpose:** the demo's cookie and bot-check behaviour
 - **Used in:** `docs/project-plan.md` (public demo)
