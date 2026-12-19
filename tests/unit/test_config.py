@@ -9,13 +9,23 @@ from pydantic import ValidationError
 
 from vora_aip.config import Settings, SettingsError, load_settings
 
+DATABASE = {
+    "database_host": "database.invalid",
+    "database_name": "invented_name",
+    "database_user": "invented_user",
+    "database_password": "invented-password",
+}
+REQUIRED_DATABASE_VARIABLES = [f"VORA_AIP_{name.upper()}" for name in DATABASE]
+
 
 @pytest.fixture(autouse=True)
 def clean_environment(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Remove any VORA_AIP_ variable of the machine that runs the tests."""
+    """Remove any VORA_AIP_ variable of the machine, then set invented database values."""
     for name in list(os.environ):
         if name.upper().startswith("VORA_AIP_"):
             monkeypatch.delenv(name)
+    for name, value in DATABASE.items():
+        monkeypatch.setenv(f"VORA_AIP_{name.upper()}", value)
 
 
 def test_reads_settings_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -54,6 +64,41 @@ def test_environment_is_required() -> None:
         load_settings()
 
 
+@pytest.mark.parametrize("name", REQUIRED_DATABASE_VARIABLES)
+def test_database_settings_are_required(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
+    monkeypatch.setenv("VORA_AIP_ENVIRONMENT", "local")
+
+    monkeypatch.setenv(name, "")
+    with pytest.raises(SettingsError, match=name):
+        load_settings()
+
+    monkeypatch.delenv(name)
+    with pytest.raises(SettingsError, match=name):
+        load_settings()
+
+
+def test_database_limits_have_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("VORA_AIP_ENVIRONMENT", "local")
+
+    settings = load_settings()
+
+    assert settings.database_port == 5432
+    assert settings.database_pool_max_size == 5
+    assert settings.database_connect_timeout_seconds == 5
+    assert settings.database_statement_timeout_ms == 5000
+
+
+def test_the_password_is_hidden_when_settings_are_shown(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("VORA_AIP_ENVIRONMENT", "local")
+
+    settings = load_settings()
+
+    password = DATABASE["database_password"]
+    assert settings.database_password.get_secret_value() == password
+    for shown in (repr(settings), str(settings), settings.model_dump_json()):
+        assert password not in shown
+
+
 def test_settings_of_other_vora_projects_are_ignored(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("VORA_ENVIRONMENT", "local")
 
@@ -61,8 +106,18 @@ def test_settings_of_other_vora_projects_are_ignored(monkeypatch: pytest.MonkeyP
         load_settings()
 
 
-@pytest.mark.parametrize("name", ["VORA_AIP_ENVIRONMENT", "VORA_AIP_LOG_LEVEL"])
-@pytest.mark.parametrize("value", ["", "invented-secret-value"])
+@pytest.mark.parametrize(
+    "name",
+    [
+        "VORA_AIP_ENVIRONMENT",
+        "VORA_AIP_LOG_LEVEL",
+        "VORA_AIP_DATABASE_PORT",
+        "VORA_AIP_DATABASE_POOL_MAX_SIZE",
+        "VORA_AIP_DATABASE_CONNECT_TIMEOUT_SECONDS",
+        "VORA_AIP_DATABASE_STATEMENT_TIMEOUT_MS",
+    ],
+)
+@pytest.mark.parametrize("value", ["", "0", "invented-secret-value"])
 def test_invalid_value_is_refused(monkeypatch: pytest.MonkeyPatch, name: str, value: str) -> None:
     monkeypatch.setenv("VORA_AIP_ENVIRONMENT", "local")
     monkeypatch.setenv(name, value)
@@ -113,6 +168,6 @@ def test_settings_cannot_be_changed(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_unknown_setting_is_refused() -> None:
     with pytest.raises(ValidationError) as caught:
-        Settings.model_validate({"environment": "local", "unknown": "value"})
+        Settings.model_validate({"environment": "local", **DATABASE, "unknown": "value"})
 
     assert [problem["type"] for problem in caught.value.errors()] == ["extra_forbidden"]

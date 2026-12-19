@@ -2,7 +2,7 @@
 
 This document shows how the parts of Vora Academic Intelligence Platform (Vora AIP) fit together in code: the modules, the path of a request, the API routes and the error format. It sits between the [workflows](workflows.md), which say what people do, and the code. The services, the security boundaries and the reasons behind them are in the [project plan](project-plan.md#target-architecture).
 
-Status: Target design. Only the package, its settings and logging, and the `GET /health` route exist. Everything else here is PROPOSED unless it names an accepted decision from the [project plan](project-plan.md#decisions).
+Status: Target design. Only the package, its settings and logging, the database connection pool, and the routes `GET /health` and `GET /ready` exist. Everything else here is PROPOSED unless it names an accepted decision from the [project plan](project-plan.md#decisions).
 
 ## Contents
 
@@ -22,7 +22,7 @@ All Python code is in one package, `vora_aip` (D2). Three services run from it: 
 
 | Module | Does | May use | Runs in |
 |---|---|---|---|
-| `web` | Routes, request and response models, error responses, security headers | `identity`, `records`, and the request side of `assistant` and `knowledge` | Web service |
+| `web` | Routes, request and response models, error responses, security headers | `identity`, `records`, and the request side of `assistant` and `knowledge`; `db` only to open the pool and for `GET /ready` | Web service |
 | `identity` | Sign-in, sessions, accounts, roles, module access | `db` | Web service; scope checks in all three |
 | `records` | Students, enrolments, results, modules, dashboard, exports, and the approved correction | `identity`, `db` | Web service; the approved correction in the executor worker |
 | `assistant` | Question requests, graph, read tools, model gateway, proposals | `identity`, `knowledge`, `db` | Requests and decisions in the web service; graph, tools and gateway in the assistant worker |
@@ -248,6 +248,12 @@ Confirming the provisional marks of an assessment (W5) has no route until these 
 |---|---|
 | `GET /health` | The process is running. It touches nothing else |
 | `GET /ready` | The service can reach its database. It returns no detail |
+
+`GET /ready` answers 200, or 503 when no query succeeds within 2 seconds. Its 503 has a fixed short body and not the [error format](#error-format), because it is read by machines. The answer does not wait for a query that is slow to cancel.
+
+### Connection pool
+
+Each process has one pool of asynchronous connections, which opens and closes with the service. Opening does not wait for the database, so the service starts and recovers without a restart. The limits are settings: 5 connections, 5 seconds to get one and 5 seconds for a statement. These are starting values, not measured ones.
 
 ## Error format
 

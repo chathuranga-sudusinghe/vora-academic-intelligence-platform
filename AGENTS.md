@@ -4,7 +4,7 @@ Vora Academic Intelligence Platform (Vora AIP) follows the AI Agent Governance F
 
 ## Purpose and authority
 
-Vora AIP is a staff-facing academic records platform for student success. It is at an early stage. The Python and TypeScript projects are set up, the FastAPI service has only a health check, a Compose file defines a local PostgreSQL database without tables, and CI runs the project checks. No application feature is built. The [current status table](docs/project-plan.md#current-status) lists what exists. The target is a FastAPI service on PostgreSQL, the only database, with a TypeScript user interface, an assistant with human approval, and AWS deployment; see the [production plan](docs/project-plan.md). No institutional data is used before the Phase 9 pilot gate, and data is never made public. The repository itself is public, so every push publishes its content.
+Vora AIP is a staff-facing academic records platform for student success. It is at an early stage. The Python and TypeScript projects are set up, the FastAPI service has only a health check and a database readiness check, a Compose file defines a local PostgreSQL database, Alembic migrations create an empty schema without tables, and CI runs the project checks. No application feature is built. The [current status table](docs/project-plan.md#current-status) lists what exists. The target is a FastAPI service on PostgreSQL, the only database, with a TypeScript user interface, an assistant with human approval, and AWS deployment; see the [production plan](docs/project-plan.md). No institutional data is used before the Phase 9 pilot gate, and data is never made public. The repository itself is public, so every push publishes its content.
 
 Chathuranga Sudusinghe is the Owner and decides scope, acceptance, architecture, security, Git and GitHub operations, releases, deployment, licensing and publication. AI output is a proposal until the Owner accepts it.
 
@@ -108,10 +108,17 @@ uv run --no-sync mypy
 uv run --no-sync pytest
 ```
 
-Always include `--no-sync`: without it, `uv run` can update the lock file and install packages. AI tools may run exactly these four commands as routine checks. Every other `uv run` command, `uv lock --check` and `uv sync --locked` stay Tier 2. The following command, also Tier 2 for AI tools, starts the service on `127.0.0.1:8000`, for this machine only:
+Always include `--no-sync`: without it, `uv run` can update the lock file and install packages. AI tools may run exactly these four commands as routine checks. Every other `uv run` command, `uv lock --check` and `uv sync --locked` stay Tier 2. The following command, also Tier 2 for AI tools, starts the service on `127.0.0.1:8000`, for this machine only. It loads `.env`, which AI tools never read or print:
 
 ```bash
-VORA_AIP_ENVIRONMENT=local uv run --no-sync uvicorn --host 127.0.0.1 --port 8000 --factory vora_aip.web.app:create_app_from_environment
+(set -a; . ./.env && set +a && exec uv run --no-sync uvicorn --host 127.0.0.1 --port 8000 --factory vora_aip.web.app:create_app_from_environment)
+```
+
+Every `alembic` command is Tier 2 for AI tools, and so are the tests in `tests/postgres/`, which change the schema of the local database `vora_aip_test`. `pytest` skips them while `VORA_AIP_DATABASE_NAME` is not set; AI tools never set it for a check. The commands, from the repository root:
+
+```bash
+(set -a; . ./.env && set +a && exec uv run --no-sync alembic upgrade head)
+(set -a; . ./.env && VORA_AIP_ENVIRONMENT=test && VORA_AIP_DATABASE_NAME=vora_aip_test && set +a && exec uv run --no-sync pytest tests/postgres)
 ```
 
 Front-end checks, run from `frontend/` in this order, with Node.js 26 active and `node_modules` installed from the lock file. The test in `src/App.test.tsx` uses no network, API or project data:

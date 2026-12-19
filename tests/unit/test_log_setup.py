@@ -26,11 +26,17 @@ SECRET = "invented-secret-value"  # noqa: S105  # not a real secret
 CLIENT = "192.0.2.7"
 ENVIRONMENTS = ["local", "production"]  # readable text and JSON
 LEVELS = ["DEBUG", "INFO", "WARNING", "ERROR"]
+DATABASE = {
+    "database_host": "database.invalid",
+    "database_name": "invented_name",
+    "database_user": "invented_user",
+    "database_password": "invented-password",
+}
 
 
 def settings_for(log_level: str = "INFO", environment: str = "test") -> Settings:
     """Return valid settings with the given log level and environment."""
-    return Settings.model_validate({"environment": environment, "log_level": log_level})
+    return Settings.model_validate({"environment": environment, "log_level": log_level, **DATABASE})
 
 
 def refuse_constant(name: str) -> None:
@@ -342,6 +348,8 @@ def test_pydantic_settings_logger_stays_off(
 ) -> None:
     monkeypatch.setenv("VORA_AIP_ENVIRONMENT", "test")
     monkeypatch.setenv("VORA_AIP_LOG_LEVEL", "DEBUG")
+    for name, value in DATABASE.items():
+        monkeypatch.setenv(f"VORA_AIP_{name.upper()}", value)
     logging.getLogger("pydantic_settings").disabled = False
     configure_logging(load_settings())
 

@@ -5,7 +5,7 @@
   Academic Records · Student Success · Human Oversight
 </p>
 
-Vora Academic Intelligence Platform (Vora AIP) is a staff-facing academic records platform for student success by Chathuranga Sudusinghe. It will run on FastAPI and PostgreSQL with a TypeScript user interface. The project is at an early stage: the Python and TypeScript projects, a minimal FastAPI service, a local PostgreSQL container and CI are set up, and no application feature is built yet. The planned first release, `v1.0.0`, includes an assistant that answers from governed data and approved policy documents, shows its sources, and changes a record only after an authorized member of staff approves the exact change.
+Vora Academic Intelligence Platform (Vora AIP) is a staff-facing academic records platform for student success by Chathuranga Sudusinghe. It will run on FastAPI and PostgreSQL with a TypeScript user interface. The project is at an early stage: the Python and TypeScript projects, a minimal FastAPI service that connects to a local PostgreSQL container, and CI are set up, and no application feature is built yet. The planned first release, `v1.0.0`, includes an assistant that answers from governed data and approved policy documents, shows its sources, and changes a record only after an authorized member of staff approves the exact change.
 
 ## Contents
 
@@ -26,7 +26,7 @@ It addresses a working hypothesis: early signs that a student needs help often s
 
 | State | Scope |
 | --- | --- |
-| In this repository | Python project setup, a settings module, structured logging, a minimal FastAPI service with a health check, a TypeScript front-end project with one plain page, their tests, a Docker Compose file for a local PostgreSQL database without tables, a CI workflow that runs the checks and scans the dependencies, and a Dependabot configuration. Requirements, decisions, university profile, workflows, database requirements, system design, roadmap, engineering requirements, standards baseline, governance procedures and license. |
+| In this repository | Python project setup, a settings module, structured logging, a minimal FastAPI service with a health check and a database readiness check, a migration tool with a first migration that creates an empty schema, a TypeScript front-end project with one plain page, their tests, a Docker Compose file for a local PostgreSQL database without tables, a CI workflow that runs the checks and scans the dependencies, and a Dependabot configuration. Requirements, decisions, university profile, workflows, database requirements, system design, roadmap, engineering requirements, standards baseline, governance procedures and license. |
 | Next | Phase 2: the database schema, sign-in and the records API. |
 | Planned for `v1.0.0` | PostgreSQL database, FastAPI service, TypeScript user interface, read-only assistant, policy answers with citations, one approved write with human review, public demo, and the first AWS deployment. |
 | After `v1.0.0` | At-risk insights and readiness for an institutional pilot. |
@@ -86,13 +86,13 @@ Nothing is deployed. The [CI workflow](.github/workflows/ci.yml) runs the Python
 
 ## Testing and evaluation
 
-The unit tests cover the settings module, the logging and the health check, and one component test checks that the front-end page shows the product name. They need no network, database or project data. Phase 2 adds integration tests on PostgreSQL with invented data.
+The unit tests cover the settings module, the logging, the health and readiness checks, the limits of the connection pool and the SQL of the migrations, and one component test checks that the front-end page shows the product name. They need no network, database or project data. The [integration tests](#run-the-database-tests) run on a separate local PostgreSQL database with invented data.
 
 The planned assistant will be evaluated for retrieval and answer quality on a question set with a sealed held-out part. No assistant evaluation results exist yet. See [retrieval evaluation](docs/rag-plan.md#retrieval-evaluation) and [answer evaluation](docs/rag-plan.md#answer-evaluation).
 
 ## Technology stack and repository layout
 
-**In use:** Python 3.12, FastAPI, Pydantic, structlog, uv, TypeScript, React, Vite, npm and GitHub Actions. PostgreSQL 18 with pgvector runs in Docker for local development; no application code uses it yet.
+**In use:** Python 3.12, FastAPI, Pydantic, psycopg, Alembic, structlog, uv, TypeScript, React, Vite, npm and GitHub Actions. PostgreSQL 18 with pgvector runs in Docker for local development.
 
 **Planned:** LangGraph, the Claude API, Terraform and AWS.
 
@@ -101,10 +101,12 @@ The planned assistant will be evaluated for retrieval and answer quality on a qu
 | `docs/` | Plans, standards, references and governance procedures |
 | `docs/planning/` | Framework adoption record and engineering requirements |
 | `src/vora_aip/` | The Python package |
+| `migrations/`, `alembic.ini` | The database migrations, written in SQL, and where Alembic finds them |
 | `tests/unit/` | Tests that need no network, database or project data |
+| `tests/postgres/` | Tests that need the local test database |
 | `pyproject.toml`, `uv.lock` | Python dependencies, tool settings and the exact locked versions |
 | `frontend/` | The TypeScript user interface, with its own `package.json` and `package-lock.json` |
-| `docker-compose.yml`, `.env.example` | The local PostgreSQL service and the setting it needs |
+| `docker-compose.yml`, `.env.example` | The local PostgreSQL service, and the settings for it and for the application |
 | `data/raw/` | Local folder for the OULAD ZIP, which is not included |
 
 All Python code lives in one package, `vora_aip`, under `src/`, and the user interface in `frontend/`. See the [target layout](docs/project-plan.md#target-repository-layout).
@@ -132,6 +134,14 @@ Settings come from environment variables:
 | --- | --- | --- |
 | `VORA_AIP_ENVIRONMENT` | `local`, `test` or `production` | None: it must be set |
 | `VORA_AIP_LOG_LEVEL` | `DEBUG`, `INFO`, `WARNING` or `ERROR` | `INFO` |
+| `VORA_AIP_DATABASE_HOST` | Host name or address of PostgreSQL | None: it must be set |
+| `VORA_AIP_DATABASE_PORT` | 1 to 65535 | `5432` |
+| `VORA_AIP_DATABASE_NAME` | Name of the database | None: it must be set |
+| `VORA_AIP_DATABASE_USER` | Name of the database user | None: it must be set |
+| `VORA_AIP_DATABASE_PASSWORD` | Password of that user | None: it must be set |
+| `VORA_AIP_DATABASE_POOL_MAX_SIZE` | Most connections that one process opens, 1 to 50 | `5` |
+| `VORA_AIP_DATABASE_CONNECT_TIMEOUT_SECONDS` | Longest wait for a connection, 2 to 60 | `5` |
+| `VORA_AIP_DATABASE_STATEMENT_TIMEOUT_MS` | Longest time for one statement of the service, 100 to 60000 | `5000` |
 
 `VORA_AIP_LOG_LEVEL` sets the lowest level that is logged. `DEBUG` applies to this project's own code only; other libraries never log below `INFO`.
 
@@ -160,8 +170,10 @@ In `test` and `production` the same record is one line of JSON, for log systems 
 
 ### Start the service
 
+The service reads its settings from the environment, and locally they are in `.env`. Create that file as described in [Start the database](#start-the-database). The command loads it for this one process only:
+
 ```bash
-VORA_AIP_ENVIRONMENT=local uv run --no-sync uvicorn --host 127.0.0.1 --port 8000 --factory vora_aip.web.app:create_app_from_environment
+(set -a; . ./.env && set +a && exec uv run --no-sync uvicorn --host 127.0.0.1 --port 8000 --factory vora_aip.web.app:create_app_from_environment)
 ```
 
 It listens on this machine only. In a second terminal, check that it runs:
@@ -170,18 +182,30 @@ It listens on this machine only. In a second terminal, check that it runs:
 curl http://127.0.0.1:8000/health
 ```
 
-The answer is `{"status":"ok"}`. Press Ctrl+C in the first terminal to stop the service. With a missing or invalid setting, it stops at once and names the variable.
+The answer is `{"status":"ok"}`, also without a database. To check the database as well:
 
-The health check is the only application endpoint so far. Outside production, the API documentation is at `http://127.0.0.1:8000/docs`; that page loads its scripts from a public content delivery network.
+```bash
+curl --include http://127.0.0.1:8000/ready
+```
+
+The answer is 200 with `{"status":"ready"}`, or 503 with `{"status":"unavailable"}` when the database does not answer within 2 seconds. The service starts without a database and connects when there is one. Press Ctrl+C in the first terminal to stop the service. With a missing or invalid setting, it stops at once and names the variable.
+
+These two checks are the only application endpoints so far. Outside production, the API documentation is at `http://127.0.0.1:8000/docs`; that page loads its scripts from a public content delivery network.
 
 ### Start the database
 
 PostgreSQL 18 with pgvector runs in Docker, for local development only. These steps need Linux or WSL, OpenSSL, and Docker Engine 28.0.0 or later with Compose. Before 28.0.0, other machines on the same local network segment can reach a port that is published on `127.0.0.1` only ([reference](docs/references.md#docker-port-publishing)). Port 5432 must be free. Run the commands from the repository root.
 
-First create `.env` with a random password. Git ignores this file, and the command does not replace an existing one:
+First create `.env` with a random password and the local settings of the service. Git ignores this file, and the command does not replace an existing one:
 
 ```bash
-(set -C; umask 077; password="$(openssl rand -hex 24)" && printf 'POSTGRES_PASSWORD=%s\n' "$password" > .env)
+(set -C; umask 077; password="$(openssl rand -hex 24)" && { printf 'POSTGRES_PASSWORD=%s\n' "$password"; grep '^VORA_AIP_' .env.example; } > .env)
+```
+
+A `.env` from before the service used the database has the password only. Add the settings to it once:
+
+```bash
+grep '^VORA_AIP_' .env.example >> .env
 ```
 
 Start the database and wait until it is healthy. The first start downloads the image. A `POSTGRES_PASSWORD` set in the shell would replace the one in `.env`, so the first command clears it:
@@ -206,6 +230,40 @@ docker compose down --volumes
 ```
 
 The password is stored in the database on the first start. Changing it in `.env` later has no effect until a reset.
+
+The service connects as `postgres`, the superuser, until the database roles exist. This is for local development only.
+
+### Run the migrations
+
+Migrations change the structure of the database, step by step. They are in `migrations/versions/`, written in SQL. To read the SQL first, without a database:
+
+```bash
+uv run --no-sync alembic upgrade head --sql
+```
+
+Apply every migration that has not run yet:
+
+```bash
+(set -a; . ./.env && set +a && exec uv run --no-sync alembic upgrade head)
+```
+
+The first migration creates the empty schema `vora_aip`. Alembic keeps the current revision in the table `public.alembic_version`. To go one step back, use `downgrade -1` in place of `upgrade head`. A step back never removes a schema that still holds tables. Run one migration command at a time: nothing stops two from running together.
+
+### Run the database tests
+
+These tests remove and create the project schema, so they need a database of their own. Create it once, with the container running:
+
+```bash
+docker compose exec postgres createdb --username=postgres vora_aip_test
+```
+
+Then run them:
+
+```bash
+(set -a; . ./.env && VORA_AIP_ENVIRONMENT=test && VORA_AIP_DATABASE_NAME=vora_aip_test && set +a && exec uv run --no-sync pytest tests/postgres)
+```
+
+They refuse every database except `vora_aip_test` on this machine. They also refuse to run while a variable of the PostgreSQL client library, such as `PGHOSTADDR`, is set, because it can send the connection to another server. The normal `pytest` command skips them.
 
 ### Set up the front end
 
@@ -239,7 +297,7 @@ The page is at `http://127.0.0.1:4173/`. Press Ctrl+C to stop it. It is not serv
 ## Current limitations
 
 - The application features, database, user interface screens, assistant, approval workflow and public demo are planned, not built.
-- The local database has no tables, and the service does not connect to it yet.
+- The local database has an empty schema and no tables. The service connects to it as the superuser, because the database roles do not exist yet.
 - There is no container image of the application and no cloud deployment.
 - The dependency scan finds only published vulnerabilities in the locked packages. It does not cover uv, Node.js or npm themselves, and `uv audit` is still a preview feature.
 - Performance, reliability and security targets are proposed and have not been measured.

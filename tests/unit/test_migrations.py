@@ -1,0 +1,69 @@
+"""Tests for the migrations. They print SQL or replace the connection, so they need no database."""
+
+import traceback
+from io import StringIO
+from pathlib import Path
+from typing import Any
+
+import psycopg
+import pytest
+from alembic import command
+from alembic.config import Config
+from alembic.script import ScriptDirectory
+from alembic.util import CommandError
+from psycopg.errors import FinishedPGconn
+
+ALEMBIC_INI = Path(__file__).parents[2] / "alembic.ini"
+
+
+def test_there_is_one_line_of_migrations() -> None:
+    assert len(ScriptDirectory.from_config(Config(ALEMBIC_INI)).get_heads()) == 1
+
+
+def test_the_first_migration_creates_the_schema() -> None:
+    output = StringIO()
+
+    command.upgrade(Config(ALEMBIC_INI, output_buffer=output), "0001", sql=True)
+
+    sql = output.getvalue()
+    assert "CREATE SCHEMA vora_aip;" in sql
+    assert "public.alembic_version" in sql
+    assert sql.index("BEGIN;") < sql.index("CREATE SCHEMA") < sql.index("COMMIT;")
+
+
+def test_the_first_migration_can_be_reversed() -> None:
+    output = StringIO()
+
+    command.downgrade(Config(ALEMBIC_INI, output_buffer=output), "0001:base", sql=True)
+
+    assert "DROP SCHEMA vora_aip;" in output.getvalue()
+
+
+def test_a_failed_connection_never_shows_the_password(monkeypatch: pytest.MonkeyPatch) -> None:
+    password = "invented-password"  # noqa: S105  # not a real secret
+    for name, value in {
+        "ENVIRONMENT": "test",
+        "DATABASE_HOST": "database.invalid",
+        "DATABASE_NAME": "invented_name",
+        "DATABASE_USER": "invented_user",
+        "DATABASE_PASSWORD": password,
+    }.items():
+        monkeypatch.setenv(f"VORA_AIP_{name}", value)
+
+    def refuse(**_: object) -> None:
+        # psycopg attaches the closed connection, with its password, to the error.
+        connection: Any = FinishedPGconn(password=password.encode())
+        raise psycopg.OperationalError("invented refusal", pgconn=connection)
+
+    monkeypatch.setattr("psycopg.connect", refuse)
+
+    with pytest.raises(CommandError, match="invented refusal") as caught:
+        command.upgrade(Config(ALEMBIC_INI), "head")
+
+    assert caught.value.__cause__ is None
+    assert caught.value.__context__ is None
+    # The first frame is this test, which holds the password itself.
+    shown = traceback.TracebackException(
+        caught.type, caught.value, caught.tb.tb_next, capture_locals=True
+    )
+    assert password not in "".join(shown.format())

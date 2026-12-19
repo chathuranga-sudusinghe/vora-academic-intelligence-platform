@@ -50,7 +50,7 @@ If the hypothesis holds, the cost falls on students, who fail or withdraw; on th
 
 Vora AIP is a staff-facing academic records platform for **student success**.
 
-**Today**, this repository holds the project setup for Python and TypeScript, a FastAPI service with a health check only, the CI checks, and the planning and governance documents. No application feature is built yet. The [current status](#current-status) lists each part.
+**Today**, this repository holds the project setup for Python and TypeScript, a FastAPI service with a health check and a database readiness check only, a first migration that creates an empty schema, the CI checks, and the planning and governance documents. No application feature is built yet. The [current status](#current-status) lists each part.
 
 **The target** is a web application for academic records with an assistant inside it. Staff will ask questions in plain English and get answers from governed data and approved policy documents, with sources shown. When the assistant proposes a change, nothing will be written until an authorized member of staff has seen the exact change and approved it, and every step will be audited.
 
@@ -177,10 +177,12 @@ Each date shows when Chathuranga Sudusinghe approved the decision.
 | D38. Use the shared Vora logo and theme, with light, dark and system modes, as set out in the [UI plan](ui-plan.md#theme-and-logo) | Vora products look like one family | ACCEPTED 2026-12-17 |
 | D39. Build the front end as a React single-page application with Vite, managed with npm and a committed `package-lock.json`, on Node.js 26 LTS for build and test only. TypeScript stays on 6.0 until `typescript-eslint` supports TypeScript 7. The choices and the options not taken are in the [UI plan](ui-plan.md#tooling) | One production runtime, with sessions kept in FastAPI; npm ships with Node.js, so no other tool is needed; Node.js 26 has support until April 2029 | ACCEPTED 2026-12-18 |
 | D40. Use PostgreSQL 18, not 19. Local development runs the `pgvector/pgvector:0.8.7-pg18` image, pinned by digest | The planned production service, Amazon RDS (D24), offers PostgreSQL 18 for production, and 19 only in its preview environment, where a database is deleted after at most 60 days. The PostgreSQL project supports 18 until November 2030. pgvector 0.8.7 fixes a security flaw in index builds. The plain `postgres` image is simpler but has no pgvector, and an image built here would need its own upkeep. RDS may offer an older pgvector than 0.8.7, so its version is checked in Phase 4 | ACCEPTED 2026-12-19 |
+| D41. Use psycopg 3 as the PostgreSQL driver, with `psycopg_pool` for the connection pool and the ready-built `psycopg-binary` package | LangGraph's PostgreSQL checkpointer (D19) uses psycopg 3 too, so one driver is enough; asyncpg would be a second one. The ready-built package needs no compiler, but holds its own copy of the PostgreSQL client library, so security fixes come through package updates. Linking to the system library is compared again for the container image in Phase 4 | ACCEPTED 2026-12-20 |
+| D42. Change the database schema with Alembic, with each migration written in SQL | Alembic keeps the order and the current revision, and runs the steps in a transaction. It adds SQLAlchemy, which only the migrations use. Plain SQL files with an own runner are simpler and need no package, but need own code for ordering and recovery | ACCEPTED 2026-12-20 |
 
 ## Target architecture
 
-The diagram shows the target design. Only a first version of the web service exists, with a health check; see [Current status](#current-status).
+The diagram shows the target design. Only a first version of the web service exists, with a health check and a database readiness check; see [Current status](#current-status).
 
 ```mermaid
 flowchart LR
@@ -432,7 +434,7 @@ Two principles guide how the platform handles many requests at once:
 | Area | Asynchronous design | Concurrency control |
 |---|---|---|
 | Web application | Asynchronous routes for paths that wait on the database, retrieval or the model; CPU-heavy work (for example exports) stays off the event loop | A cap on in-flight requests per process; when it is reached, the request is answered with a clear "try again" (HTTP 503 or 429) rather than left waiting |
-| Database | An asynchronous PostgreSQL driver, chosen in Phase 2 | A bounded connection pool per service, sized below the database's connection limit across all tasks; a statement timeout on every role (5 s for the assistant reader); row locks or version checks where two requests can change the same row |
+| Database | An asynchronous PostgreSQL driver, psycopg 3 (D41) | A bounded connection pool per service, sized below the database's connection limit across all tasks; a statement timeout on every role (5 s for the assistant reader); row locks or version checks where two requests can change the same row |
 | Model gateway | An asynchronous client with a timeout on every call | Limits on concurrent model calls, globally and per member of staff; a budget reserved before each call; retries with backoff and jitter that stop at the budget or time limit, and a circuit breaker (see [Model-call resilience and work queue](#model-call-resilience-and-work-queue)) |
 | Assistant | Independent read steps of one question run concurrently | A limit on tool calls and steps per question |
 | Workers | The assistant worker handles questions and indexing jobs concurrently; the executor worker claims execution jobs from the queue | A fixed number of concurrent jobs in each; one execution per proposal through the locked approval row and the unique idempotency key; the row being changed is updated only if its version matches; every job is claimed with a lease renewed by a heartbeat, and an attempt limit ends in a failed state (see [Model-call resilience and work queue](#model-call-resilience-and-work-queue)) |
@@ -665,7 +667,9 @@ Status terms follow [core §8.1](governance/governance-core.md#81-status-terms).
 | Structured logging on standard output: JSON, and readable text in `local` | CI validated (Phase 1): [run 50470609384](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50470609384) |
 | TypeScript project setup: one plain page, lock file, checks and one component test | CI validated (Phase 1): [run 50470609384](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50470609384) |
 | PostgreSQL 18 with pgvector in Docker, for local development | Locally validated (Phase 2) on 2026-12-20: the container checks in the [adoption record](planning/framework-adoption.md#verification) |
-| Database schema, roles, migrations and import | Target design (Phase 2) |
+| Database connection: settings, pool with limits, and `GET /ready` | Locally validated (Phase 2) on 2026-12-20: the database checks in the [adoption record](planning/framework-adoption.md#verification) |
+| Alembic migrations: the first one creates an empty schema | Locally validated (Phase 2) on 2026-12-20: the same checks |
+| Database tables, roles and import | Target design (Phase 2) |
 | FastAPI service: creation from validated settings, and the health check | CI validated (Phase 1) by tests in the same process: [run 50470609384](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50470609384). The start of the real server was checked locally only |
 | FastAPI service: every other route | Target design (from Phase 2) |
 | LangGraph assistant, RAG, approval workflow | Target design |
