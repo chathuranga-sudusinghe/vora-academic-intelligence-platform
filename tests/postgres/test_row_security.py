@@ -17,7 +17,7 @@ from vora_aip.config import Settings
 from vora_aip.db.pool import connection_parameters, create_pool
 from vora_aip.db.transactions import institution_transaction
 
-TABLES = ["institutions", "faculties", "staff"]
+TABLES = ["institutions", "faculties", "staff", "staff_setup_codes", "staff_sessions"]
 
 
 @pytest.fixture
@@ -246,6 +246,7 @@ def test_a_replaced_connection_works_the_same_way(
         "DROP TABLE vora_aip.staff",
         "ALTER ROLE vora_aip_web BYPASSRLS",
         "SET ROLE vora_aip_owner",
+        "SET ROLE vora_aip_lookup",
         "SET ROLE vora_aip_migrator",
         "SET ROLE postgres",
         "DELETE FROM vora_aip.staff",
@@ -253,6 +254,11 @@ def test_a_replaced_connection_works_the_same_way(
         "UPDATE vora_aip.institutions SET name = 'Changed'",
         "INSERT INTO vora_aip.faculties (institution_id, name) VALUES (1, 'Second')",
         "SELECT * FROM public.alembic_version",
+        "DELETE FROM vora_aip.staff_setup_codes",
+        "DELETE FROM vora_aip.staff_sessions",
+        "UPDATE vora_aip.staff_setup_codes SET expires_at = 'infinity'",
+        "UPDATE vora_aip.staff_sessions SET signed_in_at = now()",
+        "UPDATE vora_aip.staff_sessions SET staff_id = 2",
     ],
 )
 def test_the_service_has_no_other_rights(web: psycopg.Connection, statement: str) -> None:
@@ -268,6 +274,7 @@ def test_the_roles_have_no_special_rights(web: psycopg.Connection) -> None:
         " OR rolbypassrls FROM pg_roles WHERE rolname LIKE 'vora\\_aip\\_%' ORDER BY rolname"
     ).fetchall()
     assert roles == [
+        ("vora_aip_lookup", False, False),
         ("vora_aip_migrator", True, False),
         ("vora_aip_owner", False, False),
         ("vora_aip_web", True, False),
@@ -276,8 +283,12 @@ def test_the_roles_have_no_special_rights(web: psycopg.Connection) -> None:
     memberships = web.execute(
         "SELECT roleid::regrole::text, member::regrole::text, inherit_option, admin_option"
         " FROM pg_auth_members WHERE member::regrole::text LIKE 'vora\\_aip\\_%'"
+        " ORDER BY 1"
     ).fetchall()
-    assert memberships == [("vora_aip_owner", "vora_aip_migrator", False, False)]
+    assert memberships == [
+        ("vora_aip_lookup", "vora_aip_owner", False, False),
+        ("vora_aip_owner", "vora_aip_migrator", False, False),
+    ]
 
 
 def test_every_table_has_forced_row_security(web: psycopg.Connection) -> None:

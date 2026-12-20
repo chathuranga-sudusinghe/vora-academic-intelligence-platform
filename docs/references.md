@@ -601,12 +601,12 @@ Each entry starts its verification line with one status. The [standards baseline
 
 - **Title:** CREATE FUNCTION, writing `SECURITY DEFINER` functions safely
 - **Publisher:** PostgreSQL Global Development Group
-- **Version or date:** PostgreSQL 19 manual
-- **Link:** https://www.postgresql.org/docs/19/sql-createfunction.html
-- **Access date:** 2026-12-17, through web search
-- **Verification:** Summary checked. Found: keep untrusted schemas out of `search_path`, put `pg_temp` last, and remove the default right of `PUBLIC` to run the function in the transaction that creates it. The page of the pinned version is read in Phase 2
-- **Purpose:** the functions that run before the institution is known
-- **Used in:** `docs/system-design.md` (database context)
+- **Version or date:** PostgreSQL 18 manual
+- **Link:** https://www.postgresql.org/docs/18/sql-createfunction.html; https://www.postgresql.org/docs/18/sql-alterfunction.html; https://www.postgresql.org/docs/18/sql-createpolicy.html
+- **Access date:** 2026-12-20, through web search
+- **Verification:** Summary checked. Found: keep untrusted schemas out of `search_path`, put `pg_temp` last, and remove the default right of `PUBLIC` to run the function in the transaction that creates it. To give a function to another role, the current role must be able to `SET ROLE` to it, and that role needs `CREATE` on the schema. Several permissive policies on a table are combined with OR, and a policy can apply to one role only. That a function with its owner's rights is checked against the policies of that owner is covered by the integration tests
+- **Purpose:** the functions that run before the institution is known (D44)
+- **Used in:** `docs/system-design.md` (database context); `migrations/versions/0003_create_setup_codes_and_sessions.py`
 
 ### PostgreSQL: CREATE VIEW
 

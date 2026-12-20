@@ -2,7 +2,7 @@
 
 This document shows how the parts of Vora Academic Intelligence Platform (Vora AIP) fit together in code: the modules, the path of a request, the API routes and the error format. It sits between the [workflows](workflows.md), which say what people do, and the code. The services, the security boundaries and the reasons behind them are in the [project plan](project-plan.md#target-architecture).
 
-Status: Target design. Only the package, its settings and logging, the database connection pool, the transaction for one institution, the first three tables, and the routes `GET /health` and `GET /ready` exist. Everything else here is PROPOSED unless it names an accepted decision from the [project plan](project-plan.md#decisions).
+Status: Target design. Only the package, its settings and logging, the database connection pool, the transaction for one institution, the first five tables, the sign-in and session functions, and the routes `GET /health` and `GET /ready` exist. Everything else here is PROPOSED unless it names an accepted decision from the [project plan](project-plan.md#decisions).
 
 ## Contents
 
@@ -118,13 +118,13 @@ Four reads happen before the institution is known. Each has one caller and retur
 | Read | Called by | Input | Returns |
 |---|---|---|---|
 | Sign-in function | Web runtime role | Institution identifier | The key of that active institution, or nothing |
-| Session function | Web runtime role | Session hash | The institution and staff keys of a session that has not ended, or nothing |
+| Session function | Web runtime role | Session hash | The institution and staff keys of a session that has not ended, for an active account and institution, or nothing |
 | Claim function | The worker role that runs that kind of job | Kind of job | An institution with eligible work, found from queue metadata only |
 | List of institutions | Maintenance role | None | Institution keys |
 
 Rules for the three functions:
 
-- A function that runs with its owner's rights (`SECURITY DEFINER`) belongs to a role that cannot sign in and can read only the columns the function needs. For the session function these are the session's hash, institution, staff member and times; for the sign-in function, the institution's key, identifier and active state. The web runtime role may run both functions, and no other role may. In the demo database, the demo runtime role takes its place and has no right to the sign-in function. The safest way to let the owner past forced row security, such as a policy for that owner only, is chosen and tested in Phase 2.
+- A function that runs with its owner's rights (`SECURITY DEFINER`) belongs to a role that cannot sign in and can read only the columns the function needs. For the session function these are the session's hash, institution, staff member and times, and the key and active state of the account and the institution; for the sign-in function, the institution's key, identifier and active state. The web runtime role may run both functions, and no other role may. In the demo database, the demo runtime role takes its place and has no right to the sign-in function. Policies for that owner only let it past forced row security ([D44](project-plan.md#decisions)). In the database the two are `vora_aip.find_active_institution` and `vora_aip.find_session`, owned by `vora_aip_lookup`.
 - Its `search_path` is fixed to trusted schemas, with `pg_temp` last. The right to run it is removed from `PUBLIC` in the transaction that creates it, then given only to the caller in the table ([reference](references.md#postgresql-create-function)).
 - It accepts one exact value and never a pattern or a list, so it cannot be used to browse institutions or sessions.
 - A result from the session function proves nothing by itself. The account and the session are checked again inside the transaction.
@@ -153,9 +153,9 @@ Rules for the three functions:
 
 | Workflow | Route | Role | Scope | Phase |
 |---|---|---|---|---|
-| W1, W14 | `GET /public/options`: whether the demo is available, and the institution identifier to fill in, if one is set. Both come from the deployment's settings, not from the database | None | None | 2 |
-| W1 | `POST /auth/sign-in`: institution identifier, user name, password (D36) | None | None | 2 |
-| W16 | `POST /auth/password-setup`: institution identifier, user name, set-up code, new password | None | None | 2 |
+| W1, W14 | `GET /public/options`: whether the demo is available, and the name of the institution to show. Both come from the deployment's settings, not from the database | None | None | 2 |
+| W1 | `POST /auth/sign-in`: user name, password. The server adds the institution identifier, from the deployment's settings or the web address (D36) | None | None | 2 |
+| W16 | `POST /auth/password-setup`: user name, set-up code, new password. The institution is found as at sign-in | None | None | 2 |
 | W1, W14 | `GET /auth/session`: name, role, scope and CSRF token; for a visitor, the demo session | Any, or visitor | Own session | 2 |
 | W1 | `POST /auth/sign-out` | Any | Own session | 2 |
 
@@ -307,6 +307,5 @@ Errors use Problem Details for HTTP APIs ([RFC 9457](references.md#rfc-9457-prob
 | Question | Recommendation | Needed before |
 |---|---|---|
 | How does the browser learn that an answer is ready? | Ask again at growing intervals, up to a limit. Consider server-sent events only if this proves too slow | Phase 5 |
-| How long does a set-up code last? | 24 hours, one use | The `staff_setup_codes` migration |
 | What is the maximum page size? | 100 rows | The first list route |
 | What are the first limits for sign-in and password set-up? | Set and recorded in the Phase 2 sign-in issue, then tuned | The sign-in route |
