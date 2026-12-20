@@ -349,9 +349,20 @@ Each entry starts its verification line with one status. The [standards baseline
 - **Version or date:** revision 4
 - **Link:** https://pages.nist.gov/800-63-4/sp800-63b.html
 - **Access date:** 2026-12-20, through web search
-- **Verification:** Summary checked. Found: at most 100 failed attempts in a row for one account, and a lower limit is allowed; a password used alone has at least 15 characters
-- **Purpose:** the comparison with the sign-in limits, which do not meet the rule of 100 (D48), and the length of a new password in the password set-up issue
-- **Used in:** `docs/project-plan.md` (D48)
+- **Verification:** Summary checked. Found: at most 100 failed attempts in a row for one account, and a lower limit is allowed; a password used alone has at least 15 characters. A search on 2026-12-20, for the password set-up issue, also found: a new password on a list of common, expected or compromised ones is refused with the reason, and each Unicode code point counts as one character. The rules on a maximum length and on names were not confirmed
+- **Purpose:** the comparison with the sign-in limits, which do not meet the rule of 100 (D48), and the rules for a new password (D49)
+- **Used in:** `docs/project-plan.md` (D48, D49); `src/vora_aip/identity/password_rules.py`
+
+### SecLists: the NCSC list of common passwords
+
+- **Title:** SecLists, `Passwords/Common-Credentials/100k-most-used-passwords-NCSC.txt`
+- **Publisher:** Daniel Miessler and contributors. The file name gives the National Cyber Security Centre (NCSC) as its origin
+- **Version or date:** revision `e43bcbec4a09ceb4ddadc5e689993d3f5e5fbba9`. SHA-256 of the file: `c2e5696882c603b76bb67a47ee970897e5a76fc4c3f5547abe3d0ca340c576e0`
+- **Link:** https://github.com/danielmiessler/SecLists
+- **Access date:** 2026-12-20, downloaded by the Owner
+- **Verification:** Read: the licence file of that revision, which is MIT, and the 331 entries of 15 characters or more among the 99,840 lines. Many of them look like names of private people with a year of birth, and one is an email address, so they are not copied. 89 entries were chosen by hand
+- **Purpose:** the list of common passwords (D49)
+- **Used in:** `src/vora_aip/identity/common_passwords.txt`, with the licence text; `docs/project-plan.md` (D49)
 
 ### OWASP Forgot Password Cheat Sheet
 

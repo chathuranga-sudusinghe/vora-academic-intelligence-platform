@@ -542,7 +542,7 @@ def test_the_logs_hold_nothing_private(
         assert client.get(SESSION).status_code == 500
 
     output = capsys.readouterr().out
-    assert "sign_in_limit_reached" in output
+    assert "attempt_limit_reached" in output
     assert "request_failed" in output
     for private in (PASSWORD, OTHER, "invented.user", "192.0.2.1", cookie, token, "argon2id"):
         assert private not in output

@@ -56,6 +56,16 @@ def test_every_table_has_forced_row_security() -> None:
         assert f"CREATE POLICY institution_isolation ON vora_aip.{table}" in sql
 
 
+def test_a_step_back_empties_the_counts_before_the_old_check_returns() -> None:
+    output = StringIO()
+
+    command.downgrade(Config(ALEMBIC_INI, output_buffer=output), "0006:0005", sql=True)
+
+    sql = output.getvalue()
+    assert "setup_user_name" not in sql
+    assert sql.index("TRUNCATE vora_aip.sign_in_attempts;") < sql.index("ADD CONSTRAINT")
+
+
 def test_every_function_with_the_rights_of_its_owner_is_closed_first() -> None:
     output = StringIO()
 

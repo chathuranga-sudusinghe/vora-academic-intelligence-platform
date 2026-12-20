@@ -243,7 +243,7 @@ The first administrator comes from the registration of the institution (W18). Un
 1. The administrator enters the user name, the full name, the role and the department, and the access: the whole institution or certain modules.
 2. The server creates the account without a password, and an invitation. The invitation holds the address of the institution's sign-in page, the user name and a one-time set-up code. It is shown once.
 3. The administrator gives the invitation to the person. After v1.0.0 the platform can also send it by email.
-4. The person opens the address, enters the user name and the code, and chooses a password that nobody else knows. The code works once and for 24 hours at most. It cannot be used to sign in.
+4. The person opens the address, enters the user name and the code, and chooses a password that nobody else knows. The password has at least 15 characters and is not a common one (D49). The code works once and for 24 hours at most. It cannot be used to sign in.
 5. The person signs in and sees only what their role and access allow.
 
 **Give access**
@@ -275,6 +275,7 @@ Every step is audited in the same transaction. Access that ends on its end date 
 - a change that would leave the institution without a usable administrator: an active administrator who has set a password and has current whole-university access with no end date
 - an end date before the start date, or a second period that overlaps one for the same module, for the whole university, or for the same reviewer scope. Only the time the access really applied counts, so ended or cancelled access does not block a replacement
 - a user name already used in the institution
+- a set-up with a wrong, used, cancelled or expired code, an unknown user name or an inactive account. All give the same message. After 10 failures for one user name, or 100 from one network address, within 15 minutes, set-up is refused until those 15 minutes are over (D50)
 - a change based on an old version of the account
 
 **First administrator and recovery.** A maintenance command, run by Chathuranga Sudusinghe and never through a web page, covers the only two cases where an institution may have no usable administrator for a time:

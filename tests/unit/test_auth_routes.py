@@ -1,8 +1,9 @@
-"""Tests for the sign-in routes and the error format. The work behind them is replaced.
+"""Tests for the routes under /auth and the error format. The work behind them is replaced.
 
 They need no database. Every name, password and session ID is invented.
 """
 
+import json
 import re
 from collections.abc import Iterator
 from contextlib import nullcontext
@@ -18,6 +19,8 @@ from psycopg_pool import PoolTimeout
 
 from vora_aip.config import Settings
 from vora_aip.identity.attempts import TooManyAttemptsError
+from vora_aip.identity.password_rules import PasswordRuleError
+from vora_aip.identity.password_setup import OutcomeUnknownError, SetupRefusedError
 from vora_aip.identity.passwords import TooBusyError
 from vora_aip.identity.sessions import SessionEndedError, SignedInStaff, csrf_token
 from vora_aip.identity.sign_in import SignInRefusedError
@@ -30,6 +33,11 @@ ORIGIN = "https://invented.example"
 SESSION_ID = "invented-session-id"
 PASSWORD = "invented-password"  # noqa: S105  # not a real secret
 CREDENTIALS = {"username": "invented.user", "password": PASSWORD}
+SETUP = {
+    "username": "invented.user",
+    "setup_code": "invented-setup-code",
+    "new_password": "invented new password",
+}
 SYSTEM_DESIGN = Path(__file__).parents[2] / "docs" / "system-design.md"
 
 
@@ -56,12 +64,15 @@ class Work:
     async def sign_out(self, _: object, session_id: str, request_id: UUID) -> None:
         self._answer("sign_out", {"session_id": session_id, "request_id": request_id})
 
+    async def set_up_password(self, *_: object, **arguments: object) -> None:
+        self._answer("set_up_password", arguments)
+
 
 @pytest.fixture
 def work(monkeypatch: pytest.MonkeyPatch) -> Work:
     """Replace the work behind the routes."""
     replaced = Work()
-    for name in ("sign_in", "read_session", "sign_out"):
+    for name in ("sign_in", "read_session", "sign_out", "set_up_password"):
         monkeypatch.setattr(f"vora_aip.web.auth.{name}", getattr(replaced, name))
     return replaced
 
@@ -135,6 +146,94 @@ def test_sign_in_from_another_origin_is_refused(
 
     assert response.status_code == 403
     assert response.json()["code"] == "origin_refused"
+    assert work.calls == []
+
+
+def test_password_setup_passes_on_what_was_typed_and_signs_nobody_in(
+    client: TestClient, work: Work
+) -> None:
+    response = client.post("/api/v1/auth/password-setup", json=SETUP, headers={"Origin": ORIGIN})
+
+    assert response.status_code == 204
+    assert response.content == b""
+    assert response.headers["Cache-Control"] == "no-store"
+    assert "Set-Cookie" not in response.headers
+    [(name, arguments)] = work.calls
+    assert name == "set_up_password"
+    assert str(arguments.pop("request_id")) == response.headers["X-Request-ID"]
+    assert arguments == {
+        "institution_identifier": "invented-institution",
+        **SETUP,
+        "address": "192.0.2.1",
+    }
+
+
+@pytest.mark.parametrize("origin", [None, "null", "https://other.example"])
+def test_password_setup_from_another_origin_is_refused(
+    client: TestClient, work: Work, origin: str | None
+) -> None:
+    headers = {} if origin is None else {"Origin": origin}
+
+    response = client.post("/api/v1/auth/password-setup", json=SETUP, headers=headers)
+
+    assert response.status_code == 403
+    assert response.json()["code"] == "origin_refused"
+    assert work.calls == []
+
+
+@pytest.mark.parametrize(
+    ("failure", "status", "code"),
+    [
+        (SetupRefusedError(), 401, "setup_failed"),
+        (PasswordRuleError("Invented rule."), 422, "invalid_fields"),
+        (TooManyAttemptsError("setup_user_name", 90), 429, "too_many_requests"),
+        (OutcomeUnknownError(), 500, "outcome_unknown"),
+        (TooBusyError(), 503, "try_again"),
+        (psycopg.OperationalError("invented-private-detail"), 503, "try_again"),
+    ],
+)
+def test_every_failure_of_password_setup_uses_the_standard_format(
+    app: FastAPI,
+    client: TestClient,
+    work: Work,
+    capsys: pytest.CaptureFixture[str],
+    failure: Exception,
+    status: int,
+    code: str,
+) -> None:
+    configure_logging(app.state.settings)
+    work.failure = failure
+
+    response = client.post("/api/v1/auth/password-setup", json=SETUP, headers={"Origin": ORIGIN})
+
+    assert response.headers["Content-Type"] == "application/problem+json"
+    assert response.headers.get("WWW-Authenticate") == ("Session" if status == 401 else None)
+    body = response.json()
+    assert (response.status_code, body["status"], body["code"]) == (status, status, code)
+    assert body.get("errors") == (
+        [{"field": "new_password", "message": "Invented rule."}] if status == 422 else None
+    )
+    assert ("Nothing was saved." in body["detail"]) == (status == 503)
+    output = capsys.readouterr().out
+    assert ("service_unavailable" in output) == (status == 503)
+    for private in ("invented-private-detail", *SETUP.values()):
+        assert private not in output + response.text
+
+
+@pytest.mark.parametrize("field", ["username", "setup_code", "new_password"])
+@pytest.mark.parametrize("value", [None, "", 5, "invented\ud800"])
+def test_a_bad_field_of_password_setup_is_refused_without_repeating_it(
+    client: TestClient, work: Work, field: str, value: object
+) -> None:
+    response = client.post(
+        "/api/v1/auth/password-setup",
+        content=json.dumps({**SETUP, field: value}),
+        headers={"Origin": ORIGIN, "Content-Type": "application/json"},
+    )
+
+    assert response.status_code == 422
+    assert [error["field"] for error in response.json()["errors"]] == [field]
+    assert "invented" not in response.text
     assert work.calls == []
 
 
@@ -340,6 +439,7 @@ def test_the_schema_describes_the_errors_as_they_are_sent(app: FastAPI) -> None:
         ("post", "sign-in"): ["400", "401", "403", "413", "422", "429", "500", "503"],
         ("get", "session"): ["401", "500", "503"],
         ("post", "sign-out"): ["401", "403", "413", "500", "503"],
+        ("post", "password-setup"): ["400", "401", "403", "413", "422", "429", "500", "503"],
     }
     media_types = {
         media_type

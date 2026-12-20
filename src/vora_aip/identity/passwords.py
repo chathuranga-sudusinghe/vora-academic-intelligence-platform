@@ -3,6 +3,7 @@
 import asyncio
 import secrets
 import unicodedata
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from typing import Self
 
@@ -16,13 +17,13 @@ logger = structlog.stdlib.get_logger(__name__)
 _HASHER = PasswordHasher(
     time_cost=2, memory_cost=19 * 1024, parallelism=1, hash_len=32, salt_len=16, type=Type.ID
 )
-# Each check needs its memory and one processor core, so a few run and the others wait.
+# Each check or new hash needs its memory and one processor core, so a few run and the others wait.
 MAX_CHECKS_AT_ONCE = 2
 MAX_WAIT_SECONDS = 5.0
 
 
 class TooBusyError(Exception):
-    """Too many password checks are waiting."""
+    """Too many passwords are waiting to be checked or hashed."""
 
 
 def _prepare(password: str) -> bytes:
@@ -47,7 +48,7 @@ def _matches(stored: str, password: str) -> bool:
 
 
 class PasswordChecker:
-    """Checks passwords in threads of its own, so that the event loop never waits."""
+    """Checks and hashes passwords in threads of its own, so that the event loop never waits."""
 
     def __init__(self) -> None:
         self._threads = ThreadPoolExecutor(MAX_CHECKS_AT_ONCE, thread_name_prefix="password")
@@ -62,12 +63,16 @@ class PasswordChecker:
 
     async def matches(self, stored: str | None, password: str) -> bool:
         """Say whether the password is the stored one. Without a stored one, it never is."""
-        check = asyncio.get_running_loop().run_in_executor(
-            self._threads, _matches, stored or self._nobody, password
-        )
+        return await self._run(_matches, stored or self._nobody, password) and stored is not None
+
+    async def hash(self, password: str) -> str:
+        """Return the text to store for a new password."""
+        return await self._run(hash_password, password)
+
+    async def _run[Result](self, work: Callable[..., Result], *arguments: str) -> Result:
+        started = asyncio.get_running_loop().run_in_executor(self._threads, work, *arguments)
         try:
-            # A check that is still waiting for a thread is dropped at the end of this time.
-            result = await asyncio.wait_for(check, MAX_WAIT_SECONDS)
+            # Work that is still waiting for a thread is dropped at the end of this time.
+            return await asyncio.wait_for(started, MAX_WAIT_SECONDS)
         except TimeoutError:
             raise TooBusyError from None
-        return result and stored is not None

@@ -13,6 +13,8 @@ from pydantic import BaseModel
 from starlette.exceptions import HTTPException
 
 from vora_aip.identity.attempts import TooManyAttemptsError
+from vora_aip.identity.password_rules import PasswordRuleError
+from vora_aip.identity.password_setup import OutcomeUnknownError, SetupRefusedError
 from vora_aip.identity.passwords import TooBusyError
 from vora_aip.identity.sessions import SessionEndedError
 from vora_aip.identity.sign_in import SignInRefusedError
@@ -102,12 +104,41 @@ async def _sign_in_refused(request: Request, _: SignInRefusedError) -> JSONRespo
     )
 
 
+async def _setup_refused(request: Request, _: SetupRefusedError) -> JSONResponse:
+    return problem_response(
+        request,
+        401,
+        "setup_failed",
+        "The user name or the code is not right, or the code is no longer valid.",
+    )
+
+
+async def _password_refused(request: Request, error: PasswordRuleError) -> JSONResponse:
+    return problem_response(
+        request,
+        422,
+        "invalid_fields",
+        "Choose another password.",
+        errors=[FieldError(field="new_password", message=str(error))],
+    )
+
+
+async def _outcome_unknown(request: Request, _: OutcomeUnknownError) -> JSONResponse:
+    logger.error("outcome_unknown")
+    return problem_response(
+        request,
+        500,
+        "outcome_unknown",
+        "It is not certain that the password was saved. Try to sign in with it.",
+    )
+
+
 async def _session_ended(request: Request, _: SessionEndedError) -> JSONResponse:
     return problem_response(request, 401, "session_ended", "Sign in to continue.")
 
 
 async def _too_many_attempts(request: Request, error: TooManyAttemptsError) -> JSONResponse:
-    logger.warning("sign_in_limit_reached", limit=error.kind)
+    logger.warning("attempt_limit_reached", limit=error.kind)
     return problem_response(
         request,
         429,
@@ -117,11 +148,18 @@ async def _too_many_attempts(request: Request, error: TooManyAttemptsError) -> J
     )
 
 
-async def _unavailable(request: Request, error: Exception) -> JSONResponse:
+def unavailable(
+    request: Request,
+    error: Exception,
+    detail: str = "The service is busy or not available. Try again.",
+) -> JSONResponse:
+    """Return the answer when the service is busy or its database cannot be used."""
     logger.warning("service_unavailable", error_type=type(error).__name__)
-    return problem_response(
-        request, 503, "try_again", "The service is busy or not available. Try again."
-    )
+    return problem_response(request, 503, "try_again", detail)
+
+
+async def _unavailable(request: Request, error: Exception) -> JSONResponse:
+    return unavailable(request, error)
 
 
 async def _invalid_request(request: Request, error: RequestValidationError) -> JSONResponse:
@@ -157,6 +195,9 @@ def add_error_handlers(app: FastAPI) -> None:
     """Answer every known error in the standard format."""
     app.exception_handler(ProblemError)(_problem)
     app.exception_handler(SignInRefusedError)(_sign_in_refused)
+    app.exception_handler(SetupRefusedError)(_setup_refused)
+    app.exception_handler(PasswordRuleError)(_password_refused)
+    app.exception_handler(OutcomeUnknownError)(_outcome_unknown)
     app.exception_handler(SessionEndedError)(_session_ended)
     app.exception_handler(TooManyAttemptsError)(_too_many_attempts)
     app.exception_handler(TooBusyError)(_unavailable)
