@@ -247,6 +247,7 @@ def test_a_replaced_connection_works_the_same_way(
         "ALTER ROLE vora_aip_web BYPASSRLS",
         "SET ROLE vora_aip_owner",
         "SET ROLE vora_aip_lookup",
+        "SET ROLE vora_aip_audit_reviewer",
         "SET ROLE vora_aip_migrator",
         "SET ROLE postgres",
         "DELETE FROM vora_aip.staff",
@@ -274,6 +275,7 @@ def test_the_roles_have_no_special_rights(web: psycopg.Connection) -> None:
         " OR rolbypassrls FROM pg_roles WHERE rolname LIKE 'vora\\_aip\\_%' ORDER BY rolname"
     ).fetchall()
     assert roles == [
+        ("vora_aip_audit_reviewer", False, False),
         ("vora_aip_lookup", False, False),
         ("vora_aip_migrator", True, False),
         ("vora_aip_owner", False, False),

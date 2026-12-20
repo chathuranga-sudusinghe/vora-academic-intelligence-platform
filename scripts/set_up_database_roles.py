@@ -33,6 +33,7 @@ OWNER = "vora_aip_owner"
 MIGRATOR = "vora_aip_migrator"
 WEB = "vora_aip_web"
 LOOKUP = "vora_aip_lookup"
+REVIEWER = "vora_aip_audit_reviewer"
 
 DATABASES = ("vora_aip", "vora_aip_test")
 LOCAL_HOSTS = ("127.0.0.1", "localhost", "::1")
@@ -69,7 +70,7 @@ UNEXPECTED: dict[str, LiteralString] = {
             SELECT 1 FROM pg_shdepend
             WHERE refclassid = 'pg_authid'::regclass AND deptype = 'o'
                 AND (
-                    refobjid::regrole::text = ANY(%(logins)s)
+                    refobjid::regrole::text = ANY(%(no_objects)s)
                     OR refobjid = 'vora_aip_lookup'::regrole AND classid <> 'pg_proc'::regclass
                 )
             UNION ALL
@@ -169,9 +170,9 @@ def set_rights(connection: psycopg.Connection, database: str) -> None:
 def find_unexpected_rights(connection: psycopg.Connection) -> list[str]:
     """Return the kinds of rights that the roles have and should not have."""
     names = {
-        "roles": [OWNER, MIGRATOR, WEB, LOOKUP],
-        "logins": [MIGRATOR, WEB],
-        "no_create": [MIGRATOR, WEB, LOOKUP],
+        "roles": [OWNER, MIGRATOR, WEB, LOOKUP, REVIEWER],
+        "no_objects": [MIGRATOR, WEB, REVIEWER],
+        "no_create": [MIGRATOR, WEB, LOOKUP, REVIEWER],
     }
     return [
         kind
@@ -205,6 +206,7 @@ def main() -> int:
         with psycopg.connect(**parameters) as connection:
             set_role(connection, OWNER, None)
             set_role(connection, LOOKUP, None)
+            set_role(connection, REVIEWER, None)
             set_role(connection, MIGRATOR, migration.migration_password.get_secret_value())
             set_role(connection, WEB, settings.database_password.get_secret_value())
             set_rights(connection, settings.database_name)
