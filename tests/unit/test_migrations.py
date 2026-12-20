@@ -56,6 +56,29 @@ def test_every_table_has_forced_row_security() -> None:
         assert f"CREATE POLICY institution_isolation ON vora_aip.{table}" in sql
 
 
+def test_every_function_with_the_rights_of_its_owner_is_closed_first() -> None:
+    output = StringIO()
+
+    command.upgrade(Config(ALEMBIC_INI, output_buffer=output), "head", sql=True)
+
+    sql = output.getvalue()
+    functions = re.findall(r"CREATE FUNCTION vora_aip\.(\w+)(.*?)AS \$\$", sql, re.DOTALL)
+    assert all("SET search_path = pg_catalog, pg_temp" in options for _, options in functions)
+    with_owner_rights = {name for name, options in functions if "SECURITY DEFINER" in options}
+    assert with_owner_rights == {"find_active_institution", "find_session"}
+    for name in with_owner_rights:
+        steps = [
+            f"CREATE FUNCTION vora_aip.{name}(",
+            f"REVOKE ALL ON FUNCTION vora_aip.{name}(",
+            f"GRANT EXECUTE ON FUNCTION vora_aip.{name}(",
+            f"ALTER FUNCTION vora_aip.{name}(",
+        ]
+        places = [sql.index(step) for step in steps]
+        assert places == sorted(places)
+        # One transaction holds all four steps, so nobody else can run the function in between.
+        assert "COMMIT;" not in sql[places[0] : places[-1]]
+
+
 def test_a_failed_connection_never_shows_the_password(monkeypatch: pytest.MonkeyPatch) -> None:
     password = "invented-password"  # noqa: S105  # not a real secret
     config = Config(ALEMBIC_INI)

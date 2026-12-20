@@ -54,6 +54,58 @@ def test_the_second_migration_creates_and_removes_its_tables(
     assert state(owner) == after
 
 
+def test_the_third_migration_creates_and_removes_its_objects(
+    owner: psycopg.Connection, alembic: Config
+) -> None:
+    def functions() -> list[tuple[str, str]]:
+        return owner.execute(
+            "SELECT proname::text, pg_get_userbyid(proowner)::text FROM pg_proc"
+            " WHERE pronamespace = 'vora_aip'::regnamespace ORDER BY 1"
+        ).fetchall()
+
+    def lookup_rights() -> tuple[bool, int]:
+        row = owner.execute(
+            "SELECT has_schema_privilege('vora_aip_lookup', 'vora_aip', 'USAGE'),"
+            " (SELECT count(*) FROM pg_attribute JOIN pg_class ON pg_class.oid = attrelid"
+            " WHERE relnamespace = 'vora_aip'::regnamespace AND relkind = 'r' AND attnum > 0"
+            " AND has_column_privilege('vora_aip_lookup', attrelid, attnum, 'SELECT'))"
+        ).fetchone()
+        assert row is not None
+        return row
+
+    def isolated_roles() -> list[tuple[list[str]]]:
+        return owner.execute(
+            "SELECT DISTINCT roles::text[] FROM pg_policies"
+            " WHERE schemaname = 'vora_aip' AND policyname = 'institution_isolation'"
+        ).fetchall()
+
+    before = ("0002", ["faculties", "institutions", "staff"], 3, True)
+    after = (
+        "0003",
+        ["faculties", "institutions", "staff", "staff_sessions", "staff_setup_codes"],
+        8,
+        True,
+    )
+
+    for _ in range(2):
+        command.upgrade(alembic, "0002")
+        assert state(owner) == before
+        assert functions() == []
+        assert isolated_roles() == [(["public"],)]
+        assert lookup_rights() == (False, 0)
+        command.upgrade(alembic, "0003")
+        assert state(owner) == after
+        assert functions() == [
+            ("find_active_institution", "vora_aip_lookup"),
+            ("find_session", "vora_aip_lookup"),
+            ("protect_session", "vora_aip_owner"),
+            ("protect_setup_code", "vora_aip_owner"),
+        ]
+        assert isolated_roles() == [(["vora_aip_owner", "vora_aip_web"],)]
+        assert lookup_rights() == (True, 12)
+        command.downgrade(alembic, "0002")
+
+
 def test_a_step_back_never_deletes_a_table(owner: psycopg.Connection, alembic: Config) -> None:
     command.upgrade(alembic, "0001")
     owner.execute("CREATE TABLE vora_aip.invented (id integer)")

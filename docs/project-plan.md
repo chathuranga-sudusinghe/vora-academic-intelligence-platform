@@ -50,7 +50,7 @@ If the hypothesis holds, the cost falls on students, who fail or withdraw; on th
 
 Vora AIP is a staff-facing academic records platform for **student success**.
 
-**Today**, this repository holds the project setup for Python and TypeScript, a FastAPI service with a health check and a database readiness check only, database roles, the tables for institutions, faculties and staff, the CI checks, and the planning and governance documents. No application feature is built yet. The [current status](#current-status) lists each part.
+**Today**, this repository holds the project setup for Python and TypeScript, a FastAPI service with a health check and a database readiness check only, database roles, the tables for institutions, faculties, staff, set-up codes and sessions, the CI checks, and the planning and governance documents. No application feature is built yet. The [current status](#current-status) lists each part.
 
 **The target** is a web application for academic records with an assistant inside it. Staff will ask questions in plain English and get answers from governed data and approved policy documents, with sources shown. When the assistant proposes a change, nothing will be written until an authorized member of staff has seen the exact change and approved it, and every step will be audited.
 
@@ -172,14 +172,16 @@ Each date shows when Chathuranga Sudusinghe approved the decision.
 | D33. Make model calls and background work resilient, as set out in [Model-call resilience and work queue](#model-call-resilience-and-work-queue): retries only for recoverable errors and only in the gateway, with exponential backoff, jitter, a retry limit, `Retry-After` and one deadline per request; a circuit breaker in the model gateway; a backup provider only after it is approved and evaluated, and otherwise queue-and-notify; a durable work queue with institution-scoped atomic claims, claim tokens, leases, heartbeats, one attempt count with a limit, publishing once and scheduled cleanup of queue data; rollback to the last evaluated model, prompt and tool-definition version that is still available and approved, otherwise queue-and-notify; questions get a final expired outcome at their deadline | A slow or failing provider, or a crashed worker, must not overload the system, lose a question or repeat a write. The thresholds are PROPOSED and set from the Phase 5 tests and the Phase 9 load tests | ACCEPTED 2026-12-02 |
 | D34. Use Vora University, a simulated university, as the institution the platform serves until a real pilot. It is described in the [university profile](university-profile.md); its staff and policies are invented, and it is always labelled as simulated | One consistent setting for the workflows, database, policies and demo, with no private records and no claim about a real institution | ACCEPTED 2026-12-17 |
 | D35. Limit each member of staff to a scope. Module tutors and course leads see only their own modules; student support and registry staff see the whole institution. No scope means no records. The same scope applies to pages, exports and the assistant | Least privilege (BR7): people see only the student records their work needs | ACCEPTED 2026-12-17 |
-| D36. Staff sign in with an institution identifier, a user name and a password. A user name is unique within its institution | Two institutions can use the same user name (D29), and the server knows the institution before it looks for the person | ACCEPTED 2026-12-17 |
+| D36. Staff sign in with a user name and a password on their own institution's sign-in page, which shows its name. There is no institution field, no list of institutions and no choice of department. The server takes the institution identifier from the deployment's settings, or from the web address when one deployment serves several institutions. A user name is unique within its institution | Two institutions can use the same user name (D29), and the server knows the institution before it looks for the person. A question about the institution confuses staff who know only their own, and a list would show who the customers are. The role and the scope come from the account (D35) | ACCEPTED 2026-12-17, changed 2026-12-20 |
 | D37. Limit each export to 50,000 rows at first. A larger export is refused, not cut | A full enrolment export of the dataset fits, because it has 32,593 published enrolments, and one request cannot take an unlimited amount of data | ACCEPTED 2026-12-17 |
 | D38. Use the shared Vora logo and theme, with light, dark and system modes, as set out in the [UI plan](ui-plan.md#theme-and-logo) | Vora products look like one family | ACCEPTED 2026-12-17 |
 | D39. Build the front end as a React single-page application with Vite, managed with npm and a committed `package-lock.json`, on Node.js 26 LTS for build and test only. TypeScript stays on 6.0 until `typescript-eslint` supports TypeScript 7. The choices and the options not taken are in the [UI plan](ui-plan.md#tooling) | One production runtime, with sessions kept in FastAPI; npm ships with Node.js, so no other tool is needed; Node.js 26 has support until April 2029 | ACCEPTED 2026-12-18 |
 | D40. Use PostgreSQL 18, not 19. Local development runs the `pgvector/pgvector:0.8.7-pg18` image, pinned by digest | The planned production service, Amazon RDS (D24), offers PostgreSQL 18 for production, and 19 only in its preview environment, where a database is deleted after at most 60 days. The PostgreSQL project supports 18 until November 2030. pgvector 0.8.7 fixes a security flaw in index builds. The plain `postgres` image is simpler but has no pgvector, and an image built here would need its own upkeep. RDS may offer an older pgvector than 0.8.7, so its version is checked in Phase 4 | ACCEPTED 2026-12-19 |
 | D41. Use psycopg 3 as the PostgreSQL driver, with `psycopg_pool` for the connection pool and the ready-built `psycopg-binary` package | LangGraph's PostgreSQL checkpointer (D19) uses psycopg 3 too, so one driver is enough; asyncpg would be a second one. The ready-built package needs no compiler, but holds its own copy of the PostgreSQL client library, so security fixes come through package updates. Linking to the system library is compared again for the container image in Phase 4 | ACCEPTED 2026-12-20 |
 | D42. Change the database schema with Alembic, with each migration written in SQL | Alembic keeps the order and the current revision, and runs the steps in a transaction. It adds SQLAlchemy, which only the migrations use. Plain SQL files with an own runner are simpler and need no package, but need own code for ordering and recovery | ACCEPTED 2026-12-20 |
-| D43. Create the database roles with a set-up script and not with a migration. Migrations only give rights to roles that exist | A role belongs to the whole PostgreSQL server, so a migration that creates one fails on the second database of the same server. A migration would be simpler with one database, but the tests need their own. How the roles are created on AWS is decided in Phase 4 | PROPOSED |
+| D43. Create the database roles with a set-up script and not with a migration. Migrations only give rights to roles that exist | A role belongs to the whole PostgreSQL server, so a migration that creates one fails on the second database of the same server. A migration would be simpler with one database, but the tests need their own. How the roles are created on AWS is decided in Phase 4 | ACCEPTED 2026-12-20 |
+| D44. The functions that run before the institution is known belong to one role that cannot sign in. It passes forced row security through policies for that role only, and can read only the columns the functions need | `BYPASSRLS` would be simpler, with one role setting and no policies, but it would open every table that the role can ever read. The policies open only active institutions, active accounts and sessions that have not ended. The policy of the institution does not apply to this role | ACCEPTED 2026-12-20 |
+| D45. An institution registers itself on the web, and a person at the platform operator approves it before it exists (W18). Its first administrator then invites the other staff, each with a role, a department and access (W16). An invitation holds a one-time set-up code, and each person chooses their own password | Adding every institution by hand does not scale. A verified email address alone does not prove that someone may act for a university, so a person checks it. Adding institutions by hand is simpler and stays in use until registration is built, after v1.0.0 | ACCEPTED 2026-12-20 |
 
 ## Target architecture
 
@@ -348,7 +350,7 @@ Rules that make the approval path safe to repeat:
 
 ## Database roles
 
-The schema owner, the migration identity and the web runtime exist for local development (D43): `vora_aip_owner`, `vora_aip_migrator` and `vora_aip_web`. The other roles are PROPOSED.
+The schema owner, the migration identity, the owner of the sign-in and session functions and the web runtime exist for local development (D43, D44): `vora_aip_owner`, `vora_aip_migrator`, `vora_aip_lookup` and `vora_aip_web`. The other roles are PROPOSED.
 
 | Role | Access |
 |---|---|
@@ -373,7 +375,7 @@ PROPOSED (D29). Row security returns nothing until an institution is set, so eve
 - the sign-in function takes an institution identifier and returns only the key of that active institution (D36)
 - the session function takes a session hash and returns only the institution and staff keys of that session
 
-The sign-in and session functions are PROPOSED until approved in the Phase 2 issue that builds them. The caller, the input, the result and the safety rules of each are in the [system design](system-design.md#database-context).
+The sign-in and session functions are built in migration `0003` (D44). No route calls them yet. The caller, the input, the result and the safety rules of each are in the [system design](system-design.md#database-context).
 
 Job payloads and every table holding institution data are otherwise read only after the institution is set:
 
@@ -671,6 +673,7 @@ Status terms follow [core §8.1](governance/governance-core.md#81-status-terms).
 | Database connection: settings, pool with limits, and `GET /ready` | CI validated (Phase 2) for the unit tests with a stand-in for the pool: [run 50548801268](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50548801268). The behaviour with a real database is Locally validated on 2026-12-20: the database checks in the [adoption record](planning/framework-adoption.md#verification). CI does not run them (D9) |
 | Alembic migrations: the first one creates an empty schema | Locally validated (Phase 2) on 2026-12-20: the same checks. CI checks the generated SQL only |
 | Database roles, and the tables for institutions, faculties and staff with row-level security | Locally validated (Phase 2) on 2026-12-20: the database checks in the [adoption record](planning/framework-adoption.md#verification). CI does not run them (D9) |
+| Set-up codes and sessions, with the sign-in and session functions | Locally validated (Phase 2) on 2026-12-20: the database checks in the [adoption record](planning/framework-adoption.md#verification). CI does not run them (D9) |
 | Other database tables and roles, and the import | Target design (Phase 2) |
 | FastAPI service: creation from validated settings, and the health check | CI validated (Phase 1) by tests in the same process: [run 50470609384](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50470609384). The start of the real server was checked locally only |
 | FastAPI service: every other route | Target design (from Phase 2) |
@@ -704,7 +707,7 @@ PROPOSED. These rules guide the PostgreSQL schema, the FastAPI service and the u
 - **Related changes together.** A new student, the first enrolment and its registration are saved in one transaction.
 - **Stale edits.** An edit states the version it was based on and is refused if the record has changed since.
 - **Deletes.** Only administrators delete. They first see how many rows will go. The transaction locks in a fixed order, counts again, deletes, refreshes the affected summaries and then commits. If the counts changed or a step fails, nothing is deleted. A deadlock or lock timeout is retried a limited number of times.
-- **Sessions.** Session checks and sign-out lock the same row, so no new request is admitted after sign-out commits. A session ends 8 hours after sign-in, or after 30 minutes without use. The cookie holds only a random 256-bit ID, and the database stores its hash.
+- **Sessions.** Session checks and sign-out lock the same row, so no new request is admitted after sign-out commits. A session ends 8 hours after sign-in, or after 30 minutes without use. The database checks these limits, sets the time of the last use itself, and refuses any change to a session that is over, except to end an expired one. The cookie holds only a random 256-bit ID, and the database stores its hash.
 
 **Security and audit**
 
@@ -763,6 +766,16 @@ The release itself follows [core §5.5](governance/governance-core.md#55-release
 ## Roadmap
 
 Each phase becomes one or more GitHub issues. A phase starts when the one before it is merged into `dev` and its checks, including its [engineering criteria](planning/engineering-requirements.md#criteria), are recorded. Work reaches AWS only through a release from `dev` to `main`.
+
+**Next issues in Phase 2,** in this order:
+
+1. Set-up codes, sessions and the sign-in and session functions (issue #28).
+2. The audit table, because every sign-in is recorded.
+3. Password hashing and the sign-in routes (D36, W1).
+4. Role-based access control (RBAC): the permissions of each role, checked on the server for every request, with account management and staff invitations (W16). The administrator passes the invitation on; the platform sends no email yet.
+5. The modules table and staff access, which adds the scope of each person (D35).
+
+Registration of an institution (W18) and invitations by email come after v1.0.0, in issues of their own, because the first release serves one institution (D31) and they need an email service. Until then, a maintenance command adds an institution and its first administrator.
 
 **First assistant release.** Phases 5 to 7 are separate milestones merged into `dev`, but nothing is deployed until v1.0.0, which is the first release of the assistant: it answers data and policy questions (D1) and includes the first approved write (D31, D32; see [MVP and first release](#mvp-and-first-release)).
 

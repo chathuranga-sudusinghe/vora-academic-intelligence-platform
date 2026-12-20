@@ -65,6 +65,7 @@ The server checks the role and scope on every request. A hidden button is never 
 | W15 | Review at-risk insights | Student support | BR11, BR24 | 8 |
 | W16 | Manage staff accounts and access | Administrator | BR6, BR7, D35 | 2 and 3; policy reviewers in 6 |
 | W17 | Browse modules and presentations | Staff | BR7, BR22 | 2 and 3 |
+| W18 | Register an institution | Authorized person of the institution, and the platform operator | BR6, BR7, BR22, D45 | After v1.0.0 |
 
 ```mermaid
 flowchart LR
@@ -104,8 +105,8 @@ flowchart LR
 
 ### W1. Sign in and sign out
 
-1. The staff member enters the institution identifier, the user name and the password (decision D36). The identifier is already filled in when the deployment's settings provide it.
-2. The server finds the institution, checks the name and password within it, starts a new session and records the sign-in.
+1. The staff member opens the sign-in page of their institution. It shows the institution's name and asks for the user name and the password only (decision D36).
+2. The server takes the institution from the deployment's settings or from the web address, checks the name and password within it, starts a new session and records the sign-in.
 3. The session ends at sign-out, after 8 hours, or after 30 minutes without use.
 
 **Refused:** an unknown institution, a wrong name, a wrong password, a password not set yet and an inactive account all give the same message. Repeated failures are slowed down, whether or not the account exists. An inactive account cannot sign in, and deactivating an account ends its sessions.
@@ -235,11 +236,15 @@ The audit trail is written from Phase 2. Its screen comes with the `auditor` rol
 
 Only an administrator with whole-university scope can do this.
 
-**Create an account**
+The first administrator comes from the registration of the institution (W18). Until that is built, a maintenance command adds the institution and its first administrator (see below).
 
-1. The administrator enters the user name, the full name and the role.
-2. The server creates the account with no password and no access. It shows a single-use set-up code once.
-3. The administrator gives the code to the person, who uses it to choose a password and then signs in. The code works once and expires after a set time.
+**Invite a member of staff**
+
+1. The administrator enters the user name, the full name, the role and the department, and the access: the whole institution or certain modules.
+2. The server creates the account without a password, and an invitation. The invitation holds the address of the institution's sign-in page, the user name and a one-time set-up code. It is shown once.
+3. The administrator gives the invitation to the person. After v1.0.0 the platform can also send it by email.
+4. The person opens the address, enters the user name and the code, and chooses a password that nobody else knows. The code works once and for 24 hours at most. It cannot be used to sign in.
+5. The person signs in and sees only what their role and access allow.
 
 **Give access**
 
@@ -279,6 +284,22 @@ Every step is audited in the same transaction. Access that ends on its end date 
 
 Each ends when that person sets a password. The command uses its own database role, takes the same institution lock and writes its own audit event. No web route can skip the rule.
 
+### W18. Register an institution
+
+Decision D45. Built after v1.0.0.
+
+1. An authorized person of the institution opens the registration page and enters the institution's name, the wanted web address, their own name and their official email address.
+2. The server sends a message to that address. The application goes on only after the person confirms it.
+3. The platform operator checks that the institution exists and that this person may act for it, then approves or refuses the application. No automatic rule can approve one.
+4. On approval, the server creates the institution and the account of that person as its first administrator, in one transaction, and sends them an invitation as in W16.
+5. The first administrator adds the departments and invites the other staff.
+
+Until the approval there is only an application: no institution, no account and no access. The first sign-in of the authorized person is therefore possible only after a person has checked them, and only with the one-time code sent to the confirmed address. The decision records who decided, when and why, and applies to exactly the application that was shown. If the application changes, it needs a new decision.
+
+**Refused:** a web address that is already taken, an email address that was not confirmed, a second decision on the same application, and repeated applications from one source. The page does not say which institutions use the platform.
+
+Registration gives no right to use real data. No institutional data is used before the Phase 9 pilot gate, so a registered institution works with simulated data until then.
+
 ### W14. Try the public demo
 
 1. A visitor chooses **Demo**, passes a bot check and starts a short session without an account.
@@ -316,6 +337,8 @@ These are the starting points for the data questions in the Phase 5 question set
 | May the person who asked for a change approve it? | No: two people | Phase 7 |
 | Who confirms a provisional mark, and when? | An administrator, for a whole assessment at once. Imported marks stay `not stated in source` | Phase 2 schema |
 | Who approves a result correction? | An administrator first. Add course leads later if needed | Phase 7 |
-| How does a set-up code reach the person? | The administrator gives it in person or through the institution's own channel. The platform sends no email in v1.0.0 | Phase 2 sign-in |
+| How does a set-up code reach the person? | The administrator gives the invitation in person or through the institution's own channel. Email comes with W18 | Phase 2 sign-in |
+| What is a department: a faculty, or a level below it? | A faculty, the table that exists now, until an institution needs both | Phase 2 invitations |
+| Which service sends email, and what does it cost? | Chosen with a decision of its own | W18 |
 | Which time zone decides the first and last day of access? | The institution's, stored with the institution | The `staff_access` migration |
 | Who reads the audit trail before the `auditor` role exists? | Chathuranga Sudusinghe, directly in the database through the audit reviewer role | Phase 2 |

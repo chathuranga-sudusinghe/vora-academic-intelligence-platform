@@ -2,7 +2,7 @@
 
 This document states what the PostgreSQL database of Vora Academic Intelligence Platform (Vora AIP) must store, protect and prove. It is written before the schema, so that Phase 2 can be built and checked against it. The ideas it takes from real universities and education standards are in the [university data practices](university-data-practices.md). The institution is [Vora University](university-profile.md), which is simulated, and the uses of the data are in the [workflows](workflows.md).
 
-Status: PROPOSED, except for `institutions`, `faculties` and `staff`, which the migration `0002` creates. The other table and column names are the intended ones, and the migrations fix them. The general [application design rules](project-plan.md#application-design-rules) and [database roles](project-plan.md#database-roles) are in the project plan and apply here.
+Status: PROPOSED, except for `institutions`, `faculties` and `staff`, which the migration `0002` creates, and `staff_setup_codes` and `staff_sessions`, which the migration `0003` creates. The other table and column names are the intended ones, and the migrations fix them. The general [application design rules](project-plan.md#application-design-rules) and [database roles](project-plan.md#database-roles) are in the project plan and apply here.
 
 ## Contents
 
@@ -90,11 +90,11 @@ Every table that holds institution data also has `institution_id`. It is not rep
 
 | Table | One row is | Main columns | Source |
 |---|---|---|---|
-| `institutions` | One institution | `identifier` (used at sign-in), `name`, `time_zone`, `is_simulated`, `is_active` | Project |
+| `institutions` | One institution | `identifier` (the server uses it at sign-in), `name`, `time_zone`, `is_simulated`, `is_active` | Project |
 | `faculties` | One faculty | `name` | Project |
 | `staff` | One staff account | `username`, `password_hash` (empty until the person sets one), `full_name`, `role`, `is_active`, `row_version` | Project |
 | `staff_access` | One scope given to one person | `staff_id`, `scope_type` (institution or module), the module where it applies, the start and end of the period, `ended_at` when it is ended or cancelled early, and `row_version` | Project |
-| `staff_setup_codes` | One single-use code to set a password | `staff_id`, `code_hash`, `created_by`, `expires_at`, `used_at`, `cancelled_at` | Project |
+| `staff_setup_codes` | One single-use code to set a password | `staff_id`, `code_hash`, `created_by`, `created_at`, `expires_at`, `used_at`, `cancelled_at`. An account has one open code at most. The database refuses a code that lasts longer than 24 hours, and any change to a used or cancelled one | Project |
 | `staff_sessions` | One signed-in browser | `session_hash`, `staff_id`, `signed_in_at`, `last_seen_at`, `ended_at` | Project |
 
 ### Courses
@@ -303,8 +303,8 @@ The dataset's publication describes 22 presentations, 32,593 enrolments and 10,6
 
 ## Build order
 
-1. Roles, institutions, faculties, staff, access and sessions, with row security from the first table. A staff role is a checked column until a role needs its own settings.
-2. Reference lists, courses, students, enrolments and results.
+1. Roles, institutions, faculties, staff, set-up codes and sessions, with row security from the first table. A staff role is a checked column until a role needs its own settings.
+2. Reference lists, courses, staff access (a module scope links to a module), students, enrolments and results.
 3. Activity records and derived tables.
 4. Audit events, import runs and idempotency keys.
 5. Reporting views and their grants.

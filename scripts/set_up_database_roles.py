@@ -32,6 +32,7 @@ logger = structlog.stdlib.get_logger("vora_aip.scripts.set_up_database_roles")
 OWNER = "vora_aip_owner"
 MIGRATOR = "vora_aip_migrator"
 WEB = "vora_aip_web"
+LOOKUP = "vora_aip_lookup"
 
 DATABASES = ("vora_aip", "vora_aip_test")
 LOCAL_HOSTS = ("127.0.0.1", "localhost", "::1")
@@ -53,25 +54,40 @@ UNEXPECTED: dict[str, LiteralString] = {
             SELECT FROM pg_auth_members
             WHERE (member::regrole::text = ANY(%(roles)s) OR roleid::regrole::text = ANY(%(roles)s))
                 AND NOT (
-                    roleid = 'vora_aip_owner'::regrole AND member = 'vora_aip_migrator'::regrole
+                    (roleid::regrole::text, member::regrole::text) IN (
+                        ('vora_aip_owner', 'vora_aip_migrator'),
+                        ('vora_aip_lookup', 'vora_aip_owner')
+                    )
                     AND set_option AND NOT inherit_option AND NOT admin_option
                 )
         )
     """,
-    # This catalog covers the objects of every database of the server.
+    # This catalog covers the objects of every database of the server. The lookup role owns
+    # the two functions of the migrations and nothing else.
     "ownership": """
         SELECT EXISTS (
-            SELECT FROM pg_shdepend
+            SELECT 1 FROM pg_shdepend
             WHERE refclassid = 'pg_authid'::regclass AND deptype = 'o'
-                AND refobjid::regrole::text = ANY(%(logins)s)
+                AND (
+                    refobjid::regrole::text = ANY(%(logins)s)
+                    OR refobjid = 'vora_aip_lookup'::regrole AND classid <> 'pg_proc'::regclass
+                )
+            UNION ALL
+            SELECT 1 FROM pg_proc
+            WHERE proowner = 'vora_aip_lookup'::regrole
+                AND (pronamespace::regnamespace::text, proname, oidvectortypes(proargtypes))
+                    NOT IN (
+                        ('vora_aip', 'find_active_institution', 'text'),
+                        ('vora_aip', 'find_session', 'bytea')
+                    )
         )
     """,
     "right_to_create": """
         SELECT EXISTS (
-            SELECT FROM unnest(%(logins)s::name[]) AS login
-            WHERE has_database_privilege(login, current_database()::text, 'CREATE, TEMPORARY')
+            SELECT FROM unnest(%(no_create)s::name[]) AS role
+            WHERE has_database_privilege(role, current_database()::text, 'CREATE, TEMPORARY')
                 OR EXISTS (
-                    SELECT FROM pg_namespace WHERE has_schema_privilege(login, oid, 'CREATE')
+                    SELECT FROM pg_namespace WHERE has_schema_privilege(role, oid, 'CREATE')
                 )
         )
     """,
@@ -128,11 +144,13 @@ def set_role(connection: psycopg.Connection, name: str, password: str | None) ->
 
 def set_rights(connection: psycopg.Connection, database: str) -> None:
     """Give the roles their rights on this database, and take the default ones from everyone."""
-    owner, migrator, web = map(sql.Identifier, (OWNER, MIGRATOR, WEB))
+    owner, migrator, web, lookup = map(sql.Identifier, (OWNER, MIGRATOR, WEB, LOOKUP))
     name = sql.Identifier(database)
     for statement in (
         # The migration login works as the owner only after it asks for it.
         sql.SQL("GRANT {} TO {} WITH INHERIT FALSE, SET TRUE, ADMIN FALSE").format(owner, migrator),
+        # A migration gives the functions that run before the institution is known to this role.
+        sql.SQL("GRANT {} TO {} WITH INHERIT FALSE, SET TRUE, ADMIN FALSE").format(lookup, owner),
         sql.SQL("REVOKE ALL ON DATABASE {} FROM PUBLIC").format(name),
         sql.SQL("GRANT CONNECT ON DATABASE {} TO {}, {}").format(name, migrator, web),
         sql.SQL("GRANT CREATE ON DATABASE {} TO {}").format(name, owner),
@@ -150,7 +168,11 @@ def set_rights(connection: psycopg.Connection, database: str) -> None:
 
 def find_unexpected_rights(connection: psycopg.Connection) -> list[str]:
     """Return the kinds of rights that the roles have and should not have."""
-    names = {"roles": [OWNER, MIGRATOR, WEB], "logins": [MIGRATOR, WEB]}
+    names = {
+        "roles": [OWNER, MIGRATOR, WEB, LOOKUP],
+        "logins": [MIGRATOR, WEB],
+        "no_create": [MIGRATOR, WEB, LOOKUP],
+    }
     return [
         kind
         for kind, query in UNEXPECTED.items()
@@ -182,6 +204,7 @@ def main() -> int:
     try:
         with psycopg.connect(**parameters) as connection:
             set_role(connection, OWNER, None)
+            set_role(connection, LOOKUP, None)
             set_role(connection, MIGRATOR, migration.migration_password.get_secret_value())
             set_role(connection, WEB, settings.database_password.get_secret_value())
             set_rights(connection, settings.database_name)

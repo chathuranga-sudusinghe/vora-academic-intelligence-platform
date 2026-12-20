@@ -45,7 +45,20 @@ def test_the_rights_of_the_script_and_the_migrations_are_expected(
         ("GRANT vora_aip_owner TO vora_aip_web", "membership"),
         ("GRANT pg_read_all_data TO vora_aip_web", "membership"),
         ("GRANT vora_aip_web TO vora_aip_migrator", "membership"),
+        ("GRANT vora_aip_lookup TO vora_aip_web", "membership"),
         ("ALTER TABLE vora_aip.staff OWNER TO vora_aip_web", "ownership"),
+        ("ALTER TABLE vora_aip.staff OWNER TO vora_aip_lookup", "ownership"),
+        (
+            "CREATE FUNCTION vora_aip.invented() RETURNS integer LANGUAGE sql AS 'SELECT 1';"
+            " ALTER FUNCTION vora_aip.invented() OWNER TO vora_aip_lookup",
+            "ownership",
+        ),
+        (
+            "CREATE FUNCTION vora_aip.find_session(text) RETURNS integer LANGUAGE sql"
+            " AS 'SELECT 1'; ALTER FUNCTION vora_aip.find_session(text) OWNER TO vora_aip_lookup",
+            "ownership",
+        ),
+        ("GRANT CREATE ON SCHEMA vora_aip TO vora_aip_lookup", "right_to_create"),
         ("GRANT CREATE ON SCHEMA vora_aip TO vora_aip_web", "right_to_create"),
         ("GRANT TEMPORARY ON DATABASE vora_aip_test TO vora_aip_web", "right_to_create"),
         (

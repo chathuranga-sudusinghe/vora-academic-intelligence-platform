@@ -94,7 +94,10 @@ def owner(migration_settings: MigrationSettings) -> Iterator[psycopg.Connection]
 
 @pytest.fixture
 def institutions(owner: psycopg.Connection, alembic: Config) -> tuple[int, int]:
-    """Create the tables, and two invented institutions with one faculty and one account each."""
+    """Create the tables, and two invented institutions.
+
+    Each has one faculty, one account, one open set-up code and one session.
+    """
     command.upgrade(alembic, "head")
     for key in (1, 2):
         # Row-level security applies to the owner too, so it sets the institution first.
@@ -113,5 +116,17 @@ def institutions(owner: psycopg.Connection, alembic: Config) -> tuple[int, int]:
             "INSERT INTO vora_aip.staff (institution_id, username, full_name, role)"
             " VALUES (%s, 'invented.user', 'Invented User', 'staff')",
             (key,),
+        )
+        owner.execute(
+            "INSERT INTO vora_aip.staff_setup_codes"
+            " (institution_id, staff_id, code_hash, expires_at)"
+            " SELECT institution_id, staff_id, sha256(%s), now() + interval '1 day'"
+            " FROM vora_aip.staff",
+            (f"invented-code-{key}".encode(),),
+        )
+        owner.execute(
+            "INSERT INTO vora_aip.staff_sessions (institution_id, staff_id, session_hash)"
+            " SELECT institution_id, staff_id, sha256(%s) FROM vora_aip.staff",
+            (f"invented-session-{key}".encode(),),
         )
     return 1, 2

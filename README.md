@@ -26,7 +26,7 @@ It addresses a working hypothesis: early signs that a student needs help often s
 
 | State | Scope |
 | --- | --- |
-| In this repository | Python project setup, a settings module, structured logging, a minimal FastAPI service with a health check and a database readiness check, database migrations with the tables for institutions, faculties and staff accounts, kept apart by row-level security, a TypeScript front-end project with one plain page, their tests, a Docker Compose file for a local PostgreSQL database, a script that creates its roles, a CI workflow that runs the checks and scans the dependencies, and a Dependabot configuration. Requirements, decisions, university profile, workflows, database requirements, system design, roadmap, engineering requirements, standards baseline, governance procedures and license. |
+| In this repository | Python project setup, a settings module, structured logging, a minimal FastAPI service with a health check and a database readiness check, database migrations with the tables for institutions, faculties, staff accounts and sessions, kept apart by row-level security, a TypeScript front-end project with one plain page, their tests, a Docker Compose file for a local PostgreSQL database, a script that creates its roles, a CI workflow that runs the checks and scans the dependencies, and a Dependabot configuration. Requirements, decisions, university profile, workflows, database requirements, system design, roadmap, engineering requirements, standards baseline, governance procedures and license. |
 | Next | Phase 2: the other tables, sign-in and the records API. |
 | Planned for `v1.0.0` | PostgreSQL database, FastAPI service, TypeScript user interface, read-only assistant, policy answers with citations, one approved write with human review, public demo, and the first AWS deployment. |
 | After `v1.0.0` | At-risk insights and readiness for an institutional pilot. |
@@ -246,7 +246,7 @@ docker compose down --volumes
 
 ### Create the database roles
 
-Neither the service nor the migrations use the superuser, because row-level security does not apply to it. Create their roles once, and again after a reset:
+Neither the service nor the migrations use the superuser, because row-level security does not apply to it. Create their roles once, again after a reset, and again when a new version adds a role:
 
 ```bash
 python scripts/set_up_database_roles.py
@@ -256,11 +256,12 @@ python scripts/set_up_database_roles.py
 | --- | --- | --- |
 | `vora_aip_owner` | No | Owns the schema and the tables |
 | `vora_aip_migrator` | Yes | Runs the migrations, working as the owner |
+| `vora_aip_lookup` | No | Owns the two functions that find an institution or a session before the institution is known, and reads only the columns they need |
 | `vora_aip_web` | Yes | The service. It reads and writes only what the migrations allow, within one institution |
 
 The script signs in as `postgres` with `POSTGRES_PASSWORD`. Running it again is safe, and puts a changed password from `.env` into the database. It accepts only the databases `vora_aip` and `vora_aip_test` on this machine, and never the environment `production`.
 
-At the end it looks for rights that it never gives, such as a role that owns a table or belongs to another role. If it finds one, it changes nothing and logs `database_roles_have_unexpected_rights` with the kind. Such a right comes from a change by hand: take it back, or reset the database. The rights on single tables come from the migrations, and the script does not check them.
+At the end it looks for rights that it never gives, such as a login that owns a table or belongs to another role. If it finds one, it changes nothing and logs `database_roles_have_unexpected_rights` with the kind. Such a right comes from a change by hand: take it back, or reset the database. The rights on single tables come from the migrations, and the script does not check them.
 
 The service refuses a login that can bypass row-level security or take another role. `/ready` then stays at 503, and the log says `database_login_not_restricted`.
 
@@ -278,7 +279,7 @@ Apply every migration that has not run yet:
 alembic upgrade head
 ```
 
-The database roles must exist first. The first migration creates the schema `vora_aip`, and the second the tables for institutions, faculties and staff. Alembic keeps the current revision in the table `public.alembic_version`. To go one step back, use `downgrade -1` in place of `upgrade head`. **A step back from a migration that created tables deletes them with their rows.** Run one migration command at a time: nothing stops two from running together.
+The database roles must exist first. The first migration creates the schema `vora_aip`, the second the tables for institutions, faculties and staff, and the third the tables for set-up codes and sessions with their two functions. Alembic keeps the current revision in the table `public.alembic_version`. To go one step back, use `downgrade -1` in place of `upgrade head`. **A step back from a migration that created tables deletes them with their rows.** Run one migration command at a time: nothing stops two from running together.
 
 ### Run the database tests
 
@@ -334,7 +335,7 @@ The page is at `http://127.0.0.1:4173/`. Press Ctrl+C to stop it. It is not serv
 ## Current limitations
 
 - The application features, database, user interface screens, assistant, approval workflow and public demo are planned, not built.
-- The database has only the tables for institutions, faculties and staff accounts, without data. No route uses them yet.
+- The database has only the tables for institutions, faculties, staff accounts, set-up codes and sessions, without data. No route uses them yet.
 - There is no container image of the application and no cloud deployment.
 - The dependency scan finds only published vulnerabilities in the locked packages. It does not cover uv, Node.js or npm themselves, and `uv audit` is still a preview feature.
 - Performance, reliability and security targets are proposed and have not been measured.

@@ -136,7 +136,7 @@ Vora AIP uses the shared Vora look (decision D38): the Vora V logo, a teal accen
 
 The public demo (decision D15, [project plan](project-plan.md#public-demo)) shapes the front end:
 
-- The sign-in page has three fields: institution identifier, user name and password (D36). The identifier is already filled in when the deployment's settings provide it.
+- The sign-in page shows the institution's name and has two fields: user name and password (D36). It has no institution field, no list of institutions and no choice of department.
 - It also has a **Demo** button next to the sign-in form. It starts an anonymous demo session after the bot check.
 - Every demo screen shows a banner: "Demo: Vora University is simulated and its data is invented", with a link to sign in.
 - The demo uses the same screens as the full system, in demo mode, so a visitor sees the real product rather than a mock-up. Screens that need a real account, such as staff management, are hidden, and their API routes refuse demo sessions.
