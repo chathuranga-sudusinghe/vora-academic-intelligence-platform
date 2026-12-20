@@ -17,7 +17,14 @@ from vora_aip.config import Settings
 from vora_aip.db.pool import connection_parameters, create_pool
 from vora_aip.db.transactions import institution_transaction
 
-TABLES = ["institutions", "faculties", "staff", "staff_setup_codes", "staff_sessions"]
+TABLES = [
+    "institutions",
+    "faculties",
+    "staff",
+    "staff_setup_codes",
+    "staff_sessions",
+    "sign_in_attempts",
+]
 
 
 @pytest.fixture
@@ -260,6 +267,8 @@ def test_a_replaced_connection_works_the_same_way(
         "UPDATE vora_aip.staff_setup_codes SET expires_at = 'infinity'",
         "UPDATE vora_aip.staff_sessions SET signed_in_at = now()",
         "UPDATE vora_aip.staff_sessions SET staff_id = 2",
+        "UPDATE vora_aip.sign_in_attempts SET institution_id = 2",
+        "UPDATE vora_aip.sign_in_attempts SET subject_hash = sha256('other')",
     ],
 )
 def test_the_service_has_no_other_rights(web: psycopg.Connection, statement: str) -> None:

@@ -21,6 +21,8 @@ DATABASE = {
     "database_name": "invented_name",
     "database_user": "invented_user",
     "database_password": "invented-password",
+    "institution_identifier": "invented-institution",
+    "trusted_origin": "https://invented.example",
 }
 REQUIRED_DATABASE_VARIABLES = [f"VORA_AIP_{name.upper()}" for name in DATABASE]
 
@@ -84,6 +86,48 @@ def test_database_settings_are_required(monkeypatch: pytest.MonkeyPatch, name: s
         load_settings()
 
 
+@pytest.mark.parametrize("value", ["", "Invented", "invented_name", "-invented", "a" * 64])
+def test_a_bad_institution_identifier_is_refused(
+    monkeypatch: pytest.MonkeyPatch, value: str
+) -> None:
+    monkeypatch.setenv("VORA_AIP_ENVIRONMENT", "local")
+    monkeypatch.setenv("VORA_AIP_INSTITUTION_IDENTIFIER", value)
+
+    with pytest.raises(SettingsError, match="VORA_AIP_INSTITUTION_IDENTIFIER"):
+        load_settings()
+
+
+@pytest.mark.parametrize(
+    ("environment", "value"),
+    [
+        ("local", ""),
+        ("local", "null"),
+        ("local", "*"),
+        ("local", "invented.example"),
+        ("local", "https://invented.example/"),
+        ("local", "https://Invented.example"),
+        ("production", "http://invented.example"),
+        ("local", "https://invented.example:443"),
+        ("local", "http://127.0.0.1:80"),
+    ],
+)
+def test_a_bad_trusted_origin_is_refused(
+    monkeypatch: pytest.MonkeyPatch, environment: str, value: str
+) -> None:
+    monkeypatch.setenv("VORA_AIP_ENVIRONMENT", environment)
+    monkeypatch.setenv("VORA_AIP_TRUSTED_ORIGIN", value)
+
+    with pytest.raises(SettingsError, match="VORA_AIP_TRUSTED_ORIGIN"):
+        load_settings()
+
+
+def test_a_local_origin_needs_no_https(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("VORA_AIP_ENVIRONMENT", "local")
+    monkeypatch.setenv("VORA_AIP_TRUSTED_ORIGIN", "http://127.0.0.1:8000")
+
+    assert load_settings().trusted_origin == "http://127.0.0.1:8000"
+
+
 def test_the_migrations_need_their_own_login(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("VORA_AIP_ENVIRONMENT", "local")
 
@@ -107,6 +151,8 @@ def test_each_program_takes_only_its_own_settings_from_the_file(
         "VORA_AIP_DATABASE_NAME=invented_name\n"
         "VORA_AIP_DATABASE_USER=invented_web\n"
         "VORA_AIP_DATABASE_PASSWORD=invented-web\n"
+        "VORA_AIP_INSTITUTION_IDENTIFIER=invented-institution\n"
+        "VORA_AIP_TRUSTED_ORIGIN=https://invented.example\n"
         "VORA_AIP_MIGRATION_USER=invented_migrator\n"
         "VORA_AIP_MIGRATION_PASSWORD=invented-migrator\n"
     )

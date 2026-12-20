@@ -126,6 +126,20 @@ def test_the_fourth_migration_creates_and_removes_its_objects(
         assert state(owner) == before
 
 
+def test_the_fifth_migration_creates_and_removes_its_table(
+    owner: psycopg.Connection, alembic: Config
+) -> None:
+    command.upgrade(alembic, "0004")
+    before = state(owner)
+    for _ in range(2):
+        command.upgrade(alembic, "0005")
+        _, tables, policies, _ = state(owner)
+        assert set(tables) - set(before[1]) == {"sign_in_attempts"}
+        assert policies == before[2] + 1
+        command.downgrade(alembic, "0004")
+        assert state(owner) == before
+
+
 def test_a_step_back_never_deletes_a_table(owner: psycopg.Connection, alembic: Config) -> None:
     command.upgrade(alembic, "0001")
     owner.execute("CREATE TABLE vora_aip.invented (id integer)")

@@ -8,7 +8,7 @@ import logging
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import Field, SecretStr, ValidationError
+from pydantic import Field, SecretStr, ValidationError, ValidationInfo, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Only the programs that a person starts by hand use this file. Tests never do by default.
@@ -53,9 +53,25 @@ class Settings(CommonSettings):
     database_user: RequiredText
     database_password: SecretStr = Field(min_length=1)
 
+    # The institution of the sign-in page, until one deployment serves several (D36).
+    institution_identifier: str = Field(max_length=63, pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
+    # Scheme, host and port, exactly as a browser sends them in the Origin header.
+    trusted_origin: str = Field(pattern=r"^https?://[a-z0-9.-]+(:[0-9]{1,5})?$")
+
     # Starting limits for one process. They are tuned from measurements later (D10).
     database_pool_max_size: int = Field(default=5, ge=1, le=50)
     database_statement_timeout_ms: int = Field(default=5000, ge=100, le=60000)
+
+    @field_validator("trusted_origin")
+    @classmethod
+    def _check_origin(cls, value: str, info: ValidationInfo) -> str:
+        if info.data.get("environment") == "production" and not value.startswith("https://"):
+            raise ValueError("must start with https:// in production")
+        if value.startswith("https://") and value.endswith(":443"):
+            raise ValueError("must leave out the port 443, as browsers do")
+        if value.startswith("http://") and value.endswith(":80"):
+            raise ValueError("must leave out the port 80, as browsers do")
+        return value
 
 
 class MigrationSettings(CommonSettings):

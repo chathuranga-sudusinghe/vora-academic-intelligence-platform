@@ -109,7 +109,7 @@ flowchart LR
 2. The server takes the institution from the deployment's settings or from the web address, checks the name and password within it, starts a new session and records the sign-in.
 3. The session ends at sign-out, after 8 hours, or after 30 minutes without use.
 
-**Refused:** an unknown institution, a wrong name, a wrong password, a password not set yet and an inactive account all give the same message. Repeated failures are slowed down, whether or not the account exists. An inactive account cannot sign in, and deactivating an account ends its sessions.
+**Refused:** an unknown institution, a wrong name, a wrong password, a password not set yet and an inactive account all give the same message. After 10 failures for one user name, or 100 from one network address, within 15 minutes, sign-in is refused until those 15 minutes are over, whether or not the account exists (D48). Open sessions continue. An inactive account cannot sign in, and deactivating an account ends its sessions.
 
 ### W2. Find a student
 
@@ -230,7 +230,7 @@ Example: a tutor finds that a score of 58 was entered as 85.
 1. The auditor filters by person, record, event or time.
 2. The trail shows who did what, when, and the outcome. It shows the fields that changed, not their values.
 
-The audit trail is written from Phase 2, starting with the sign-in routes. Its table exists (D46). Its screen comes with the `auditor` role.
+The audit trail is written from Phase 2 (D46). The sign-in routes write its first events. Its screen comes with the `auditor` role.
 
 ### W16. Manage staff accounts and access
 

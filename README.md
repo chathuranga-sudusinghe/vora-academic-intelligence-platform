@@ -5,7 +5,7 @@
   Academic Records · Student Success · Human Oversight
 </p>
 
-Vora Academic Intelligence Platform (Vora AIP) is a staff-facing academic records platform for student success by Chathuranga Sudusinghe. It will run on FastAPI and PostgreSQL with a TypeScript user interface. The project is at an early stage: the Python and TypeScript projects, a minimal FastAPI service that connects to a local PostgreSQL container, and CI are set up, and no application feature is built yet. The planned first release, `v1.0.0`, includes an assistant that answers from governed data and approved policy documents, shows its sources, and changes a record only after an authorized member of staff approves the exact change.
+Vora Academic Intelligence Platform (Vora AIP) is a staff-facing academic records platform for student success by Chathuranga Sudusinghe. It will run on FastAPI and PostgreSQL with a TypeScript user interface. The project is at an early stage: the Python and TypeScript projects, a FastAPI service that connects to a local PostgreSQL container, and CI are set up. The first feature, staff sign-in, has its API routes but no page yet. The planned first release, `v1.0.0`, includes an assistant that answers from governed data and approved policy documents, shows its sources, and changes a record only after an authorized member of staff approves the exact change.
 
 ## Contents
 
@@ -86,13 +86,13 @@ Nothing is deployed. The [CI workflow](.github/workflows/ci.yml) runs the Python
 
 ## Testing and evaluation
 
-The unit tests cover the settings module, the logging, the health and readiness checks, the limits of the connection pool and the SQL of the migrations, and one component test checks that the front-end page shows the product name. They need no network, database or project data. The [integration tests](#run-the-database-tests) run on a separate local PostgreSQL database with invented data.
+The unit tests cover the settings module, the logging, password hashing, the sign-in routes and their errors with the database work replaced, the health and readiness checks, the limits of the connection pool and the SQL of the migrations, and one component test checks that the front-end page shows the product name. They need no network, database or project data. The [integration tests](#run-the-database-tests) run on a separate local PostgreSQL database with invented data.
 
 The planned assistant will be evaluated for retrieval and answer quality on a question set with a sealed held-out part. No assistant evaluation results exist yet. See [retrieval evaluation](docs/rag-plan.md#retrieval-evaluation) and [answer evaluation](docs/rag-plan.md#answer-evaluation).
 
 ## Technology stack and repository layout
 
-**In use:** Python 3.12, FastAPI, Pydantic, psycopg, Alembic, structlog, uv, TypeScript, React, Vite, npm and GitHub Actions. PostgreSQL 18 with pgvector runs in Docker for local development.
+**In use:** Python 3.12, FastAPI, Pydantic, psycopg, Alembic, structlog, argon2-cffi, uv, TypeScript, React, Vite, npm and GitHub Actions. PostgreSQL 18 with pgvector runs in Docker for local development.
 
 **Planned:** LangGraph, the Claude API, Terraform and AWS.
 
@@ -140,6 +140,8 @@ Settings come from environment variables:
 | `VORA_AIP_DATABASE_NAME` | Name of the database | None: it must be set |
 | `VORA_AIP_DATABASE_USER` | Login of the service | None: it must be set |
 | `VORA_AIP_DATABASE_PASSWORD` | Password of that login | None: it must be set |
+| `VORA_AIP_INSTITUTION_IDENTIFIER` | Identifier of the institution that this deployment serves, such as `vora-university` | None: it must be set |
+| `VORA_AIP_TRUSTED_ORIGIN` | The address of the pages, with scheme, host and port. It needs `https` in `production` | None: it must be set |
 | `VORA_AIP_MIGRATION_USER` | Login of the migrations. The service does not read it | None: the migrations need it |
 | `VORA_AIP_MIGRATION_PASSWORD` | Password of that login. The service does not read it | None: the migrations need it |
 | `VORA_AIP_DATABASE_POOL_MAX_SIZE` | Most connections that one process opens, 1 to 50 | `5` |
@@ -163,7 +165,7 @@ In `test` and `production` the same record is one line of JSON, for log systems 
 ```
 
 - The time is in UTC.
-- Requests are not logged yet. The server's access log is off, because it holds client addresses and query strings.
+- Ordinary requests are not logged yet. A line written during a request has its `request_id`, which is also in the `X-Request-ID` header of the response. The server's access log is off, because it holds client addresses and query strings.
 - Both formats leave out the same private details.
 - An exception is logged with its type and code locations, without its message or local variables. The readable format shows the last three locations only. When start-up or shutdown fails, the details are withheld.
 - Some messages of `asyncio`, and a record that cannot be turned into a line, are replaced by a fixed text, because the original can hold private values.
@@ -201,7 +203,7 @@ curl --include http://127.0.0.1:8000/ready
 
 The answer is 200 with `{"status":"ready"}`, or 503 with `{"status":"unavailable"}` when the database does not answer within 2 seconds. The service starts without a database and connects when there is one. Press Ctrl+C in the first terminal to stop the service. With a missing or invalid setting, it stops at once and names the variable.
 
-These two checks are the only application endpoints so far. Outside production, the API documentation is at `http://127.0.0.1:8000/docs`; that page loads its scripts from a public content delivery network.
+The other endpoints are the [sign-in routes](docs/system-design.md#sign-in-and-session) under `/api/v1/auth`. Password set-up is not built yet, so the local database has no account that can sign in; the database tests make their own. Outside production, the API documentation is at `http://127.0.0.1:8000/docs`; that page loads its scripts from a public content delivery network.
 
 ### Start the database
 
@@ -213,7 +215,7 @@ First create `.env` with random passwords and the local settings. Git ignores th
 (set -C; umask 077; grep -E '^[A-Z_]+=' .env.example | while IFS= read -r line; do case "$line" in *PASSWORD=) line="$line$(openssl rand -hex 24)";; esac; printf '%s\n' "$line"; done > .env)
 ```
 
-A `.env` from before the database roles existed needs an update. Keep its `POSTGRES_PASSWORD` line, because the database already uses that password, and replace the other lines with new ones:
+A `.env` from before the sign-in routes needs the two lines `VORA_AIP_INSTITUTION_IDENTIFIER` and `VORA_AIP_TRUSTED_ORIGIN` from `.env.example`. Add them by hand. One from before the database roles existed needs an update. Keep its `POSTGRES_PASSWORD` line, because the database already uses that password, and replace the other lines with new ones:
 
 ```bash
 (set -C; umask 077; { grep '^POSTGRES_PASSWORD=' .env && grep -E '^VORA_AIP_[A-Z_]+=' .env.example | while IFS= read -r line; do case "$line" in *PASSWORD=) line="$line$(openssl rand -hex 24)";; esac; printf '%s\n' "$line"; done; } > .env.new && mv .env.new .env)
@@ -280,11 +282,11 @@ Apply every migration that has not run yet:
 alembic upgrade head
 ```
 
-The database roles must exist first. The first migration creates the schema `vora_aip`, the second the tables for institutions, faculties and staff, the third the tables for set-up codes and sessions with their two functions, and the fourth the table for audit events. The fourth needs the role `vora_aip_audit_reviewer`, so run the role script again before it. Alembic keeps the current revision in the table `public.alembic_version`. To go one step back, use `downgrade -1` in place of `upgrade head`. **A step back from a migration that created tables deletes them with their rows.** Run one migration command at a time: nothing stops two from running together.
+The database roles must exist first. The first migration creates the schema `vora_aip`, the second the tables for institutions, faculties and staff, the third the tables for set-up codes and sessions with their two functions, the fourth the table for audit events, and the fifth the table that counts sign-in attempts. The fourth needs the role `vora_aip_audit_reviewer`, so run the role script again before it. Alembic keeps the current revision in the table `public.alembic_version`. To go one step back, use `downgrade -1` in place of `upgrade head`. **A step back from a migration that created tables deletes them with their rows.** Run one migration command at a time: nothing stops two from running together.
 
 ### Read the audit events
 
-Nothing writes audit events yet. The role that reads them cannot sign in, so open the database as the superuser:
+Sign-in and sign-out write audit events. The role that reads them cannot sign in, so open the database as the superuser:
 
 ```bash
 docker compose exec postgres psql --username=postgres vora_aip
@@ -351,8 +353,8 @@ The page is at `http://127.0.0.1:4173/`. Press Ctrl+C to stop it. It is not serv
 
 ## Current limitations
 
-- The application features, database, user interface screens, assistant, approval workflow and public demo are planned, not built.
-- The database has only the tables for institutions, faculties, staff accounts, set-up codes, sessions and audit events, without data. No route uses them yet.
+- Staff sign-in is the only application feature, and it has API routes only. The records features, user interface screens, assistant, approval workflow and public demo are planned, not built.
+- The database has only the tables for institutions, faculties, staff accounts, set-up codes, sessions, sign-in attempts and audit events, without data. Only the sign-in routes use them.
 - There is no container image of the application and no cloud deployment.
 - The dependency scan finds only published vulnerabilities in the locked packages. It does not cover uv, Node.js or npm themselves, and `uv audit` is still a preview feature.
 - Performance, reliability and security targets are proposed and have not been measured.

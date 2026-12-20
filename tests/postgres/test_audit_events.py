@@ -240,6 +240,7 @@ def test_the_reviewer_has_no_other_right(web: psycopg.Connection) -> None:
         ("audit_events", True, False),
         ("faculties", False, False),
         ("institutions", False, False),
+        ("sign_in_attempts", False, False),
         ("staff", False, False),
         ("staff_sessions", False, False),
         ("staff_setup_codes", False, False),

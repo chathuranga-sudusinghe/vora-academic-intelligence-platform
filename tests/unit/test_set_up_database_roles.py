@@ -14,6 +14,8 @@ VALID = {
     "VORA_AIP_DATABASE_NAME": "vora_aip",
     "VORA_AIP_DATABASE_USER": "vora_aip_web",
     "VORA_AIP_DATABASE_PASSWORD": PASSWORD,
+    "VORA_AIP_INSTITUTION_IDENTIFIER": "invented-institution",
+    "VORA_AIP_TRUSTED_ORIGIN": "https://invented.example",
     "VORA_AIP_MIGRATION_USER": "vora_aip_migrator",
     "VORA_AIP_MIGRATION_PASSWORD": PASSWORD,
     "POSTGRES_PASSWORD": PASSWORD,

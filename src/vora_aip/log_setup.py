@@ -258,6 +258,8 @@ def configure_logging(settings: CommonSettings) -> None:
     library_level = max(level, logging.INFO)
 
     shared: list[Processor] = [
+        # The request ID, during a request.
+        structlog.contextvars.merge_contextvars,
         structlog.stdlib.add_log_level,
         structlog.stdlib.add_logger_name,
         structlog.processors.TimeStamper(fmt="iso", utc=True),

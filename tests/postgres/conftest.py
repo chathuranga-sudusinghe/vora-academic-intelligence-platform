@@ -98,7 +98,7 @@ def owner(migration_settings: MigrationSettings) -> Iterator[psycopg.Connection]
 def institutions(owner: psycopg.Connection, alembic: Config) -> tuple[int, int]:
     """Create the tables, and two invented institutions.
 
-    Each has one faculty, one account, one open set-up code and one session.
+    Each has one faculty, one account, one open set-up code, one session and one counted attempt.
     """
     command.upgrade(alembic, "head")
     for key in (1, 2):
@@ -130,6 +130,12 @@ def institutions(owner: psycopg.Connection, alembic: Config) -> tuple[int, int]:
             "INSERT INTO vora_aip.staff_sessions (institution_id, staff_id, session_hash)"
             " SELECT institution_id, staff_id, sha256(%s) FROM vora_aip.staff",
             (f"invented-session-{key}".encode(),),
+        )
+        owner.execute(
+            "INSERT INTO vora_aip.sign_in_attempts"
+            " (institution_id, kind, subject_hash, attempts, window_ends_at)"
+            " VALUES (%s, 'user_name', sha256('invented'), 1, now() + interval '15 minutes')",
+            (key,),
         )
     return 1, 2
 
