@@ -7,6 +7,7 @@ They change the schema of the database they run on, so they accept the test data
 import os
 from collections.abc import Callable, Iterator, Mapping
 from pathlib import Path
+from typing import Any
 
 import psycopg
 import pytest
@@ -19,6 +20,7 @@ from vora_aip.config import (
     Settings,
     load_migration_settings,
     load_settings,
+    load_superuser_settings,
 )
 from vora_aip.db.pool import connection_parameters
 
@@ -130,3 +132,17 @@ def institutions(owner: psycopg.Connection, alembic: Config) -> tuple[int, int]:
             (f"invented-session-{key}".encode(),),
         )
     return 1, 2
+
+
+@pytest.fixture
+def superuser(settings: Settings, institutions: tuple[int, int]) -> Iterator[psycopg.Connection]:
+    """Return a connection of the superuser. Nothing that a test changes is kept."""
+    parameters: dict[str, Any] = connection_parameters(settings)
+    parameters["user"] = "postgres"
+    parameters["password"] = load_superuser_settings(LOCAL_ENV_FILE).password.get_secret_value()
+    connection = psycopg.connect(**parameters)
+    try:
+        yield connection
+    finally:
+        connection.rollback()
+        connection.close()

@@ -106,6 +106,26 @@ def test_the_third_migration_creates_and_removes_its_objects(
         command.downgrade(alembic, "0002")
 
 
+def test_the_fourth_migration_creates_and_removes_its_objects(
+    owner: psycopg.Connection, alembic: Config
+) -> None:
+    def audit_objects() -> tuple[bool, bool, bool] | None:
+        return owner.execute(
+            "SELECT to_regclass('vora_aip.audit_events') IS NOT NULL,"
+            " to_regproc('vora_aip.protect_audit_events') IS NOT NULL,"
+            " has_schema_privilege('vora_aip_audit_reviewer', 'vora_aip', 'USAGE')"
+        ).fetchone()
+
+    command.upgrade(alembic, "0003")
+    before = state(owner)
+    for _ in range(2):
+        assert audit_objects() == (False, False, False)
+        command.upgrade(alembic, "0004")
+        assert audit_objects() == (True, True, True)
+        command.downgrade(alembic, "0003")
+        assert state(owner) == before
+
+
 def test_a_step_back_never_deletes_a_table(owner: psycopg.Connection, alembic: Config) -> None:
     command.upgrade(alembic, "0001")
     owner.execute("CREATE TABLE vora_aip.invented (id integer)")

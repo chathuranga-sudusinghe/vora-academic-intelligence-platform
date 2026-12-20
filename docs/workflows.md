@@ -230,7 +230,7 @@ Example: a tutor finds that a score of 58 was entered as 85.
 1. The auditor filters by person, record, event or time.
 2. The trail shows who did what, when, and the outcome. It shows the fields that changed, not their values.
 
-The audit trail is written from Phase 2. Its screen comes with the `auditor` role.
+The audit trail is written from Phase 2, starting with the sign-in routes. Its table exists (D46). Its screen comes with the `auditor` role.
 
 ### W16. Manage staff accounts and access
 
@@ -341,4 +341,4 @@ These are the starting points for the data questions in the Phase 5 question set
 | What is a department: a faculty, or a level below it? | A faculty, the table that exists now, until an institution needs both | Phase 2 invitations |
 | Which service sends email, and what does it cost? | Chosen with a decision of its own | W18 |
 | Which time zone decides the first and last day of access? | The institution's, stored with the institution | The `staff_access` migration |
-| Who reads the audit trail before the `auditor` role exists? | Chathuranga Sudusinghe, directly in the database through the audit reviewer role | Phase 2 |
+| Who reads the audit trail before the `auditor` role exists? | Chathuranga Sudusinghe, directly in the database through the audit reviewer role, `vora_aip_audit_reviewer` (decided, D46) | Phase 2 |

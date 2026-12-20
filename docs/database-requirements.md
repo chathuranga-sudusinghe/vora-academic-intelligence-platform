@@ -2,7 +2,7 @@
 
 This document states what the PostgreSQL database of Vora Academic Intelligence Platform (Vora AIP) must store, protect and prove. It is written before the schema, so that Phase 2 can be built and checked against it. The ideas it takes from real universities and education standards are in the [university data practices](university-data-practices.md). The institution is [Vora University](university-profile.md), which is simulated, and the uses of the data are in the [workflows](workflows.md).
 
-Status: PROPOSED, except for `institutions`, `faculties` and `staff`, which the migration `0002` creates, and `staff_setup_codes` and `staff_sessions`, which the migration `0003` creates. The other table and column names are the intended ones, and the migrations fix them. The general [application design rules](project-plan.md#application-design-rules) and [database roles](project-plan.md#database-roles) are in the project plan and apply here.
+Status: PROPOSED, except for `institutions`, `faculties` and `staff`, which the migration `0002` creates, `staff_setup_codes` and `staff_sessions`, which the migration `0003` creates, and `audit_events`, which the migration `0004` creates. The other table and column names are the intended ones, and the migrations fix them. The general [application design rules](project-plan.md#application-design-rules) and [database roles](project-plan.md#database-roles) are in the project plan and apply here.
 
 ## Contents
 
@@ -138,7 +138,7 @@ Both keep the day, so a total can stop at any as-of day, including one in the mi
 
 | Table | One row is | Phase |
 |---|---|---|
-| `audit_events` | One audited event | 2 |
+| `audit_events` | One audited event. Its columns are under [Audit](#audit) | 2 |
 | `import_runs` | One import: source file checksums, importer version, counts, result | 2 |
 | `data_quality_results` | One quality check in one import | 2 |
 | `idempotency_keys` | One request that must not run twice, and its first result | 2 |
@@ -231,9 +231,21 @@ The assistant reads named views only, never the tables. Each view keeps row secu
 
 - `audit_events` holds the time, institution, staff member or service, event, record type, record key, names of the changed fields, outcome and request ID. It holds no record values. The one exception is W16: the old and new role, scope and dates of a person's access are kept, because they show who could see what, and when. They contain no student data.
 - The event is written in the same transaction as the change. If it cannot be written, the change is not saved.
-- Runtime roles can add events, but cannot change, delete or read them. Only the audit reviewer role reads them.
+- Runtime roles can add events, but cannot change, delete or read them. Only the audit reviewer role reads them, for one institution at a time. A trigger refuses every change, delete and truncation, also by the owner of the table and a superuser, as long as the trigger is in place and switched on. Those two can remove it or switch it off, so it prevents mistakes and not a deliberate act (D46).
+- The table refuses an unknown event, a refusal without a reason, a success without a record, and a success from the web service without a person. A web event always has a request ID.
 - A result delete records how many history entries went with it. An enrolment delete records how many results, history entries and activity records went with it.
 - The import does not write one event per row. `import_runs` is its record.
+
+| Column | Holds |
+|---|---|
+| `occurred_at`, `written_by` | The time, and the database login that wrote the event. The database sets both, and the web service has no right to them |
+| `actor_staff_id` | The signed-in person. Empty for a refused sign-in or set-up, because nobody has proved who they are, and for a maintenance command |
+| `event`, `outcome`, `reason` | A name from a fixed list; `succeeded` or `refused`; and a short fixed name for a refusal |
+| `record_type`, `record_key` | The record concerned. It is an account for every event so far. There is no link to the record, because the event must remain after the record is deleted |
+| `changed_fields` | Names of the changed fields, in lower case. The database checks the form only, so the service must never pass a value here |
+| `request_id` | A UUID, the same one as in the logs and the error response |
+
+The old and new role, scope and dates of W16 and the counts of a delete are not columns yet. Each is added by the issue that writes it.
 
 The full event list is in the [project plan](project-plan.md#audit-events).
 
@@ -303,14 +315,14 @@ The dataset's publication describes 22 presentations, 32,593 enrolments and 10,6
 
 ## Build order
 
-1. Roles, institutions, faculties, staff, set-up codes and sessions, with row security from the first table. A staff role is a checked column until a role needs its own settings.
+1. Roles, institutions, faculties, staff, set-up codes, sessions and audit events, with row security from the first table. A staff role is a checked column until a role needs its own settings.
 2. Reference lists, courses, staff access (a module scope links to a module), students, enrolments and results.
 3. Activity records and derived tables.
-4. Audit events, import runs and idempotency keys.
+4. Import runs and idempotency keys.
 5. Reporting views and their grants.
 6. The importer and its verification report.
 
-Each step is one or more migrations, with tests on invented data. Step 4's audit table is created before any route that changes a record.
+Each step is one or more migrations, with tests on invented data. The audit table comes first, before any route that signs a person in or changes a record.
 
 ## Open questions
 

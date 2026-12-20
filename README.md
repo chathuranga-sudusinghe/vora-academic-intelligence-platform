@@ -257,6 +257,7 @@ python scripts/set_up_database_roles.py
 | `vora_aip_owner` | No | Owns the schema and the tables |
 | `vora_aip_migrator` | Yes | Runs the migrations, working as the owner |
 | `vora_aip_lookup` | No | Owns the two functions that find an institution or a session before the institution is known, and reads only the columns they need |
+| `vora_aip_audit_reviewer` | No | Reads the audit events of one institution at a time, and nothing else |
 | `vora_aip_web` | Yes | The service. It reads and writes only what the migrations allow, within one institution |
 
 The script signs in as `postgres` with `POSTGRES_PASSWORD`. Running it again is safe, and puts a changed password from `.env` into the database. It accepts only the databases `vora_aip` and `vora_aip_test` on this machine, and never the environment `production`.
@@ -279,7 +280,23 @@ Apply every migration that has not run yet:
 alembic upgrade head
 ```
 
-The database roles must exist first. The first migration creates the schema `vora_aip`, the second the tables for institutions, faculties and staff, and the third the tables for set-up codes and sessions with their two functions. Alembic keeps the current revision in the table `public.alembic_version`. To go one step back, use `downgrade -1` in place of `upgrade head`. **A step back from a migration that created tables deletes them with their rows.** Run one migration command at a time: nothing stops two from running together.
+The database roles must exist first. The first migration creates the schema `vora_aip`, the second the tables for institutions, faculties and staff, the third the tables for set-up codes and sessions with their two functions, and the fourth the table for audit events. The fourth needs the role `vora_aip_audit_reviewer`, so run the role script again before it. Alembic keeps the current revision in the table `public.alembic_version`. To go one step back, use `downgrade -1` in place of `upgrade head`. **A step back from a migration that created tables deletes them with their rows.** Run one migration command at a time: nothing stops two from running together.
+
+### Read the audit events
+
+Nothing writes audit events yet. The role that reads them cannot sign in, so open the database as the superuser:
+
+```bash
+docker compose exec postgres psql --username=postgres vora_aip
+```
+
+Then take the reviewer role, choose an institution by its key, and read:
+
+```sql
+SET ROLE vora_aip_audit_reviewer;
+SET vora_aip.institution_id = '1';
+SELECT * FROM vora_aip.audit_events ORDER BY occurred_at;
+```
 
 ### Run the database tests
 
@@ -301,7 +318,7 @@ Then run the tests:
 VORA_AIP_ENVIRONMENT=test VORA_AIP_DATABASE_NAME=vora_aip_test pytest tests/postgres
 ```
 
-They refuse every database except `vora_aip_test` on this machine. They also refuse to run while a variable of the PostgreSQL client library, such as `PGHOSTADDR`, is set, because it can send the connection to another server. The tests of the role script sign in as the superuser, change the roles inside a transaction and undo it. The normal `pytest` command skips all of these tests.
+They refuse every database except `vora_aip_test` on this machine. They also refuse to run while a variable of the PostgreSQL client library, such as `PGHOSTADDR`, is set, because it can send the connection to another server. The tests of the role script and of the audit events sign in as the superuser, inside a transaction that is undone. The other connections save their invented rows, so `vora_aip_test` keeps the rows and the schema of the last test. Each test that needs the schema builds it again. The normal `pytest` command skips all of these tests.
 
 ### Set up the front end
 
@@ -335,7 +352,7 @@ The page is at `http://127.0.0.1:4173/`. Press Ctrl+C to stop it. It is not serv
 ## Current limitations
 
 - The application features, database, user interface screens, assistant, approval workflow and public demo are planned, not built.
-- The database has only the tables for institutions, faculties, staff accounts, set-up codes and sessions, without data. No route uses them yet.
+- The database has only the tables for institutions, faculties, staff accounts, set-up codes, sessions and audit events, without data. No route uses them yet.
 - There is no container image of the application and no cloud deployment.
 - The dependency scan finds only published vulnerabilities in the locked packages. It does not cover uv, Node.js or npm themselves, and `uv audit` is still a preview feature.
 - Performance, reliability and security targets are proposed and have not been measured.

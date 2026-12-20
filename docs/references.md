@@ -276,6 +276,17 @@ Each entry starts its verification line with one status. The [standards baseline
 - **Purpose:** idle timeouts of 15 to 30 minutes for low-risk applications and an absolute timeout example of 4 to 8 hours, random session IDs that carry no user data, storing a hash of the ID, and ending the session on the server
 - **Used in:** `docs/project-plan.md` (application design rules)
 
+### OWASP Logging Cheat Sheet
+
+- **Title:** Logging Cheat Sheet
+- **Publisher:** OWASP Cheat Sheet Series
+- **Version or date:** no version or date checked
+- **Link:** https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
+- **Access date:** 2026-12-20, through web search
+- **Verification:** Summary checked. Found: an event records when, where, who and what, and can add the object, the result and its reason; passwords, session identifiers and sensitive personal data stay out; stored events are protected against unauthorized reading, change and deletion
+- **Purpose:** the columns and the rights of the audit table (D46)
+- **Used in:** `docs/database-requirements.md` (audit)
+
 ### OWASP HTTP Headers Cheat Sheet
 
 - **Title:** HTTP Headers Cheat Sheet
@@ -695,6 +706,17 @@ Each entry starts its verification line with one status. The [standards baseline
 - **Verification:** Summary checked. Found: superusers and roles with `BYPASSRLS` always bypass row security, and a table owner does unless it is forced; a table without a policy shows no row; key and reference checks bypass row security; a membership with `INHERIT FALSE` and `SET TRUE` gives rights only after `SET ROLE`; a password in `CREATE ROLE` is sent in clear text and can reach the server log, so it is hashed first, and statement logging is off for the script. That a setting is empty, and not missing, after the transaction that set it is covered by the integration tests
 - **Purpose:** the database roles and the separation of institutions (D29, D43)
 - **Used in:** `scripts/set_up_database_roles.py`; `migrations/versions/0002_create_institutions_faculties_staff.py`; `src/vora_aip/db/`
+
+### PostgreSQL 18: triggers and row security for the audit table
+
+- **Title:** PostgreSQL 18 documentation, "CREATE TRIGGER", "Overview of Trigger Behavior" and "Row Security Policies"
+- **Publisher:** PostgreSQL Global Development Group
+- **Version or date:** PostgreSQL 18
+- **Link:** https://www.postgresql.org/docs/18/sql-createtrigger.html; https://www.postgresql.org/docs/18/trigger-definition.html; https://www.postgresql.org/docs/18/ddl-rowsecurity.html
+- **Access date:** 2026-12-20, through web search
+- **Verification:** Summary checked. Found: a trigger for `TRUNCATE` works for a whole statement only; a trigger for a statement runs even when no row changes; row security does not cover `TRUNCATE`; `RETURNING` needs the right to read. The integration tests cover each of these on the audit table
+- **Purpose:** audit events that cannot be changed or deleted (D46)
+- **Used in:** `migrations/versions/0004_create_audit_events.py`
 
 ### Python packages of the project
 

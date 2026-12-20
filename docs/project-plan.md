@@ -50,7 +50,7 @@ If the hypothesis holds, the cost falls on students, who fail or withdraw; on th
 
 Vora AIP is a staff-facing academic records platform for **student success**.
 
-**Today**, this repository holds the project setup for Python and TypeScript, a FastAPI service with a health check and a database readiness check only, database roles, the tables for institutions, faculties, staff, set-up codes and sessions, the CI checks, and the planning and governance documents. No application feature is built yet. The [current status](#current-status) lists each part.
+**Today**, this repository holds the project setup for Python and TypeScript, a FastAPI service with a health check and a database readiness check only, database roles, the tables for institutions, faculties, staff, set-up codes, sessions and audit events, the CI checks, and the planning and governance documents. No application feature is built yet. The [current status](#current-status) lists each part.
 
 **The target** is a web application for academic records with an assistant inside it. Staff will ask questions in plain English and get answers from governed data and approved policy documents, with sources shown. When the assistant proposes a change, nothing will be written until an authorized member of staff has seen the exact change and approved it, and every step will be audited.
 
@@ -182,6 +182,7 @@ Each date shows when Chathuranga Sudusinghe approved the decision.
 | D43. Create the database roles with a set-up script and not with a migration. Migrations only give rights to roles that exist | A role belongs to the whole PostgreSQL server, so a migration that creates one fails on the second database of the same server. A migration would be simpler with one database, but the tests need their own. How the roles are created on AWS is decided in Phase 4 | ACCEPTED 2026-12-20 |
 | D44. The functions that run before the institution is known belong to one role that cannot sign in. It passes forced row security through policies for that role only, and can read only the columns the functions need | `BYPASSRLS` would be simpler, with one role setting and no policies, but it would open every table that the role can ever read. The policies open only active institutions, active accounts and sessions that have not ended. The policy of the institution does not apply to this role | ACCEPTED 2026-12-20 |
 | D45. An institution registers itself on the web, and a person at the platform operator approves it before it exists (W18). Its first administrator then invites the other staff, each with a role, a department and access (W16). An invitation holds a one-time set-up code, and each person chooses their own password | Adding every institution by hand does not scale. A verified email address alone does not prove that someone may act for a university, so a person checks it. Adding institutions by hand is simpler and stays in use until registration is built, after v1.0.0 | ACCEPTED 2026-12-20 |
+| D46. Keep audit events in one table that the web runtime can only add to. A role of its own reads them, for one institution at a time, and a trigger refuses every change, delete and truncation. The names of the events are a fixed list, extended by the migration of the issue that needs a new one. There is no free-form column, no separate writer role, and no link from an event to its record | The event is written in the transaction of the change, so the login that makes the change writes it. A JSON column would be simpler to extend, but could take in record values. A free event name would need no migration, but would let typing errors and typed values in. The event must remain after its record is deleted. The trigger prevents mistakes, not a deliberate act: the owner of the table and a superuser can remove it or switch it off | ACCEPTED 2026-12-20 |
 
 ## Target architecture
 
@@ -274,7 +275,7 @@ Every audit event records who, when and the outcome. Events produced by the assi
 
 | Event | Written by | Extra fields |
 |---|---|---|
-| Sign-in, refused sign-in and sign-out | Web service | Staff ID where known, reason for a refusal. An attempt with an unknown institution belongs to no institution, so it goes to the service's security log, without the typed values |
+| Sign-in, refused sign-in and sign-out | Web service | The person after a sign-in. For a refused sign-in, the account if it exists, as the record and not as the person, because nobody has proved who they are; and the reason. An attempt with an unknown institution belongs to no institution, so it goes to the service's security log, without the typed values |
 | Account created or changed; set-up code made, used, refused or cancelled; access or a reviewer appointment given, changed, ended or cancelled | Web service, in the same transaction as the change; the maintenance command for a first or recovered administrator | Staff ID of the account, names of the changed fields, and the old and new role, scope and dates; never a password or a code. Access that reaches its end date writes no event, because that date is already in the audit trail |
 | Record created, edited or deleted by staff | Web service, in the same transaction as the change | Record type and key, names of the changed fields, number of dependent rows removed |
 | Export | Web service | Export type, filters, row count |
@@ -290,6 +291,8 @@ Every audit event records who, when and the outcome. Events produced by the assi
 | Change executed | Executor worker, in the same transaction as the change | Proposal ID, idempotency key, receipt |
 
 Audit records are append-only, access-controlled and kept for a set retention period.
+
+The table `audit_events` is created by migration `0004` (D46), for the events of sign-in, set-up codes and accounts. The issues that add the other events add their names and their extra fields. Nothing writes events yet. The retention period, and the way to delete events that have passed it, are set in an issue of their own before v1.0.0 (BR8).
 
 ## Assistant workflow and approvals
 
@@ -350,7 +353,7 @@ Rules that make the approval path safe to repeat:
 
 ## Database roles
 
-The schema owner, the migration identity, the owner of the sign-in and session functions and the web runtime exist for local development (D43, D44): `vora_aip_owner`, `vora_aip_migrator`, `vora_aip_lookup` and `vora_aip_web`. The other roles are PROPOSED.
+The schema owner, the migration identity, the owner of the sign-in and session functions, the web runtime and the audit reviewer exist for local development (D43, D44, D46): `vora_aip_owner`, `vora_aip_migrator`, `vora_aip_lookup`, `vora_aip_web` and `vora_aip_audit_reviewer`. The other roles are PROPOSED.
 
 | Role | Access |
 |---|---|
@@ -363,7 +366,7 @@ The schema owner, the migration identity, the owner of the sign-in and session f
 | Checkpointer | Stores workflow state. No access to write records. |
 | Approval API | Used by the web service. Records decisions made by signed-in staff; cannot change records or execute a proposal. |
 | Executor | Used only by the executor worker. Performs only the supported operations, reading the frozen proposal and the approval from trusted storage. |
-| Audit writer and audit reviewer | Append-only writes at run time, and separate read access for reviewers. The audit record of a change is written in the same transaction as the change. |
+| Audit writer and audit reviewer | Append-only writes at run time, and separate read access for reviewers. The web runtime writes its own events, and the audit reviewer cannot sign in yet (D46). The audit record of a change is written in the same transaction as the change. |
 | Demo runtime | A separate login role that can reach only the demo database. No grant on the main database, and no fallback to another role. |
 
 ### Institution context
@@ -674,6 +677,7 @@ Status terms follow [core §8.1](governance/governance-core.md#81-status-terms).
 | Alembic migrations: the first one creates an empty schema | Locally validated (Phase 2) on 2026-12-20: the same checks. CI checks the generated SQL only |
 | Database roles, and the tables for institutions, faculties and staff with row-level security | Locally validated (Phase 2) on 2026-12-20: the database checks in the [adoption record](planning/framework-adoption.md#verification). CI does not run them (D9) |
 | Set-up codes and sessions, with the sign-in and session functions | Locally validated (Phase 2) on 2026-12-20: the database checks in the [adoption record](planning/framework-adoption.md#verification). CI does not run them (D9) |
+| Audit table, with append-only rights and the audit reviewer role | Locally validated (Phase 2) on 2026-12-20: the database checks in the [adoption record](planning/framework-adoption.md#verification). CI does not run them (D9). No route writes events yet |
 | Other database tables and roles, and the import | Target design (Phase 2) |
 | FastAPI service: creation from validated settings, and the health check | CI validated (Phase 1) by tests in the same process: [run 50470609384](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50470609384). The start of the real server was checked locally only |
 | FastAPI service: every other route | Target design (from Phase 2) |
@@ -770,7 +774,7 @@ Each phase becomes one or more GitHub issues. A phase starts when the one before
 **Next issues in Phase 2,** in this order:
 
 1. Set-up codes, sessions and the sign-in and session functions (issue #28).
-2. The audit table, because every sign-in is recorded.
+2. The audit table, because every sign-in is recorded (issue #30).
 3. Password hashing and the sign-in routes (D36, W1).
 4. Role-based access control (RBAC): the permissions of each role, checked on the server for every request, with account management and staff invitations (W16). The administrator passes the invitation on; the platform sends no email yet.
 5. The modules table and staff access, which adds the scope of each person (D35).

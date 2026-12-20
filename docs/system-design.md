@@ -97,7 +97,7 @@ Row security returns nothing until a transaction has its context. `institution_t
 | Job | Claim function; begin; set the institution; claim the job; commit. Each later transaction sets the institution and the staff member stored with the job, and checks current access |
 | Maintenance | Read the list of institutions; then, for each one: begin; set the institution; do the work; commit |
 
-During sign-in and password set-up no staff member is set, so no student record can be read.
+During sign-in and password set-up no staff member is set, so no student record can be read. A refusal changes nothing else, but its audit event is saved, so that transaction commits and does not roll back.
 
 **Demo.** The demo runs in its own service with its own database, and a demo session takes the place of the staff member:
 
@@ -263,7 +263,7 @@ Errors use Problem Details for HTTP APIs ([RFC 9457](references.md#rfc-9457-prob
 |---|---|
 | `type`, `title`, `status`, `detail` | The standard fields. `detail` is a plain sentence for the person |
 | `code` | A fixed name the front end uses to choose what to show |
-| `request_id` | The same ID as in the logs and the audit trail |
+| `request_id` | A UUID, the same one as in the logs and the audit trail |
 | `errors` | For a refused form: the field and what is wrong. It never repeats the submitted value |
 
 ```json
@@ -273,7 +273,7 @@ Errors use Problem Details for HTTP APIs ([RFC 9457](references.md#rfc-9457-prob
   "status": 409,
   "detail": "This record changed after you opened it. Nothing was saved.",
   "code": "stale_edit",
-  "request_id": "example-request-id"
+  "request_id": "00000000-0000-4000-8000-000000000001"
 }
 ```
 
