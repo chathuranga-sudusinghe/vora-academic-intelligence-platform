@@ -69,6 +69,37 @@ def test_an_unusable_stored_text_never_matches(
     assert stored not in output
 
 
+def test_a_new_hash_matches_its_password() -> None:
+    async def check() -> bool:
+        with PasswordChecker() as checker:
+            return await checker.matches(await checker.hash(PASSWORD), PASSWORD)
+
+    assert asyncio.run(check()) is True
+
+
+def test_new_hashes_and_checks_share_the_same_threads(monkeypatch: pytest.MonkeyPatch) -> None:
+    release = threading.Event()
+
+    def wait(*_: str) -> bool:
+        return release.wait(30)
+
+    monkeypatch.setattr(passwords, "_matches", wait)
+    monkeypatch.setattr(passwords, "MAX_WAIT_SECONDS", 0.2)
+
+    async def check() -> list[str | bool | BaseException]:
+        with PasswordChecker() as checker:
+            try:
+                return await asyncio.gather(
+                    *(checker.matches("invented", PASSWORD) for _ in range(2)),
+                    checker.hash(PASSWORD),
+                    return_exceptions=True,
+                )
+            finally:
+                release.set()
+
+    assert [type(result) for result in asyncio.run(check())] == [TooBusyError] * 3
+
+
 def test_checks_are_limited_and_do_not_stop_the_event_loop(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

@@ -96,7 +96,7 @@ Every table that holds institution data also has `institution_id`. It is not rep
 | `staff_access` | One scope given to one person | `staff_id`, `scope_type` (institution or module), the module where it applies, the start and end of the period, `ended_at` when it is ended or cancelled early, and `row_version` | Project |
 | `staff_setup_codes` | One single-use code to set a password | `staff_id`, `code_hash`, `created_by`, `created_at`, `expires_at`, `used_at`, `cancelled_at`. An account has one open code at most. The database refuses a code that lasts longer than 24 hours, and any change to a used or cancelled one | Project |
 | `staff_sessions` | One signed-in browser | `session_hash`, `staff_id`, `signed_in_at`, `last_seen_at`, `ended_at` | Project |
-| `sign_in_attempts` | The counted sign-in attempts of one user name or network address | `kind`, `subject_hash` (SHA-256), `attempts`, `window_ends_at`. A hash can be tested with guesses, so it is personal data. A row is deleted during a later sign-in, after its window of 15 minutes | Project |
+| `sign_in_attempts` | The counted attempts of one user name or network address, for sign-in or for password set-up | `kind`, `subject_hash` (SHA-256), `attempts`, `window_ends_at`. A hash can be tested with guesses, so it is personal data. A row is deleted during a later attempt, after its window of 15 minutes | Project |
 
 ### Courses
 
@@ -201,7 +201,7 @@ The records are about people, even though the dataset is anonymised. They are ha
 | `deprivation_band`, `gender`, `region`, `age_band`, `education_level` | The assistant sees them only as counts over groups, and small groups are hidden |
 | `student_number` | Shown to staff within scope. Replaced by a placeholder before any text goes to the model ([outbound data](project-plan.md#outbound-data)) |
 | `password_hash`, `session_hash`, `code_hash` | Readable only by the web runtime role, after the institution is set. One exception: the owner of the [session function](system-design.md#database-context), a role that cannot sign in, reads `session_hash` to find a session. Never in a view, export, log or audit record |
-| `subject_hash` | Made from a user name or a network address. Read only to count sign-in attempts. Never in a view, export, log or audit record |
+| `subject_hash` | Made from a user name or a network address. Read only to count attempts to sign in or set a password. Never in a view, export, log or audit record |
 | `assessment_result_history` | Holds old and new scores. Read only by administrators, within scope, and never by the assistant |
 | `score`, `outcome` | Never written to logs or audit records |
 
@@ -258,9 +258,9 @@ The full event list is in the [project plan](project-plan.md#audit-events).
 | Add a student | Student, first enrolment, audit event |
 | Edit a record | Version check, update, new version, audit event |
 | Change an account, access or a reviewer appointment | Lock the institution row, so that only one such change runs at a time in an institution; lock the staff records of the administrator and the person; check the administrator's authority again; update; check that a usable administrator remains; cancel codes and end sessions where needed; audit event |
-| Count a sign-in attempt | Count it for the address, then for the user name; refuse and undo both if one is over its limit; delete old rows that nobody has locked |
+| Count an attempt to sign in or set a password | Count it for the address, then for the user name; refuse and undo both if one is over its limit; delete old rows that nobody has locked |
 | Sign in | After the password check, lock the staff record; confirm that the account is active and the password is the one that was checked; end the earlier session of the browser; add the session; audit event; give the counted attempt back |
-| Set a password with a code | Lock the staff record, then the code; check both; save the password; mark the code used; end sessions; audit event |
+| Set a password with a code | After the password is hashed, check the account and its open code without a lock, and refuse there; lock the staff record, then the code; check both again; mark the code used; save the password; end sessions; give the counted attempt back; audit event |
 | Record a result | Lock the enrolment, check, insert or update, history row for a change, audit event |
 | Delete an enrolment | Lock the presentation, then the enrolment; count again; delete; update the derived tables; audit event |
 | Approve a proposal | Check the current access of the requester and the approver; approval, its one execution job, audit event |
@@ -270,12 +270,13 @@ Locks are always taken in one order:
 
 1. institution
 2. staff records, by key
-3. session
-4. access, reviewer appointment or set-up code
-5. job
-6. approval
-7. presentation, enrolment, result
-8. sign-in attempts: address, then user name
+3. set-up code
+4. session
+5. access or reviewer appointment
+6. job
+7. approval
+8. presentation, enrolment, result
+9. counted attempts: address, then user name
 
 Every service and worker follows this order and skips what it does not need. Staff records are locked for update by a W16 change, a password set-up and the last step of a sign-in, and are shared by everything else.
 

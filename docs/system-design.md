@@ -92,12 +92,12 @@ Row security returns nothing until a transaction has its context. `institution_t
 | Work | Steps |
 |---|---|
 | Sign-in | Sign-in function; in a first transaction, count the attempt; in a second one, find the account by user name; check the password outside any transaction; in a third one, lock the account, confirm that it is still active and that its password has not changed since the check, end the earlier session of the browser, create the session, audit, give the attempt back; commit. Each transaction sets the institution first |
-| Password set-up | Sign-in function; begin; set the institution; find and lock the account, then its code; save the password; mark the code used; end its sessions; audit; commit |
+| Password set-up | Check the rules for the new password; sign-in function; in a first transaction, count the attempt; hash the new password outside any transaction; in a second one, check the account and its open code without a lock, so that a refusal waits for nobody; if they are right, lock the account, then the code, and check both again; mark the code used; save the password; end its sessions; give the attempt back; audit; commit. Each transaction sets the institution first |
 | Signed-in request | Session function; begin; set the institution and the staff member; check the account and the session again; do the work; commit |
 | Job | Claim function; begin; set the institution; claim the job; commit. Each later transaction sets the institution and the staff member stored with the job, and checks current access |
 | Maintenance | Read the list of institutions; then, for each one: begin; set the institution; do the work; commit |
 
-During sign-in and password set-up no staff member is set, so no student record can be read. A refusal changes nothing else, but its audit event is saved, so that transaction commits and does not roll back.
+During sign-in and password set-up no staff member is set, so no student record can be read. A refusal changes nothing else, but its audit event is saved, so that transaction commits and does not roll back. An unknown or inactive institution has no audit trail, so the service writes a log entry instead. If the audit event cannot be written, the change is undone, but the attempt stays counted.
 
 **Demo.** The demo runs in its own service with its own database, and a demo session takes the place of the staff member:
 
@@ -137,7 +137,8 @@ Rules for the three functions:
 - **Out of scope looks missing.** A record outside the person's scope returns the same 404 as one that does not exist.
 - **Keys in paths.** A path uses the generated key, never a student number. A student number is sent in a request body, so that it does not reach the browser history or the access logs.
 - **CSRF.** Every `POST` and `PATCH` sends the CSRF token in a header, including the ones that only read. The token comes from `GET /auth/session`, and is sent in `X-CSRF-Token`. It is derived from the session ID, so it is not stored. Sign-in, password set-up and the start of a demo session have no session yet, so they check the `Origin` header instead. It must equal the one trusted origin in the deployment's settings. A missing or `null` origin is refused.
-- **Sign-in and password set-up** are limited by user name within the institution and by network address, whether or not the account exists. The limit is shared by all running copies of the service. For sign-in it is 10 failures for a user name and 100 for an address, in 15 minutes ([D48](project-plan.md#decisions)). An IPv6 address counts as its /64 network. Forwarded address headers are ignored until the proxy is chosen in Phase 4. Every wrong sign-in or set-up has the same status, message and fields, and an unknown account still costs a password check, so that the time taken is similar. The answers for a refused origin, a bad field, a reached limit and a busy service differ, because they say nothing about an account. An attempt is given back when the service is too busy to check the password. After a lost database or a cancelled request it stays counted.
+- **Sign-in and password set-up** are limited by user name within the institution and by network address, whether or not the account exists. The limit is shared by all running copies of the service. For each of the two it is 10 failures for a user name and 100 for an address, in 15 minutes ([D48, D50](project-plan.md#decisions)). They are counted apart, so one never blocks the other. An IPv6 address counts as its /64 network. Forwarded address headers are ignored until the proxy is chosen in Phase 4. Every wrong sign-in or set-up has the same status, message and fields, and an unknown account still costs a password check or a password hash, so that the time taken is similar. The answers for a refused origin, a bad field, a new password that breaks a rule, a reached limit and a busy service differ, because they say nothing about an account. An attempt is given back when the service is too busy to check or hash the password. After a lost database, a cancelled request or an unexpected failure it stays counted.
+- **New passwords** have 15 to 128 characters and are checked against a list of common passwords, for one repeated piece, and for the user name or the institution identifier with only digits, spaces or punctuation ([D49](project-plan.md#decisions)). The check uses only what the person typed and the settings. It comes before the attempt is counted, so a refused password leaves the code open.
 - **Size.** A request body has at most 64 KB, for every route. A larger one is refused before it is read in full.
 - **Session cookie.** It is named `__Host-vora_session`, with `HttpOnly`, `Secure`, `SameSite=Lax` and `Path=/`. It holds the random session ID only.
 - **Stale edits.** A change sends the `row_version` it was based on. An old version returns 409 with the current values.
@@ -149,7 +150,7 @@ Rules for the three functions:
 
 ## API routes
 
-**Built so far:** `POST /auth/sign-in`, `GET /auth/session` and `POST /auth/sign-out`. `GET /auth/session` gives the name, the role and the CSRF token; the scope comes with staff access, and the demo session with the demo. A test compares this line with the routes that the service registers.
+**Built so far:** `POST /auth/sign-in`, `GET /auth/session`, `POST /auth/sign-out` and `POST /auth/password-setup`. `GET /auth/session` gives the name, the role and the CSRF token; the scope comes with staff access, and the demo session with the demo. A test compares this line with the routes that the service registers.
 
 "Any" in the role column means `staff` or `administrator`. "Scope" means the person's modules or the whole institution (D35). "Whole" means that whole-university scope is required.
 
@@ -159,7 +160,7 @@ Rules for the three functions:
 |---|---|---|---|---|
 | W1, W14 | `GET /public/options`: whether the demo is available, and the name of the institution to show. Both come from the deployment's settings, not from the database | None | None | 2 |
 | W1 | `POST /auth/sign-in`: user name, password. The server adds the institution identifier, from the deployment's settings or the web address (D36). A success is 204 with the cookie | None | None | 2 |
-| W16 | `POST /auth/password-setup`: user name, set-up code, new password. The institution is found as at sign-in | None | None | 2 |
+| W16 | `POST /auth/password-setup`: user name, set-up code, new password. The institution is found as at sign-in. A success is 204 without a cookie, and the person then signs in | None | None | 2 |
 | W1, W14 | `GET /auth/session`: name, role, scope and CSRF token; for a visitor, the demo session | Any, or visitor | Own session | 2 |
 | W1 | `POST /auth/sign-out` | Any | Own session | 2 |
 
@@ -299,7 +300,7 @@ Errors use Problem Details for HTTP APIs ([RFC 9457](references.md#rfc-9457-prob
 - A 401 carries a `WWW-Authenticate` header, as HTTP requires ([reference](references.md#rfc-9110-401-unauthorized)). Its scheme name is the project's own, `Session`, so that the browser does not open its own sign-in box. This is tested in the supported browsers in Phase 2.
 - FastAPI's own validation errors are changed into this format, because the default body can repeat what the person typed.
 - No error shows SQL, a stack trace or the name of an internal service.
-- `outcome_unknown` asks the person to check the record before trying again. The first route that changes a record brings it in. Sign-in and sign-out answer `try_again` when the reply to a commit is lost, because repeating them is safe: a session that never reached the browser cannot be used and expires after 30 minutes, and a repeated sign-out finds the session ended.
+- `outcome_unknown` asks the person to check the record before trying again. Password set-up uses it when the reply to its commit is lost, and asks the person to try to sign in. Sign-in and sign-out answer `try_again` when the reply to a commit is lost, because repeating them is safe: a session that never reached the browser cannot be used and expires after 30 minutes, and a repeated sign-out finds the session ended.
 
 ## API contract
 
@@ -314,4 +315,3 @@ Errors use Problem Details for HTTP APIs ([RFC 9457](references.md#rfc-9457-prob
 |---|---|---|
 | How does the browser learn that an answer is ready? | Ask again at growing intervals, up to a limit. Consider server-sent events only if this proves too slow | Phase 5 |
 | What is the maximum page size? | 100 rows | The first list route |
-| What are the first limits for password set-up? | The same as for sign-in (D48), with counts of their own | The password set-up route |

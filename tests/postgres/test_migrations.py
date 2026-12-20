@@ -140,6 +140,34 @@ def test_the_fifth_migration_creates_and_removes_its_table(
         assert state(owner) == before
 
 
+def test_the_sixth_migration_allows_set_up_attempts_and_empties_the_counts_on_a_step_back(
+    owner: psycopg.Connection, alembic: Config
+) -> None:
+    def count_setup_attempt() -> None:
+        owner.execute(
+            "INSERT INTO vora_aip.sign_in_attempts"
+            " (institution_id, kind, subject_hash, attempts, window_ends_at)"
+            " VALUES (1, 'setup_user_name', sha256('invented'), 1, now())"
+        )
+
+    command.upgrade(alembic, "0005")
+    before = state(owner)
+    owner.execute("SELECT set_config('vora_aip.institution_id', '1', false)")
+    owner.execute(
+        "INSERT INTO vora_aip.institutions"
+        " (institution_id, identifier, name, time_zone, is_simulated)"
+        " OVERRIDING SYSTEM VALUE VALUES (1, 'invented-1', 'Invented', 'Europe/London', true)"
+    )
+    for _ in range(2):
+        with pytest.raises(psycopg.errors.CheckViolation):
+            count_setup_attempt()
+        command.upgrade(alembic, "0006")
+        count_setup_attempt()
+        command.downgrade(alembic, "0005")
+        assert state(owner) == before
+        assert owner.execute("SELECT count(*) FROM vora_aip.sign_in_attempts").fetchone() == (0,)
+
+
 def test_a_step_back_never_deletes_a_table(owner: psycopg.Connection, alembic: Config) -> None:
     command.upgrade(alembic, "0001")
     owner.execute("CREATE TABLE vora_aip.invented (id integer)")

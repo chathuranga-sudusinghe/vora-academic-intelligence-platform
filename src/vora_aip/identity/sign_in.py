@@ -22,15 +22,18 @@ class SignInRefusedError(Exception):
 
 
 @dataclass(frozen=True)
-class _Account:
+class Account:
+    """What sign-in and password set-up need to know about an account."""
+
     staff_id: int
     password_hash: str | None
     is_active: bool
 
 
-async def _find_account(
+async def find_account(
     connection: AsyncConnection, username: str, *, lock: bool = False
-) -> _Account | None:
+) -> Account | None:
+    """Return the account with this user name, or nothing."""
     query: LiteralString = """
         SELECT a.staff_id, a.password_hash, a.is_active AND i.is_active
         FROM vora_aip.staff AS a
@@ -39,10 +42,10 @@ async def _find_account(
         """
     cursor = await connection.execute(query + ("FOR UPDATE OF a" if lock else ""), (username,))
     row = await cursor.fetchone()
-    return None if row is None else _Account(*row)
+    return None if row is None else Account(*row)
 
 
-def _refusal(account: _Account | None, password_matches: bool) -> str | None:
+def _refusal(account: Account | None, password_matches: bool) -> str | None:
     if account is None:
         return "unknown_account"
     if not account.is_active:
@@ -78,7 +81,7 @@ async def sign_in(
 
     counted = await count_attempt(pool, institution_id, username, address)
     async with institution_transaction(pool, institution_id) as connection:
-        checked = await _find_account(connection, username)
+        checked = await find_account(connection, username)
     try:
         matches = await passwords.matches(checked.password_hash if checked else None, password)
     except TooBusyError:
@@ -91,7 +94,7 @@ async def sign_in(
     refusal = _refusal(checked, matches)
     async with institution_transaction(pool, institution_id) as connection:
         if checked is not None and refusal is None:
-            current = await _find_account(connection, username, lock=True)
+            current = await find_account(connection, username, lock=True)
             if current == checked:
                 return await _start_session(
                     connection,

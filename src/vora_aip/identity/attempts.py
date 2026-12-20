@@ -1,9 +1,10 @@
-"""The limits on failed sign-ins, shared by all running copies of the service."""
+"""The limits on failed sign-ins and password set-ups, shared by all copies of the service."""
 
 import hashlib
 import ipaddress
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from typing import Literal
 
 from psycopg import AsyncConnection
 from psycopg_pool import AsyncConnectionPool
@@ -12,7 +13,13 @@ from vora_aip.db.transactions import institution_transaction
 
 # Starting values, tuned later. Many people of one institution can share a network address.
 WINDOW = timedelta(minutes=15)
-MAX_FAILURES = {"network_address": 100, "user_name": 10}
+MAX_FAILURES = {
+    "network_address": 100,
+    "user_name": 10,
+    # Counted apart, so that failed sign-ins never block a set-up, or the other way round.
+    "setup_network_address": 100,
+    "setup_user_name": 10,
+}
 MAX_ROWS_DELETED = 100
 
 
@@ -51,14 +58,20 @@ def network_of(address: str | None) -> str:
 
 
 async def count_attempt(
-    pool: AsyncConnectionPool, institution_id: int, username: str, address: str | None
+    pool: AsyncConnectionPool,
+    institution_id: int,
+    username: str,
+    address: str | None,
+    *,
+    purpose: Literal["sign_in", "setup"] = "sign_in",
 ) -> list[CountedAttempt]:
-    """Count an attempt before the password check, or raise ``TooManyAttemptsError``.
+    """Count an attempt before its password work, or raise ``TooManyAttemptsError``.
 
     Counting first means that requests at the same time cannot pass the limit together. A refused
     attempt is not counted, because the error rolls the transaction back.
     """
-    subjects = {"network_address": network_of(address), "user_name": username}
+    prefix = "setup_" if purpose == "setup" else ""
+    subjects = {f"{prefix}network_address": network_of(address), f"{prefix}user_name": username}
     async with institution_transaction(pool, institution_id) as connection:
         # Always in this order, so that two transactions never wait for each other.
         counted = [
@@ -113,7 +126,7 @@ async def _count(
 async def give_back(
     connection: AsyncConnection, institution_id: int, counted: list[CountedAttempt]
 ) -> None:
-    """Take back the attempt of a successful sign-in, so that only failures stay counted."""
+    """Take back an attempt that did not fail, so that only failures stay counted."""
     for attempt in counted:
         await connection.execute(
             """
