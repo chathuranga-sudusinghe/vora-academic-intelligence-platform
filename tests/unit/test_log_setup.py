@@ -31,6 +31,8 @@ DATABASE = {
     "database_name": "invented_name",
     "database_user": "invented_user",
     "database_password": "invented-password",
+    "institution_identifier": "invented-institution",
+    "trusted_origin": "https://invented.example",
 }
 
 

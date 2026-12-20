@@ -316,9 +316,42 @@ Each entry starts its verification line with one status. The [standards baseline
 - **Version or date:** no version or date recorded
 - **Link:** https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
 - **Access date:** 2026-12-17, through web search
-- **Verification:** Summary checked. Found: a failed sign-in gives one generic message, whether the user name or password is wrong, the account does not exist, or it is locked or disabled. A review on 2026-12-17 reported that the page also covers differences in timing and response. It is read before the Phase 2 sign-in issue
-- **Purpose:** one message for every failed sign-in, including an unknown institution, which is this project's extension of the rule
-- **Used in:** `docs/system-design.md` (API rules, error format); `docs/workflows.md` (W1)
+- **Verification:** Summary checked. Found: a failed sign-in gives one generic message, whether the user name or password is wrong, the account does not exist, or it is locked or disabled. A review on 2026-12-17 reported that the page also covers differences in timing and response. A search on 2026-12-20, for the sign-in issue, also found: failures are counted for the account and not only for the source address, within a set period, and a lockout must not become a way to block other people
+- **Purpose:** one message for every failed sign-in, including an unknown institution, which is this project's extension of the rule; the limits on failed attempts (D48)
+- **Used in:** `docs/system-design.md` (API rules, error format); `docs/workflows.md` (W1); `docs/project-plan.md` (D48)
+
+### OWASP Password Storage Cheat Sheet
+
+- **Title:** Password Storage Cheat Sheet
+- **Publisher:** OWASP Cheat Sheet Series
+- **Version or date:** no version or date recorded
+- **Link:** https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+- **Access date:** 2026-12-20, through web search
+- **Verification:** Summary checked. Found: Argon2id with at least 19 MiB of memory, 2 passes and 1 lane; scrypt when Argon2id is not available; bcrypt for older systems, with a 72-byte limit. The search service showed an old copy of the page, and two searches gave the same values
+- **Purpose:** the choice of Argon2id and its values (D47)
+- **Used in:** `docs/project-plan.md` (D47); `src/vora_aip/identity/passwords.py`
+
+### argon2-cffi and the packages it installs
+
+- **Title:** argon2-cffi, argon2-cffi-bindings, cffi and pycparser on the Python Package Index
+- **Publisher:** Hynek Schlawack; the cffi project; the pycparser project
+- **Version or date:** argon2-cffi 25.1.0 (3 June 2025). The exact versions are in `uv.lock`
+- **Link:** https://pypi.org/project/argon2-cffi/; https://pypi.org/project/argon2-cffi-bindings/; https://pypi.org/project/cffi/; https://pypi.org/project/pycparser/
+- **Access date:** 2026-12-20, through web search
+- **Verification:** Summary checked. Found: licences MIT, MIT, MIT-0 and BSD-3-Clause, in that order. The argon2-cffi licence was shown for an older version only. The bindings have ready-built packages for Linux
+- **Purpose:** the password hashing package (D47)
+- **Used in:** `pyproject.toml`; `docs/project-plan.md` (D47)
+
+### NIST SP 800-63B: limit on failed attempts
+
+- **Title:** NIST Special Publication 800-63B, revision 4
+- **Publisher:** National Institute of Standards and Technology (NIST)
+- **Version or date:** revision 4
+- **Link:** https://pages.nist.gov/800-63-4/sp800-63b.html
+- **Access date:** 2026-12-20, through web search
+- **Verification:** Summary checked. Found: at most 100 failed attempts in a row for one account, and a lower limit is allowed; a password used alone has at least 15 characters
+- **Purpose:** the comparison with the sign-in limits, which do not meet the rule of 100 (D48), and the length of a new password in the password set-up issue
+- **Used in:** `docs/project-plan.md` (D48)
 
 ### OWASP Forgot Password Cheat Sheet
 
@@ -472,9 +505,9 @@ Each entry starts its verification line with one status. The [standards baseline
 - **Version or date:** living documentation; the package used was Uvicorn 0.58.0
 - **Link:** https://uvicorn.dev/settings/
 - **Access date:** 2026-12-17, through web search
-- **Verification:** Summary checked. Found: `--factory` calls a function that returns the application, and the default address is `127.0.0.1`
-- **Purpose:** the command that starts the service
-- **Used in:** `AGENTS.md`; `README.md`
+- **Verification:** Summary checked. Found: `--factory` calls a function that returns the application, and the default address is `127.0.0.1`. A search on 2026-12-20 also found that forwarded addresses are trusted from `127.0.0.1` by default; the code of the installed 0.58.0 has `proxy_headers` on by default
+- **Purpose:** the command that starts the service, and forwarded addresses being ignored
+- **Used in:** `AGENTS.md`; `README.md`; `src/vora_aip/__main__.py`
 
 ### structlog: standard library logging
 
@@ -673,6 +706,17 @@ Each entry starts its verification line with one status. The [standards baseline
 - **Verification:** Summary checked. Found: the binary package is recommended for most users and holds its own client library, while a build linked to the system library is preferred for a production site; an asynchronous pool is opened with `async with` and not in its constructor; waiting for a connection ends with `PoolTimeout`; `check` tests a connection before it is handed out; failed attempts are repeated with growing waits until `reconnect_timeout`
 - **Purpose:** the PostgreSQL driver, the pool and its limits
 - **Used in:** `docs/project-plan.md` (D41); `src/vora_aip/db/pool.py`
+
+### PostgreSQL 18: row-level locks
+
+- **Title:** PostgreSQL 18 documentation, "Explicit Locking", row-level locks
+- **Publisher:** PostgreSQL Global Development Group
+- **Version or date:** PostgreSQL 18
+- **Link:** https://www.postgresql.org/docs/18/explicit-locking.html
+- **Access date:** 2026-12-20, through web search
+- **Verification:** Summary checked. Found: `FOR KEY SHARE` waits for `FOR UPDATE`. The result did not cover which lock a foreign key check takes, so a test with two connections covers that
+- **Purpose:** the actor of a replaced session, so that two sign-ins never wait for each other
+- **Used in:** `src/vora_aip/identity/sign_in.py`
 
 ### Alembic: configuration and offline mode
 

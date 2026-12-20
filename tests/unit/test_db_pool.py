@@ -15,6 +15,8 @@ SETTINGS = Settings.model_validate(
         "database_name": "invented_name",
         "database_user": "invented_user",
         "database_password": "invented-password",
+        "institution_identifier": "invented-institution",
+        "trusted_origin": "https://invented.example",
         "database_pool_max_size": 3,
         "database_connect_timeout_seconds": 4,
         "database_statement_timeout_ms": 1500,

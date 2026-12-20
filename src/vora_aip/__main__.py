@@ -14,4 +14,7 @@ if __name__ == "__main__":
         factory=True,
         host="127.0.0.1",  # this machine only
         port=8000,
+        # Uvicorn trusts forwarded addresses from this machine by default. The limits on sign-in
+        # count the address of the connection itself, until a proxy is chosen.
+        proxy_headers=False,
     )

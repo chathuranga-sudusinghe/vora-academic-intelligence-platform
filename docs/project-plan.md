@@ -50,7 +50,7 @@ If the hypothesis holds, the cost falls on students, who fail or withdraw; on th
 
 Vora AIP is a staff-facing academic records platform for **student success**.
 
-**Today**, this repository holds the project setup for Python and TypeScript, a FastAPI service with a health check and a database readiness check only, database roles, the tables for institutions, faculties, staff, set-up codes, sessions and audit events, the CI checks, and the planning and governance documents. No application feature is built yet. The [current status](#current-status) lists each part.
+**Today**, this repository holds the project setup for Python and TypeScript, a FastAPI service with a health check, a database readiness check and the routes for sign-in and sign-out, database roles, the tables for institutions, faculties, staff, set-up codes, sessions, sign-in attempts and audit events, the CI checks, and the planning and governance documents. No application feature is built yet. The [current status](#current-status) lists each part.
 
 **The target** is a web application for academic records with an assistant inside it. Staff will ask questions in plain English and get answers from governed data and approved policy documents, with sources shown. When the assistant proposes a change, nothing will be written until an authorized member of staff has seen the exact change and approved it, and every step will be audited.
 
@@ -183,6 +183,8 @@ Each date shows when Chathuranga Sudusinghe approved the decision.
 | D44. The functions that run before the institution is known belong to one role that cannot sign in. It passes forced row security through policies for that role only, and can read only the columns the functions need | `BYPASSRLS` would be simpler, with one role setting and no policies, but it would open every table that the role can ever read. The policies open only active institutions, active accounts and sessions that have not ended. The policy of the institution does not apply to this role | ACCEPTED 2026-12-20 |
 | D45. An institution registers itself on the web, and a person at the platform operator approves it before it exists (W18). Its first administrator then invites the other staff, each with a role, a department and access (W16). An invitation holds a one-time set-up code, and each person chooses their own password | Adding every institution by hand does not scale. A verified email address alone does not prove that someone may act for a university, so a person checks it. Adding institutions by hand is simpler and stays in use until registration is built, after v1.0.0 | ACCEPTED 2026-12-20 |
 | D46. Keep audit events in one table that the web runtime can only add to. A role of its own reads them, for one institution at a time, and a trigger refuses every change, delete and truncation. The names of the events are a fixed list, extended by the migration of the issue that needs a new one. There is no free-form column, no separate writer role, and no link from an event to its record | The event is written in the transaction of the change, so the login that makes the change writes it. A JSON column would be simpler to extend, but could take in record values. A free event name would need no migration, but would let typing errors and typed values in. The event must remain after its record is deleted. The trigger prevents mistakes, not a deliberate act: the owner of the table and a superuser can remove it or switch it off | ACCEPTED 2026-12-20 |
+| D47. Hash passwords with Argon2id through the package `argon2-cffi`, with 19 MiB of memory, 2 passes and 1 lane. Two checks run at once in each process, outside the event loop and without a database connection | OWASP recommends Argon2id, and these are its smallest values. `pwdlib` is a layer over the same library, `cryptography` is a much larger package, and bcrypt has a 72-byte limit. scrypt in the standard library needs no package, but is the second choice, and its storage format would be our own code | ACCEPTED 2026-12-20 |
+| D48. Limit failed sign-ins to 10 for one user name and 100 for one network address, in a fixed window of 15 minutes. The counts are in a PostgreSQL table. An attempt is counted before the password check, and a success gives its own attempt back. At the limit a correct password is refused too, but open sessions continue | All copies of the service share the limit, and requests at the same time cannot pass it. Known and unknown user names get the same answer. Two risks remain: someone who knows a user name can block its new sign-ins for a while, and a patient attacker can make up to 960 guesses a day for one user name. NIST SP 800-63B allows at most 100 failures in a row for one account, so this limit does not claim to meet that rule. A lock that only an administrator can lift would meet it, but would make blocking people easier | ACCEPTED 2026-12-20 |
 
 ## Target architecture
 
@@ -292,7 +294,7 @@ Every audit event records who, when and the outcome. Events produced by the assi
 
 Audit records are append-only, access-controlled and kept for a set retention period.
 
-The table `audit_events` is created by migration `0004` (D46), for the events of sign-in, set-up codes and accounts. The issues that add the other events add their names and their extra fields. Nothing writes events yet. The retention period, and the way to delete events that have passed it, are set in an issue of their own before v1.0.0 (BR8).
+The table `audit_events` is created by migration `0004` (D46), for the events of sign-in, set-up codes and accounts. The issues that add the other events add their names and their extra fields. The sign-in routes write `sign_in` and `sign_out`. The retention period, and the way to delete events that have passed it, are set in an issue of their own before v1.0.0 (BR8).
 
 ## Assistant workflow and approvals
 
@@ -378,7 +380,7 @@ PROPOSED (D29). Row security returns nothing until an institution is set, so eve
 - the sign-in function takes an institution identifier and returns only the key of that active institution (D36)
 - the session function takes a session hash and returns only the institution and staff keys of that session
 
-The sign-in and session functions are built in migration `0003` (D44). No route calls them yet. The caller, the input, the result and the safety rules of each are in the [system design](system-design.md#database-context).
+The sign-in and session functions are built in migration `0003` (D44). The sign-in routes call them. The caller, the input, the result and the safety rules of each are in the [system design](system-design.md#database-context).
 
 Job payloads and every table holding institution data are otherwise read only after the institution is set:
 
@@ -677,7 +679,9 @@ Status terms follow [core §8.1](governance/governance-core.md#81-status-terms).
 | Alembic migrations: the first one creates an empty schema | Locally validated (Phase 2) on 2026-12-20: the same checks. CI checks the generated SQL only |
 | Database roles, and the tables for institutions, faculties and staff with row-level security | Locally validated (Phase 2) on 2026-12-20: the database checks in the [adoption record](planning/framework-adoption.md#verification). CI does not run them (D9) |
 | Set-up codes and sessions, with the sign-in and session functions | Locally validated (Phase 2) on 2026-12-20: the database checks in the [adoption record](planning/framework-adoption.md#verification). CI does not run them (D9) |
-| Audit table, with append-only rights and the audit reviewer role | Locally validated (Phase 2) on 2026-12-20: the database checks in the [adoption record](planning/framework-adoption.md#verification). CI does not run them (D9). No route writes events yet |
+| Audit table, with append-only rights and the audit reviewer role | Locally validated (Phase 2) on 2026-12-20: the database checks in the [adoption record](planning/framework-adoption.md#verification). CI does not run them (D9) |
+| Password hashing, and the routes for sign-in, the session and sign-out, with limits on failed attempts (D47, D48) | Locally validated (Phase 2) on 2026-12-20: the unit tests, and the database checks in the [adoption record](planning/framework-adoption.md#verification). CI does not run the database tests (D9) |
+| Standard error format, and a request ID in responses, logs and audit events | Locally validated (Phase 2) on 2026-12-20: the unit tests, and the database checks in the [adoption record](planning/framework-adoption.md#verification). CI does not run the database tests (D9) |
 | Other database tables and roles, and the import | Target design (Phase 2) |
 | FastAPI service: creation from validated settings, and the health check | CI validated (Phase 1) by tests in the same process: [run 50470609384](https://github.com/chathuranga-sudusinghe/vora-academic-intelligence-platform/actions/runs/50470609384). The start of the real server was checked locally only |
 | FastAPI service: every other route | Target design (from Phase 2) |
@@ -775,9 +779,10 @@ Each phase becomes one or more GitHub issues. A phase starts when the one before
 
 1. Set-up codes, sessions and the sign-in and session functions (issue #28).
 2. The audit table, because every sign-in is recorded (issue #30).
-3. Password hashing and the sign-in routes (D36, W1).
-4. Role-based access control (RBAC): the permissions of each role, checked on the server for every request, with account management and staff invitations (W16). The administrator passes the invitation on; the platform sends no email yet.
-5. The modules table and staff access, which adds the scope of each person (D35).
+3. Password hashing and the sign-in, session and sign-out routes (D36, W1; issue #32).
+4. Password set-up with a one-time code, and the maintenance command that adds an institution and its first administrator (W16).
+5. Role-based access control (RBAC): the permissions of each role, checked on the server for every request, with account management and staff invitations (W16). The administrator passes the invitation on; the platform sends no email yet.
+6. The modules table and staff access, which adds the scope of each person (D35).
 
 Registration of an institution (W18) and invitations by email come after v1.0.0, in issues of their own, because the first release serves one institution (D31) and they need an email service. Until then, a maintenance command adds an institution and its first administrator.
 

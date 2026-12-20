@@ -91,7 +91,7 @@ Row security returns nothing until a transaction has its context. `institution_t
 
 | Work | Steps |
 |---|---|
-| Sign-in | Sign-in function; begin; set the institution; find the account by user name; check the password; lock the account; confirm that it is still active and that its password has not changed since the check; create the session; audit; commit |
+| Sign-in | Sign-in function; in a first transaction, count the attempt; in a second one, find the account by user name; check the password outside any transaction; in a third one, lock the account, confirm that it is still active and that its password has not changed since the check, end the earlier session of the browser, create the session, audit, give the attempt back; commit. Each transaction sets the institution first |
 | Password set-up | Sign-in function; begin; set the institution; find and lock the account, then its code; save the password; mark the code used; end its sessions; audit; commit |
 | Signed-in request | Session function; begin; set the institution and the staff member; check the account and the session again; do the work; commit |
 | Job | Claim function; begin; set the institution; claim the job; commit. Each later transaction sets the institution and the staff member stored with the job, and checks current access |
@@ -136,16 +136,20 @@ Rules for the three functions:
 - **Identity.** The person, role and institution come from the session, never from the path, the query or the body. Sign-in and password set-up are the only exceptions, because no session exists yet.
 - **Out of scope looks missing.** A record outside the person's scope returns the same 404 as one that does not exist.
 - **Keys in paths.** A path uses the generated key, never a student number. A student number is sent in a request body, so that it does not reach the browser history or the access logs.
-- **CSRF.** Every `POST` and `PATCH` sends the CSRF token in a header, including the ones that only read. The token comes from `GET /auth/session`. Sign-in, password set-up and the start of a demo session have no session yet, so they check the `Origin` header instead. It must equal the one trusted origin in the deployment's settings. A missing or `null` origin is refused.
-- **Sign-in and password set-up** are limited by the typed institution and user name and by network address, whether or not the account exists. The limit is shared by all running copies of the service. Every failure has the same status, message and fields, and an unknown account still costs a password check, so that the time taken is similar.
+- **CSRF.** Every `POST` and `PATCH` sends the CSRF token in a header, including the ones that only read. The token comes from `GET /auth/session`, and is sent in `X-CSRF-Token`. It is derived from the session ID, so it is not stored. Sign-in, password set-up and the start of a demo session have no session yet, so they check the `Origin` header instead. It must equal the one trusted origin in the deployment's settings. A missing or `null` origin is refused.
+- **Sign-in and password set-up** are limited by user name within the institution and by network address, whether or not the account exists. The limit is shared by all running copies of the service. For sign-in it is 10 failures for a user name and 100 for an address, in 15 minutes ([D48](project-plan.md#decisions)). An IPv6 address counts as its /64 network. Forwarded address headers are ignored until the proxy is chosen in Phase 4. Every wrong sign-in or set-up has the same status, message and fields, and an unknown account still costs a password check, so that the time taken is similar. The answers for a refused origin, a bad field, a reached limit and a busy service differ, because they say nothing about an account. An attempt is given back when the service is too busy to check the password. After a lost database or a cancelled request it stays counted.
+- **Size.** A request body has at most 64 KB, for every route. A larger one is refused before it is read in full.
+- **Session cookie.** It is named `__Host-vora_session`, with `HttpOnly`, `Secure`, `SameSite=Lax` and `Path=/`. It holds the random session ID only.
 - **Stale edits.** A change sends the `row_version` it was based on. An old version returns 409 with the current values.
 - **Repeated requests.** A `POST` that creates or decides something carries an idempotency key. A repeat returns the first result, if it is still in the person's current scope ([staff scope](database-requirements.md#staff-scope)). A set-up code is the exception: it is shown once and never stored in readable form, so a repeat says only that the account or code was already created.
 - **Deletes** are a preview followed by a `POST` that repeats the counts the person saw.
 - **Lists** come in pages, in a fixed order, with a maximum page size set by the server.
 - **Exports** are limited to 50,000 rows for each file (D37). A larger one is refused, not cut.
-- **Caching.** Every signed-in and demo response, and every response from the `/auth` routes, carries `Cache-Control: no-store`.
+- **Caching.** Every signed-in and demo response, and every response from the `/auth` routes, carries `Cache-Control: no-store`. The service sets it on every route under `/api/v1`.
 
 ## API routes
+
+**Built so far:** `POST /auth/sign-in`, `GET /auth/session` and `POST /auth/sign-out`. `GET /auth/session` gives the name, the role and the CSRF token; the scope comes with staff access, and the demo session with the demo. A test compares this line with the routes that the service registers.
 
 "Any" in the role column means `staff` or `administrator`. "Scope" means the person's modules or the whole institution (D35). "Whole" means that whole-university scope is required.
 
@@ -154,7 +158,7 @@ Rules for the three functions:
 | Workflow | Route | Role | Scope | Phase |
 |---|---|---|---|---|
 | W1, W14 | `GET /public/options`: whether the demo is available, and the name of the institution to show. Both come from the deployment's settings, not from the database | None | None | 2 |
-| W1 | `POST /auth/sign-in`: user name, password. The server adds the institution identifier, from the deployment's settings or the web address (D36) | None | None | 2 |
+| W1 | `POST /auth/sign-in`: user name, password. The server adds the institution identifier, from the deployment's settings or the web address (D36). A success is 204 with the cookie | None | None | 2 |
 | W16 | `POST /auth/password-setup`: user name, set-up code, new password. The institution is found as at sign-in | None | None | 2 |
 | W1, W14 | `GET /auth/session`: name, role, scope and CSRF token; for a visitor, the demo session | Any, or visitor | Own session | 2 |
 | W1 | `POST /auth/sign-out` | Any | Own session | 2 |
@@ -263,7 +267,7 @@ Errors use Problem Details for HTTP APIs ([RFC 9457](references.md#rfc-9457-prob
 |---|---|
 | `type`, `title`, `status`, `detail` | The standard fields. `detail` is a plain sentence for the person |
 | `code` | A fixed name the front end uses to choose what to show |
-| `request_id` | A UUID, the same one as in the logs and the audit trail |
+| `request_id` | A UUID, the same one as in the logs, the audit trail and the `X-Request-ID` header of every response. The service makes it, and ignores one that a browser sends |
 | `errors` | For a refused form: the field and what is wrong. It never repeats the submitted value |
 
 ```json
@@ -283,17 +287,19 @@ Errors use Problem Details for HTTP APIs ([RFC 9457](references.md#rfc-9457-prob
 | 401 | Sign-in or password set-up failed, or the session is missing or has ended | `sign_in_failed`, `setup_failed`, `session_ended` |
 | 403 | The role does not allow the action, or the CSRF or origin check failed | `not_allowed`, `csrf_failed`, `origin_refused` |
 | 404 | The record does not exist, or is outside the person's scope | `not_found` |
+| 405 | The address does not accept this kind of request | `method_not_allowed` |
 | 409 | The record or the counts changed, or the state does not allow the action | `stale_edit`, `counts_changed`, `already_decided`, `last_administrator` |
+| 413 | The request body is over 64 KB | `request_too_large` |
 | 422 | A value breaks a rule, or an export is too large | `invalid_fields`, `export_too_large` |
 | 429 | Too many attempts or questions. `Retry-After` says when to try again | `too_many_requests` |
 | 500 | An unexpected failure, or a write whose outcome is unknown | `unexpected_error`, `outcome_unknown` |
-| 503 | The service is busy or the database is unavailable. Nothing was saved | `try_again` |
+| 503 | The service is busy or the database is unavailable. A route that changes a record also says that nothing was saved, when that is certain | `try_again` |
 
 - A failed sign-in has one message for every cause: an unknown institution, a wrong name, a wrong password, a password not set yet or an inactive account. Password set-up has one message for every cause too.
 - A 401 carries a `WWW-Authenticate` header, as HTTP requires ([reference](references.md#rfc-9110-401-unauthorized)). Its scheme name is the project's own, `Session`, so that the browser does not open its own sign-in box. This is tested in the supported browsers in Phase 2.
 - FastAPI's own validation errors are changed into this format, because the default body can repeat what the person typed.
 - No error shows SQL, a stack trace or the name of an internal service.
-- `outcome_unknown` asks the person to check the record before trying again.
+- `outcome_unknown` asks the person to check the record before trying again. The first route that changes a record brings it in. Sign-in and sign-out answer `try_again` when the reply to a commit is lost, because repeating them is safe: a session that never reached the browser cannot be used and expires after 30 minutes, and a repeated sign-out finds the session ended.
 
 ## API contract
 
@@ -308,4 +314,4 @@ Errors use Problem Details for HTTP APIs ([RFC 9457](references.md#rfc-9457-prob
 |---|---|---|
 | How does the browser learn that an answer is ready? | Ask again at growing intervals, up to a limit. Consider server-sent events only if this proves too slow | Phase 5 |
 | What is the maximum page size? | 100 rows | The first list route |
-| What are the first limits for sign-in and password set-up? | Set and recorded in the Phase 2 sign-in issue, then tuned | The sign-in route |
+| What are the first limits for password set-up? | The same as for sign-in (D48), with counts of their own | The password set-up route |
